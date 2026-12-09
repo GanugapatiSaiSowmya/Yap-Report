@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yap Report</title>
+<meta name="claude:search" content="Yap Report turns an exported WhatsApp chat into ten shareable story-size cards: who texts more, top emojis, who starts conversations, reply speed, late-night chats, streaks, favourite words and a duo or group personality. Everything is computed in the browser and the chat file is never uploaded. Bold sticker-style cards with thick outlines and bright colour blocks, similar to a yearly recap.">
+<style>
+/* VOICE: loud, playful, a little roast-y; short lines a friend would send.
+   IDEA: a pack of collectible sticker trading cards about your chat.
+   PICTURE: the cards themselves, fanned in the hero, then a swipeable deck.
+   COLOUR and TYPE: tomato, lemon, lilac, sky, pink on near-black ink; system-ui at 800-900 so exports look identical on the phone that made them.
+   LAYOUT: one column on phones; hero copy beside the fanned deck above 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff3dd,#17130f);--ink:light-dark(#151312,#f6eee2);--soft:light-dark(#6b6157,#b9ad9f);--line:#151312;--tom:#ff5a36;--lem:#ffe14d;--lil:#b9a6ff;--sky:#5ac8fa;--pnk:#ff8fc7;--lim:#a7e35b;--panel:light-dark(#ffffff,#221c17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;text-wrap:balance;font-weight:900;letter-spacing:-.02em}
+button,.btn{font:inherit;font-weight:800;min-height:44px;padding:10px 18px;border:3px solid var(--line);border-radius:14px;background:var(--lem);color:#151312;box-shadow:4px 4px 0 var(--line);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .12s,box-shadow .12s}
+button:hover,.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--line)}
+button:active,.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+button:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--tom);outline-offset:3px}
+button.ghost{background:var(--panel);color:var(--ink)}
+button:disabled{opacity:.55;cursor:wait}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;padding-block:18px}
+.logo{font-weight:900;font-size:20px;background:var(--tom);color:#151312;border:3px solid var(--line);padding:4px 12px;border-radius:999px;transform:rotate(-3deg);box-shadow:3px 3px 0 var(--line)}
+.top small{color:var(--soft);font-weight:600}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(16px,4vw,48px) clamp(28px,5vw,64px)}
+.hero h1{font-size:clamp(38px,6.4vw,64px)}
+.hero p{font-size:18px;max-width:34ch;margin:18px 0 26px;color:var(--soft)}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.cta .up{background:var(--tom);font-size:18px;padding:12px 22px}
+.lock-note{display:flex;gap:10px;align-items:flex-start;margin-top:22px;font-weight:700;font-size:15px;max-width:40ch}
+.lock-note svg{flex:none;margin-top:2px}
+.fan{position:relative;height:clamp(300px,42vw,440px)}
+.mini{position:absolute;left:50%;top:50%;width:clamp(150px,19vw,210px);aspect-ratio:9/16;border:3px solid var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--line);padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#151312;font-weight:900}
+.mini b{font-size:clamp(30px,4vw,46px);line-height:1}
+.mini span{font-size:13px;font-weight:800}
+.mini.m1{background:var(--lil);transform:translate(-115%,-46%) rotate(-11deg)}
+.mini.m2{background:var(--lem);transform:translate(-50%,-54%) rotate(2deg);z-index:2}
+.mini.m3{background:var(--sky);transform:translate(12%,-44%) rotate(12deg);align-items:flex-end;text-align:right}
+.drop{border:3px dashed var(--line);border-radius:18px;padding:18px;margin-top:20px;font-weight:700;text-align:center;background:var(--panel)}
+.drop.over{background:var(--lem);color:#151312}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.fan{order:-1;height:290px}.hero p{max-width:none}.mini{width:140px}.mini.m1{transform:translate(-118%,-46%) rotate(-11deg)}.mini.m3{transform:translate(18%,-44%) rotate(12deg)}}
+</style>
+<header class="wrap top"><span class="logo">yap report</span><small>for WhatsApp chat exports</small></header>
+<section class="wrap hero" id="start">
+  <div>
+    <h1>Your chat's whole year, in 10 cards.</h1>
+    <p>Who yaps more, your emoji language, 2am talks, streaks and your duo type. Ready for your story.</p>
+    <div class="cta">
+      <label class="btn up" for="file">Upload a chat</label>
+      <input id="file" type="file" accept=".txt,.zip,text/plain,application/zip" hidden>
+      <button class="ghost" id="sample" type="button">Try a sample chat</button>
+    </div>
+    <div class="drop" id="drop">or drop the exported .txt or .zip here</div>
+    <div class="lock-note"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" fill="var(--lim)" stroke="currentColor" stroke-width="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>Your chat never leaves your phone. Everything is counted right here on this page. Nothing is uploaded.</span></div>
+    <p id="err" role="alert" style="color:var(--tom);font-weight:800;margin:14px 0 0"></p>
+  </div>
+  <div class="fan" aria-hidden="true">
+    <div class="mini m1"><span>emoji language</span><b>😂 ❤️ 💀</b><span>1,369 × 😂</span></div>
+    <div class="mini m2"><span>2026 in yaps</span><b>14,815</b><span>messages · 341 days</span></div>
+    <div class="mini m3"><span>duo type</span><b style="font-size:clamp(22px,2.8vw,30px)">The 2am Philo&shy;sophers</b><span>sample</span></div>
+  </div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-bottom:clamp(28px,5vw,56px)}
+.how div{border:3px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--panel);box-shadow:4px 4px 0 var(--line)}
+.how h3{font-size:20px;margin-bottom:8px}
+.how ol{margin:0;padding-left:20px}
+@media(max-width:600px){.how{grid-template-columns:1fr}}
+</style>
+<section class="wrap how" id="how" aria-label="How to export a chat">
+  <div><h3>On Android</h3><ol><li>Open the chat</li><li>Tap ⋮ then More, then Export chat</li><li>Choose Without media</li><li>Save the .txt file and upload it here</li></ol></div>
+  <div><h3>On iPhone</h3><ol><li>Open the chat and tap the name at the top</li><li>Tap Export Chat, then Without Media</li><li>Save to Files</li><li>Upload the .zip here; it is opened on your phone</li></ol></div>
+</section>
+
+<style>
+.res{padding-block:8px 140px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.bar h2{font-size:clamp(26px,4vw,38px)}
+.bar .ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 12px;border:3px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+.deck{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px;scrollbar-width:thin}
+.slot{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.frame{width:calc(360px * var(--s,1));height:calc(640px * var(--s,1));position:relative}
+.scaler{position:absolute;left:0;top:0;transform:scale(var(--s,1));transform-origin:top left}
+.slot button{width:100%}
+.nav{display:flex;gap:10px;justify-content:center}
+.unlock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:20px;padding:12px 12px 12px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgb(0 0 0/.25);z-index:5}
+.unlock p{margin:0;font-weight:800;line-height:1.25;font-size:15px}
+.unlock p small{display:block;font-weight:600;opacity:.75}
+.unlock button{flex:none;background:var(--tom)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--lem);color:#151312;border:3px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:800;z-index:9;box-shadow:4px 4px 0 var(--line);max-width:calc(100% - 24px)}
+.busy{font-weight:800;padding:40px 0}
+</style>
+<section class="wrap res" id="results" hidden>
+  <div class="bar">
+    <h2 id="chatTitle">Your cards</h2>
+    <div class="ctrl"><select id="year" aria-label="Year"></select><button class="ghost" id="again" type="button">New chat</button></div>
+  </div>
+  <div class="deck" id="deck" tabindex="0" aria-label="Your cards, swipe or use arrow keys"></div>
+  <div class="nav"><button class="ghost" id="prev" type="button" aria-label="Previous card">←</button><button class="ghost" id="next" type="button" aria-label="Next card">→</button></div>
+</section>
+<div class="unlock" id="unlockBar" hidden><p id="unlockText">Unlock all 10 cards in HD<small>No watermark · download all at once</small></p><button id="unlockBtn" type="button">Unlock ₹49</button></div>
+<div class="toast" id="toast" hidden></div>
+
+<style>
+/* Cards: fixed 360×640 design, exported at 3× = 1080×1920 */
+.card{width:360px;height:640px;border:4px solid #151312;border-radius:26px;overflow:hidden;position:relative;color:#151312;padding:28px 24px 22px;display:flex;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--c,#ffe14d)}
+.card .kick{font-size:15px;font-weight:800;background:#151312;color:var(--c);align-self:flex-start;padding:5px 12px;border-radius:999px;transform:rotate(-2deg)}
+.card h3{font-size:38px;margin:18px 0 0}
+.card .big{font-size:84px;font-weight:900;line-height:.92;letter-spacing:-.04em;margin-top:auto}
+.card .sub{font-size:18px;font-weight:800;margin-top:10px;line-height:1.25}
+.card .foot{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800}
+.card .foot span:first-child{background:#fff;border:2.5px solid #151312;border-radius:999px;padding:3px 10px}
+.card .blob{position:absolute;border:4px solid #151312;border-radius:50%;z-index:0}
+.card>*{position:relative;z-index:1}
+.card .wm{position:absolute;right:-34px;top:26px;background:#151312;color:#fff;font-size:12px;font-weight:900;padding:4px 40px;transform:rotate(35deg);z-index:2}
+.rows{display:flex;flex-direction:column;gap:12px;margin-top:auto}
+.row{font-weight:800;font-size:17px}
+.row .nm{display:flex;justify-content:space-between;gap:8px}
+.row .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meter{height:26px;border:3px solid #151312;border-radius:999px;background:#fff;margin-top:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:#151312}
+.emo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto}
+.emo div{background:#fff;border:3px solid #151312;border-radius:18px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:16px}
+.emo div span{font-size:34px;line-height:1}
+.emo div.one{grid-column:1/-1;padding:12px 16px}
+.emo div.one span{font-size:64px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.chips span{background:#fff;border:3px solid #151312;border-radius:999px;padding:6px 13px;font-weight:900;font-size:19px}
+.chips span:nth-child(1){font-size:30px;background:#151312;color:#ffe14d}
+.chips span:nth-child(2){font-size:24px}
+.stat{display:flex;justify-content:space-between;align-items:baseline;border-top:3px solid #151312;padding-top:10px;margin-top:12px;font-weight:800;font-size:17px;gap:10px}
+.stat b{font-size:30px;font-weight:900;white-space:nowrap}
+.aw{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.aw div{background:#fff;border:3px solid #151312;border-radius:14px;padding:7px 12px;font-weight:800;font-size:14px;line-height:1.2}
+.aw div b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.locked{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;filter:saturate(.85)}
+.locked h3{margin:0;font-size:34px}
+.locked p{margin:0;font-weight:800;font-size:17px;max-width:22ch}
+</style>
+
+<script id="core">
+// Yap Report core: WhatsApp export parsing + stats. Pure functions, no DOM.
+// Everything runs on the user's device; nothing here touches the network.
+
+const YapCore = (() => {
+  const HEAD_RE = /^\[?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*([ap]\.?\s?m\.?)?\]?\s*(?:[-–]\s+)?(.*)$/i;
+
+  const MEDIA_RE = /^(?:<media omitted>|(?:image|video|audio|sticker|gif|document|contact card) omitted|<attached: .*>|.*\(file attached\))$/i;
+  const VOICE_RE = /(?:^audio omitted$|<attached: .*(?:\.opus|\.m4a|ptt-).*>|ptt-.*\.opus)/i;
+  const DELETED_RE = /^(?:this message was deleted|you deleted this message)\.?$/i;
+  const EDITED_RE = /\s*<this message was edited>\s*$/i;
+
+  function clean(line) {
+    return line
+      .replace(/[‎‏‪-‮﻿]/g, '')
+      .replace(/[  ]/g, ' ')
+      .replace(/\r$/, '');
+  }
+
+  // Decide day/month order from all header lines.
+  function inferOrder(heads) {
+    let ymd = false, firstOver12 = false, secondOver12 = false;
+    for (const h of heads) {
+      if (h[1].length === 4) { ymd = true; break; }
+      if (+h[1] > 12) firstOver12 = true;
+      if (+h[2] > 12) secondOver12 = true;
+    }
+    if (ymd) return 'YMD';
+    if (firstOver12) return 'DMY';
+    if (secondOver12) return 'MDY';
+    return 'DMY'; // India default when ambiguous
+  }
+
+  function parse(text) {
+    const lines = text.split('\n').map(clean);
+    const matches = lines.map(l => HEAD_RE.exec(l));
+    const order = inferOrder(matches.filter(Boolean));
+    const msgs = [];
+    let cur = null;
+    for (let i = 0; i < lines.length; i++) {
+      const m = matches[i];
+      if (!m) {
+        if (cur && lines[i] !== '') cur.text += '\n' + lines[i];
+        else if (cur && lines[i] === '') cur.text += '\n';
+        continue;
+      }
+      let a = +m[1], b = +m[2], c = +m[3];
+      let y, mo, d;
+      if (order === 'YMD') { y = a; mo = b; d = c; }
+      else if (order === 'MDY') { mo = a; d = b; y = c; }
+      else { d = a; mo = b; y = c; }
+      if (y < 100) y += 2000;
+      let h = +m[4];
+      const mi = +m[5];
+      const ap = m[7] ? m[7].replace(/[.\s]/g, '').toLowerCase() : '';
+      if (ap === 'pm' && h < 12) h += 12;
+      if (ap === 'am' && h === 12) h = 0;
+      if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59) { if (cur) cur.text += '\n' + lines[i]; continue; }
+      const body = m[8];
+      const sep = body.indexOf(': ');
+      if (sep <= 0) { cur = null; continue; } // system message
+      let sender = body.slice(0, sep).replace(/^~\s*/, '').trim();
+      if (!sender || sender.length > 60) { cur = null; continue; }
+      cur = { y, mo, d, h, mi, t: new Date(y, mo - 1, d, h, mi).getTime(), sender, text: body.slice(sep + 2) };
+      msgs.push(cur);
+    }
+    for (const msg of msgs) {
+      msg.text = msg.text.replace(EDITED_RE, '').trim();
+      const t = msg.text;
+      msg.media = MEDIA_RE.test(t);
+      msg.voice = VOICE_RE.test(t);
+      msg.deleted = DELETED_RE.test(t);
+    }
+    msgs.sort((p, q) => p.t - q.t);
+    return msgs;
+  }
+
+  const STOP = new Set((
+    'the and you that this for are was with have not but what all were when your can said there use each which she how their will other about out many then them these some her would make like him into time has look two more write see number way could people than first water been call who oil its now find long down day did get come made may part ' +
+    'just its it\'s i\'m im dont don\'t yes yeah yea yup okay ok okk hmm hmmm haan han hai hain ha hu hoon ki ka ke ko to toh na nahi nhi kya kyu kyun ye yeh wo woh vo mai main mein me mera meri tera teri tu tum aap bhi kar karo kr ho hi se par pe bas abhi aur ek koi kuch sab ab tha thi the gaya gayi raha rahi rahe hua hui hogi hoga wala wali vala ' +
+    'will just also really very too got going gonna wanna its yours mine our from what\'s that\'s can\'t didn\'t doesn\'t isn\'t wasn\'t i\'ll i\'ve you\'re u ur r ya yaa da di re bro sis omitted media message deleted edited null http https www com'
+  ).split(/\s+/));
+
+  const LAUGH_RE = /\b(?:(?:ha){2,}h*|a(?:ha)+|(?:he){2,}|lo+l+|lmf?ao+|rofl)\b/gi;
+  const LAUGH_EMOJI_RE = /[\u{1F602}\u{1F923}\u{1F480}]/gu;
+  const SORRY_RE = /\b(?:sorry|sry|soz|my bad)\b/gi;
+  const LOVE_RE = /\b(?:love (?:you|u)|ily|luv (?:you|u))\b/gi;
+  const PICTO = /\p{Extended_Pictographic}/u;
+  const seg = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+
+  function emojisOf(text) {
+    const out = [];
+    const parts = seg ? Array.from(seg.segment(text), s => s.segment) : Array.from(text);
+    for (const g of parts) if (PICTO.test(g)) out.push(g);
+    return out;
+  }
+  const plural = (n, one, many) => `${n.toLocaleString('en-IN')} ${n === 1 ? one : (many || one + 's')}`;
+
+  const dayKey = m => m.y * 10000 + m.mo * 100 + m.d;
+  const dayNum = m => Math.round(Date.UTC(m.y, m.mo - 1, m.d) / 86400000);
+  const top = (map, n) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+  const median = arr => { if (!arr.length) return null; const s = [...arr].sort((a, b) => a - b); const k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+
+  function years(msgs) {
+    return [...new Set(msgs.map(m => m.y))].sort((a, b) => b - a);
+  }
+
+  function stats(all, year) {
+    const msgs = year === 'all' ? all : all.filter(m => m.y === year);
+    const people = new Map();
+    const P = name => {
+      if (!people.has(name)) people.set(name, { name, count: 0, starts: 0, late: 0, voice: 0, media: 0, emojis: 0, laughs: 0, sorry: 0, love: 0, replies: [], words: 0 });
+      return people.get(name);
+    };
+    const emojiShow = new Map(), emojiCount = new Map(), wordCount = new Map(), dayCount = new Map(), hourCount = new Array(24).fill(0);
+    const nameParts = new Set();
+    for (const m of msgs) for (const part of m.sender.toLowerCase().split(/\s+/)) nameParts.add(part);
+    const GAP_START = 6 * 3600e3, GAP_REPLY = 12 * 3600e3;
+    let prev = null, totalLaughs = 0;
+    for (const m of msgs) {
+      const p = P(m.sender);
+      p.count++;
+      hourCount[m.h]++;
+      dayCount.set(dayKey(m), (dayCount.get(dayKey(m)) || 0) + 1);
+      if (m.h < 5) p.late++;
+      if (!prev || m.t - prev.t >= GAP_START) p.starts++;
+      else if (prev.sender !== m.sender && m.t - prev.t <= GAP_REPLY) p.replies.push((m.t - prev.t) / 1000);
+      prev = m;
+      if (m.voice) p.voice++;
+      if (m.media) { p.media++; continue; }
+      if (m.deleted) continue;
+      const t = m.text;
+      const em = emojisOf(t);
+      p.emojis += em.length;
+      for (const e of em) {
+        const k = e.replace(/\uFE0F/g, '');
+        if (!emojiShow.has(k) || e.includes('\uFE0F')) emojiShow.set(k, e);
+        emojiCount.set(k, (emojiCount.get(k) || 0) + 1);
+      }
+      const laughs = (t.match(LAUGH_RE) || []).length + (t.match(LAUGH_EMOJI_RE) || []).length;
+      p.laughs += laughs; totalLaughs += laughs;
+      p.sorry += (t.match(SORRY_RE) || []).length;
+      p.love += (t.match(LOVE_RE) || []).length;
+      const words = t.toLowerCase().replace(/https?:\/\/\S+/g, ' ').match(/[\p{L}][\p{L}']*/gu) || [];
+      p.words += words.length;
+      for (const w of words) {
+        if (w.length < 3 || STOP.has(w) || nameParts.has(w) || /^(.)\1+$/.test(w)) continue;
+        if (/^(?:ha)+h*$|^(?:he)+$|^lo+l+$|^lmf?ao+$/.test(w)) continue;
+        wordCount.set(w, (wordCount.get(w) || 0) + 1);
+      }
+    }
+    const list = [...people.values()].sort((a, b) => b.count - a.count);
+    for (const p of list) { p.medianReply = median(p.replies); p.share = msgs.length ? p.count / msgs.length : 0; delete p.replies; }
+
+    // streaks
+    const days = [...new Set(msgs.map(dayNum))].sort((a, b) => a - b);
+    let best = days.length ? 1 : 0, run = best;
+    for (let i = 1; i < days.length; i++) { run = days[i] === days[i - 1] + 1 ? run + 1 : 1; if (run > best) best = run; }
+    let busiest = null;
+    for (const [k, v] of dayCount) if (!busiest || v > busiest.count) busiest = { key: k, count: v };
+    if (busiest) busiest.date = new Date(Math.floor(busiest.key / 10000), Math.floor(busiest.key / 100) % 100 - 1, busiest.key % 100);
+    const peakHour = hourCount.indexOf(Math.max(...hourCount));
+    const late = list.reduce((s, p) => s + p.late, 0);
+    const voice = list.reduce((s, p) => s + p.voice, 0);
+    const allReplies = list.map(p => p.medianReply).filter(v => v != null);
+
+    const s = {
+      year, total: msgs.length, people: list, isGroup: list.length > 2,
+      activeDays: days.length, streak: best, busiest, peakHour,
+      lateShare: msgs.length ? late / msgs.length : 0, late, voice, laughs: totalLaughs,
+      medianReply: median(allReplies),
+      topEmojis: top(emojiCount, 5).map(([k, v]) => [emojiShow.get(k) || k, v]), topWords: top(wordCount, 8),
+      first: msgs[0] || null, last: msgs[msgs.length - 1] || null
+    };
+    s.vibe = s.isGroup ? groupVibe(s) : duoVibe(s);
+    s.awards = s.isGroup ? awards(s) : [];
+    return s;
+  }
+
+  function duoVibe(s) {
+    const [a, b] = s.people;
+    const per100 = s.total ? s.laughs / s.total * 100 : 0;
+    const rules = [
+      [s.lateShare >= 0.2, 'The 2am Philosophers', 'Your best conversations happen while everyone else is asleep.'],
+      [s.streak >= 60, 'Never Left on Read', `You talked ${s.streak} days in a row. Unbreakable.`],
+      [s.medianReply != null && s.medianReply <= 60, 'Speed-Texting Soulmates', 'Replies so fast you might be sharing one phone.'],
+      [a && b && a.share >= 0.65, 'The Storyteller & The Listener', `${a ? a.name.split(' ')[0] : ''} narrates, ${b ? b.name.split(' ')[0] : ''} reacts. It works.`],
+      [per100 >= 8, 'Professional Gigglers', `${s.laughs.toLocaleString('en-IN')} laughs. Someone get you two a stage.`],
+      [s.voice >= 200, 'Podcast Co-Hosts', `${s.voice} voice notes. Typing is for other people.`],
+      [true, 'The Comfort Chat', 'Steady, easy, always there. The chat that feels like home.']
+    ];
+    const r = rules.find(x => x[0]);
+    return { title: r[1], line: r[2] };
+  }
+
+  function groupVibe(s) {
+    const per100 = s.total ? s.laughs / s.total * 100 : 0;
+    const perDay = s.activeDays ? s.total / s.activeDays : 0;
+    const rules = [
+      [s.lateShare >= 0.18, 'The Chaos Council', 'Meetings held nightly, after midnight, no agenda.'],
+      [per100 >= 8, 'The Meme Exchange', `${plural(s.laughs, 'laugh')} traded on the open market.`],
+      [perDay >= 80, 'The Group That Never Sleeps', `About ${Math.round(perDay)} messages on every active day.`],
+      [perDay < 10, 'The Silent Readers', 'Everyone reads. Almost nobody types. Respect.'],
+      [true, 'The Group That Actually Talks', 'Not dead, not chaos. A rare, healthy group chat.']
+    ];
+    const r = rules.find(x => x[0]);
+    return { title: r[1], line: r[2] };
+  }
+
+  function awards(s) {
+    const ppl = s.people;
+    const pick = (fn, min = 0) => { let best = null; for (const p of ppl) { const v = fn(p); if (v > min && (!best || v > best.v)) best = { p, v }; } return best; };
+    const out = [];
+    const add = (title, b, fmt) => { if (b) out.push({ title, name: b.p.name, detail: fmt(b.v) }); };
+    add('Main Character', pick(p => p.count), v => plural(v, 'message'));
+    add('Conversation Starter', pick(p => p.starts), v => `started ${plural(v, 'chat')}`);
+    add('Night Owl', pick(p => p.late), v => `${plural(v, 'message')} after midnight`);
+    add('Emoji Overlord', pick(p => p.count >= 20 ? p.emojis / p.count : 0), v => `${v.toFixed(1)} emojis per message`);
+    add('Podcast Host', pick(p => p.voice), v => plural(v, 'voice note'));
+    add('Sorry Machine', pick(p => p.sorry), v => `said sorry ${plural(v, 'time')}`);
+    const lurker = [...ppl].filter(p => p.count > 0).sort((a, b) => a.count - b.count)[0];
+    if (lurker && ppl.length > 3) out.push({ title: 'Certified Lurker', name: lurker.name, detail: `only ${plural(lurker.count, 'message')}` });
+    return out.slice(0, 6);
+  }
+
+  // Deterministic sample chat (fictional people) for the demo button.
+  function sampleChat() {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const pick = a => a[Math.floor(rnd() * a.length)];
+    const A = 'Riya', B = 'Kabir';
+    const linesA = ['did you eat?', 'omg the canteen samosa was elite today 😭', 'hahaha stop', 'call me when free', 'sorry i slept off', 'i miss bangalore rain 🌧️', 'send the notes pls 🙏', 'LMAO', 'wait what', 'okay but hear me out', 'love you yaar ❤️', 'exam tomorrow and i know nothing 💀', 'haha you are so dumb', 'where are you', 'coffee?? ☕'];
+    const linesB = ['yes, maggi again 😂', 'hahaha', 'on my way', 'sorry sorry my bad', 'notes sent 📚', 'bro this assignment is cursed', 'lol', 'we should go to nandi hills', 'sleeping now gn 😴', 'tell me everything', 'dosa or biryani', '😂😂', 'u up?', 'ily too ❤️', 'that professor hates me'];
+    const out = [];
+    const start = new Date(2026, 0, 1).getTime();
+    let t = start;
+    while (t < new Date(2026, 11, 8).getTime()) {
+      const burst = 4 + Math.floor(rnd() * 18);
+      let who = rnd() < 0.55 ? A : B;
+      for (let i = 0; i < burst; i++) {
+        t += (rnd() < 0.7 ? 20 + rnd() * 120 : 120 + rnd() * 900) * 1000;
+        const d = new Date(t);
+        const dd = String(d.getDate()).padStart(2, '0'), mm = String(d.getMonth() + 1).padStart(2, '0'), yy = String(d.getFullYear()).slice(2);
+        let h = d.getHours(); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12;
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        const r = rnd();
+        const text = r < 0.04 ? '<Media omitted>' : r < 0.06 ? 'audio omitted' : pick(who === A ? linesA : linesB);
+        const textOut = text === 'audio omitted' ? '<Media omitted>' : text;
+        out.push(`${dd}/${mm}/${yy}, ${h}:${mi} ${ap} - ${who}: ${textOut}`);
+        if (rnd() < 0.55) who = who === A ? B : A;
+      }
+      const hour = new Date(t).getHours();
+      t += (hour >= 1 && hour < 9 ? 6 : 2 + rnd() * 9) * 3600e3;
+    }
+    return out.join('\n');
+  }
+
+  return { parse, stats, years, sampleChat, emojisOf, plural };
+})();
+
+if (typeof module !== 'undefined') module.exports = YapCore;
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const CONFIG = {
+  "siteLabel": "yapreport.example",
+  "prices": {
+    "duo": 49,
+    "group": 99
+  },
+  "demo": true
+};
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('en-IN');
+const first = n => String(n).split(/\s+/)[0];
+const hourLabel = h => `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`;
+const dur = s => s == null ? '–' : s < 60 ? `${Math.round(s)} sec` : s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} hr`;
+const FREE = 3;
+
+let msgs = null, chatName = '', current = null, unlocked = false;
+try { unlocked = localStorage.getItem('yap.unlocked') === '1'; } catch (e) {}
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); }
+
+// ---------- loading a chat ----------
+async function readFile(file) {
+  if (/\.zip$/i.test(file.name) || file.type.includes('zip')) {
+    if (!window.JSZip) throw new Error('Zip support did not load. Unzip the file and upload the .txt instead.');
+    const zip = await JSZip.loadAsync(file);
+    const entry = Object.values(zip.files).filter(f => !f.dir && /\.txt$/i.test(f.name)).sort((a, b) => (/_chat\.txt$/i.test(b.name) ? 1 : 0) - (/_chat\.txt$/i.test(a.name) ? 1 : 0))[0];
+    if (!entry) throw new Error('No chat .txt found inside that zip.');
+    return entry.async('string');
+  }
+  return file.text();
+}
+function nameFrom(fileName) {
+  const m = /WhatsApp Chat (?:with|-)\s*(.+?)\.(?:txt|zip)$/i.exec(fileName || '');
+  return m ? m[1].trim() : '';
+}
+async function load(text, fname) {
+  $('err').textContent = '';
+  const parsed = YapCore.parse(text);
+  if (parsed.length < 20) { $('err').textContent = "That doesn't look like a WhatsApp export (or it's tiny). Export the chat Without media and try again."; return; }
+  msgs = parsed; chatName = fname;
+  const years = YapCore.years(msgs);
+  $('year').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('') + '<option value="all">All time</option>';
+  $('results').hidden = false; $('how').hidden = true;
+  render(years[0]);
+  $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function handle(file) {
+  if (!file) return;
+  try { $('err').textContent = 'Reading your chat…'; await load(await readFile(file), nameFrom(file.name)); }
+  catch (e) { $('err').textContent = e.message || 'Could not read that file.'; }
+}
+$('file').addEventListener('change', e => handle(e.target.files[0]));
+const drop = $('drop');
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => handle(e.dataTransfer.files[0]));
+$('sample').addEventListener('click', () => load(YapCore.sampleChat(), ''));
+$('again').addEventListener('click', () => { msgs = null; $('results').hidden = true; $('how').hidden = false; $('unlockBar').hidden = true; $('file').value = ''; $('start').scrollIntoView({ behavior: 'smooth' }); });
+$('year').addEventListener('change', e => render(e.target.value === 'all' ? 'all' : +e.target.value));
+
+// ---------- cards ----------
+const COLORS = ['#ffe14d','#ff5a36','#b9a6ff','#5ac8fa','#ff8fc7','#151312','#a7e35b','#fff3dd','#5ac8fa','#ff5a36'];
+function shell(i, s, inner, kick) {
+  const c = COLORS[i];
+  const dark = i === 5;
+  const wm = !unlocked && i < FREE ? '<div class="wm">PREVIEW</div>' : '';
+  return `<div class="card" data-i="${i}" style="--c:${c};${dark ? 'color:#fff3dd;' : ''}">${wm}<span class="kick" style="${dark ? 'background:#ffe14d;color:#151312' : ''}">${esc(kick)}</span>${inner}<div class="foot"><span style="${dark ? 'color:#151312' : ''}">yap report</span><span>${esc(CONFIG.siteLabel)}</span></div></div>`;
+}
+const vibeSize = t => Math.max(...t.split(/\s+/).map(w => w.length)) > 10 ? 40 : 50;
+const yl = s => s.year === 'all' ? 'all time' : s.year;
+
+function cards(s) {
+  const ppl = s.people, [a, b] = ppl, out = [];
+  const title = s.isGroup ? (chatName || 'Your group') : `${first(a.name)} & ${b ? first(b.name) : '…'}`;
+  // 0 intro
+  out.push(['your year in yaps', `<div class="blob" style="width:170px;height:170px;right:-95px;top:140px;background:#ff8fc7"></div><h3>${esc(title)}</h3><div class="sub">${esc(yl(s))} in yaps</div><div class="big">${fmt(s.total)}</div><div class="sub">messages across ${fmt(s.activeDays)} days${s.isGroup ? ` · ${ppl.length} people` : ''}</div>`]);
+  // 1 who yaps more
+  const shown = ppl.slice(0, s.isGroup ? 5 : 2), max = shown[0].count;
+  const verdict = s.isGroup ? `${first(a.name)} carried this chat.` : b ? `${first(a.name)} out-yapped ${first(b.name)} by ${fmt(a.count - b.count)} messages.` : '';
+  out.push(['who yaps more?', `<h3>${esc(verdict)}</h3><div class="rows">${shown.map(p => `<div class="row"><div class="nm"><b>${esc(first(p.name))}</b><span>${Math.round(p.share * 100)}%</span></div><div class="meter"><i style="width:${Math.max(4, (s.isGroup ? p.count / max : p.share) * 100)}%"></i></div></div>`).join('')}</div>`]);
+  // 2 emoji
+  const em = s.topEmojis;
+  out.push(['your emoji language', em.length ? `<h3>Spoken fluently.</h3><div class="emo">${em.map((e, k) => `<div class="${k === 0 ? 'one' : ''}"><span>${esc(e[0])}</span>${fmt(e[1])}</div>`).join('')}</div>` : `<h3>Zero emojis.</h3><div class="sub">Words only. Very serious people.</div>`]);
+  // 3 starters
+  const st = [...ppl].sort((x, y) => y.starts - x.starts), totalStarts = ppl.reduce((t, p) => t + p.starts, 0) || 1;
+  out.push(['who texts first?', `<div class="blob" style="width:170px;height:170px;right:-70px;top:-70px;background:#ffe14d"></div><h3>${esc(first(st[0].name))} always starts it.</h3><div class="big">${Math.round(st[0].starts / totalStarts * 100)}%</div><div class="sub">of conversations opened by ${esc(first(st[0].name))}. ${st[1] ? `${esc(first(st[1].name))} started ${fmt(st[1].starts)}.` : ''}</div>`]);
+  // 4 reply speed or awards
+  if (s.isGroup) out.push(['the group awards', `<h3>And the award goes to…</h3><div class="aw">${s.awards.map(w => `<div><b>${esc(w.title)}</b>${esc(first(w.name))} · ${esc(w.detail)}</div>`).join('')}</div>`]);
+  else {
+    const rs = ppl.filter(p => p.medianReply != null).sort((x, y) => x.medianReply - y.medianReply);
+    out.push(['reply speed', rs.length ? `<h3>${esc(first(rs[0].name))} replies in ${esc(dur(rs[0].medianReply))}.</h3>${rs.map(p => `<div class="stat"><span>${esc(first(p.name))}</span><b>${esc(dur(p.medianReply))}</b></div>`).join('')}<div class="sub" style="margin-top:auto">Typical time to reply, not counting overnight gaps.</div>` : `<h3>Not enough back-and-forth to time.</h3>`]);
+  }
+  // 5 night
+  out.push(['after midnight', `<h3 style="color:#ffe14d">The 12–5 am files.</h3><div class="big" style="color:#ffe14d">${Math.round(s.lateShare * 100)}%</div><div class="sub">of messages sent between midnight and 5 am. ${fmt(s.late)} late-night texts.</div><div class="stat" style="border-color:#fff3dd"><span>Busiest hour</span><b>${hourLabel(s.peakHour)}</b></div>`]);
+  // 6 streak
+  const bd = s.busiest ? s.busiest.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: s.year === 'all' ? 'numeric' : undefined }) : '–';
+  out.push(['longest streak', `<div class="blob" style="width:180px;height:180px;right:-70px;top:-80px;background:#fff3dd"></div><h3>Talked every single day for</h3><div class="big">${fmt(s.streak)}</div><div class="sub">days in a row.</div><div class="stat"><span>Most dramatic day</span><b>${esc(bd)}</b></div><div class="sub" style="font-size:15px">${s.busiest ? fmt(s.busiest.count) : 0} messages in one day. What happened?</div>`]);
+  // 7 words
+  out.push(['words on repeat', s.topWords.length ? `<h3>Words you couldn't stop saying.</h3><div class="chips">${s.topWords.map(w => `<span>${esc(w[0])}</span>`).join('')}</div>` : `<h3>Mostly emojis and vibes.</h3>`]);
+  // 8 laughs / sorry / love
+  const sorry = [...ppl].sort((x, y) => y.sorry - x.sorry)[0], love = ppl.reduce((t, p) => t + p.love, 0);
+  out.push(['the feelings report', `<h3>Laughs, apologies and love.</h3><div class="big" style="font-size:70px">${fmt(s.laughs)}</div><div class="sub">laughs (haha, lol, 😂 and friends)</div><div class="stat"><span>Says sorry most</span><b>${esc(first(sorry.name))} · ${fmt(sorry.sorry)}</b></div><div class="stat"><span>"Love you"s</span><b>${fmt(love)}</b></div>`]);
+  // 9 vibe
+  out.push([s.isGroup ? 'your group type' : 'your duo type', `<div class="blob" style="width:220px;height:220px;right:-80px;top:-70px;background:#ffe14d"></div><h3 style="font-size:${vibeSize(s.vibe.title)}px;margin-top:auto;overflow-wrap:anywhere">${esc(s.vibe.title)}</h3><div class="sub" style="font-size:20px">${esc(s.vibe.line)}</div><div class="sub" style="font-size:15px;margin-top:22px;background:#fff;border:3px solid #151312;border-radius:14px;padding:8px 12px">Make yours at ${esc(CONFIG.siteLabel)}</div>`]);
+  return out;
+}
+
+const LOCK_SVG = '<svg width="72" height="72" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" fill="#fff" stroke="#151312" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#151312" stroke-width="2"/></svg>';
+
+function render(year) {
+  current = YapCore.stats(msgs, year);
+  const cs = cards(current);
+  $('chatTitle').textContent = current.isGroup ? (chatName || 'Your group chat') : cs.length ? `${first(current.people[0].name)} & ${current.people[1] ? first(current.people[1].name) : ''}` : 'Your cards';
+  const price = current.isGroup ? CONFIG.prices.group : CONFIG.prices.duo;
+  $('deck').innerHTML = cs.map(([kick, inner], i) => {
+    const open = unlocked || i < FREE;
+    const card = open ? shell(i, current, inner, kick) : `<div class="card locked" style="--c:${COLORS[i]};${i === 5 ? 'color:#fff3dd' : ''}">${LOCK_SVG}<h3>${esc(kick.charAt(0).toUpperCase() + kick.slice(1))}</h3><p>Unlock the full pack to see this card.</p></div>`;
+    return `<div class="slot"><div class="frame"><div class="scaler">${card}</div></div>${open ? `<button class="ghost dl" data-i="${i}" type="button">Save card</button>` : `<button class="go" type="button">Unlock ₹${price}</button>`}</div>`;
+  }).join('');
+  $('unlockBar').hidden = unlocked;
+  $('unlockText').innerHTML = `Unlock all 10 cards in HD<small>No watermark · ${current.isGroup ? 'group chat pack' : 'save them all at once'}</small>`;
+  $('unlockBtn').textContent = `Unlock ₹${price}`;
+  if (unlocked) $('unlockBar').hidden = true;
+  if (unlocked && !$('saveAll')) {
+    const b = document.createElement('button'); b.id = 'saveAll'; b.type = 'button'; b.textContent = 'Save all cards (.zip)';
+    $('again').before(b); b.addEventListener('click', saveAll);
+  }
+  fit();
+}
+
+function fit() {
+  const w = Math.min(window.innerWidth * 0.8, 340);
+  document.documentElement.style.setProperty('--s', Math.min(1, w / 360).toFixed(3));
+}
+const ro = new ResizeObserver(fit); ro.observe(document.body);
+
+const deck = $('deck');
+const step = dir => { const slot = deck.querySelector('.slot'); if (slot) deck.scrollBy({ left: dir * (slot.offsetWidth + 20), behavior: 'smooth' }); };
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+deck.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } });
+
+// ---------- saving images ----------
+let dlApi = null;
+if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { dlApi = d; }).catch(() => {});
+async function saveFile(name, blob) {
+  if (dlApi) {
+    try { await dlApi.save({ filename: name, data: blob }); return true; }
+    catch (e) { if (e && e.code === 'declined') return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return true;
+}
+async function pngOf(i) {
+  const node = deck.querySelector(`.card[data-i="${i}"]`);
+  const ratio = unlocked ? 3 : 2;
+  return htmlToImage.toBlob(node, { pixelRatio: ratio, cacheBust: true, skipFonts: true });
+}
+deck.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('go')) return startUnlock();
+  if (!b.classList.contains('dl')) return;
+  if (!window.htmlToImage) return toast('Image saving did not load. Screenshot the card instead.');
+  b.disabled = true;
+  try { const blob = await pngOf(+b.dataset.i); await saveFile(`yap-report-${+b.dataset.i + 1}.png`, blob); }
+  catch (err) { toast('Could not make the image. Try a screenshot.'); }
+  b.disabled = false;
+});
+async function saveAll() {
+  if (!window.JSZip || !window.htmlToImage) return toast('Saving did not load. Save cards one by one.');
+  const b = $('saveAll'); b.disabled = true; b.textContent = 'Making your pack…';
+  try {
+    const zip = new JSZip();
+    const n = deck.querySelectorAll('.card[data-i]').length;
+    for (let i = 0; i < n; i++) { b.textContent = `Making card ${i + 1} of ${n}…`; zip.file(`yap-report-${i + 1}.png`, await pngOf(i)); }
+    await saveFile('yap-report.zip', await zip.generateAsync({ type: 'blob' }));
+  } catch (e) { toast('Could not make the zip. Save cards one by one.'); }
+  b.disabled = false; b.textContent = 'Save all cards (.zip)';
+}
+
+// ---------- unlocking ----------
+function grant() {
+  unlocked = true;
+  try { localStorage.setItem('yap.unlocked', '1'); } catch (e) {}
+  render(current.year);
+  toast('Unlocked! All 10 cards are yours.');
+}
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function startUnlock() {
+  if (CONFIG.demo) { grant(); toast('Demo mode: unlocked without payment.'); return; }
+  const plan = current.isGroup ? 'group' : 'duo';
+  try {
+    if (!window.Razorpay) await loadScript('https://checkout.razorpay.com/v1/checkout.js');
+    const order = await fetch('/api/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan }) }).then(r => { if (!r.ok) throw new Error(); return r.json(); });
+    new window.Razorpay({
+      key: order.keyId, amount: order.amount, currency: 'INR', order_id: order.orderId,
+      name: 'Yap Report', description: plan === 'group' ? 'Group chat pack' : 'Full card pack',
+      theme: { color: '#ff5a36' },
+      handler: async resp => {
+        const v = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(resp) }).then(r => r.json()).catch(() => ({}));
+        if (v.ok) grant(); else toast('Payment could not be verified. Contact us with your payment ID.');
+      }
+    }).open();
+  } catch (e) { toast('Payments are not available right now. Try again in a minute.'); }
+}
+$('unlockBtn').addEventListener('click', startUnlock);
+}
+</script>
+</body>
+</html>
