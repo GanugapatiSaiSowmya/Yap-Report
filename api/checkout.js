@@ -6,9 +6,10 @@ const BASE = process.env.DODO_PAYMENTS_ENVIRONMENT === 'live_mode'
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
-  const plan = req.body && req.body.plan === 'group' ? 'group' : 'duo';
+  const asked = req.body && req.body.plan;
+  const plan = asked === 'group' || asked === 'stickers' ? asked : 'duo';
   const key = process.env.DODO_PAYMENTS_API_KEY;
-  const productId = plan === 'group' ? process.env.DODO_PRODUCT_GROUP : process.env.DODO_PRODUCT_DUO;
+  const productId = { duo: process.env.DODO_PRODUCT_DUO, group: process.env.DODO_PRODUCT_GROUP, stickers: process.env.DODO_PRODUCT_STICKERS }[plan];
   if (!key || !productId) return res.status(500).json({ error: 'payments_not_configured' });
 
   const origin = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
