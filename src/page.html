@@ -167,7 +167,7 @@ const hourLabel = h => `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`;
 const dur = s => s == null ? '–' : s < 60 ? `${Math.round(s)} sec` : s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} hr`;
 const FREE = 3;
 
-let msgs = null, chatName = '', current = null, unlocked = false;
+let msgs = null, chatName = '', current = null, unlocked = false, lastText = '';
 try { unlocked = localStorage.getItem('yap.unlocked') === '1'; } catch (e) {}
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3200); }
@@ -191,7 +191,7 @@ async function load(text, fname) {
   $('err').textContent = '';
   const parsed = YapCore.parse(text);
   if (parsed.length < 20) { $('err').textContent = "That doesn't look like a WhatsApp export (or it's tiny). Export the chat Without media and try again."; return; }
-  msgs = parsed; chatName = fname;
+  msgs = parsed; chatName = fname; lastText = text;
   const years = YapCore.years(msgs);
   $('year').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('') + '<option value="all">All time</option>';
   $('results').hidden = false; $('how').hidden = true;
@@ -340,25 +340,73 @@ function grant() {
   render(current.year);
   toast('Unlocked! All 10 cards are yours.');
 }
-function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+// Keep the chat on this device (IndexedDB) while the buyer is on Dodo's payment page.
+function idb(mode, fn) {
+  return new Promise((ok, no) => {
+    if (!window.indexedDB) return no(new Error('no indexedDB'));
+    const rq = indexedDB.open('yap', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('pending');
+    rq.onerror = () => no(rq.error);
+    rq.onsuccess = () => {
+      const tx = rq.result.transaction('pending', mode);
+      const r = fn(tx.objectStore('pending'));
+      tx.oncomplete = () => { ok(r && r.result); rq.result.close(); };
+      tx.onerror = () => no(tx.error);
+    };
+  });
+}
+const stash = v => idb('readwrite', st => st.put(v, 'chat'));
+const unstash = () => idb('readonly', st => st.get('chat'));
+const dropStash = () => idb('readwrite', st => st.delete('chat')).catch(() => {});
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
 async function startUnlock() {
   if (CONFIG.demo) { grant(); toast('Demo mode: unlocked without payment.'); return; }
   const plan = current.isGroup ? 'group' : 'duo';
+  const btns = [$('unlockBtn'), ...deck.querySelectorAll('.go')];
+  btns.forEach(b => { b.disabled = true; });
   try {
-    if (!window.Razorpay) await loadScript('https://checkout.razorpay.com/v1/checkout.js');
-    const order = await fetch('/api/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan }) }).then(r => { if (!r.ok) throw new Error(); return r.json(); });
-    new window.Razorpay({
-      key: order.keyId, amount: order.amount, currency: 'INR', order_id: order.orderId,
-      name: 'Yap Report', description: plan === 'group' ? 'Group chat pack' : 'Full card pack',
-      theme: { color: '#ff5a36' },
-      handler: async resp => {
-        const v = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(resp) }).then(r => r.json()).catch(() => ({}));
-        if (v.ok) grant(); else toast('Payment could not be verified. Contact us with your payment ID.');
-      }
-    }).open();
-  } catch (e) { toast('Payments are not available right now. Try again in a minute.'); }
+    const s = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan }) })
+      .then(r => { if (!r.ok) throw new Error('checkout'); return r.json(); });
+    try { await stash({ text: lastText, name: chatName, year: current.year }); } catch (e) {}
+    try { localStorage.setItem('yap.session', s.sessionId); } catch (e) {}
+    location.href = s.url;
+  } catch (e) {
+    toast('Payments are not available right now. Try again in a minute.');
+    btns.forEach(b => { b.disabled = false; });
+  }
+}
+
+// Back from Dodo (or a refresh while a payment is pending): confirm, then bring the chat back.
+async function resume() {
+  const q = new URLSearchParams(location.search);
+  const back = q.has('paid');
+  let sid = null;
+  try { sid = localStorage.getItem('yap.session'); } catch (e) {}
+  if (!back && !sid) return;
+  if (back) history.replaceState(null, '', location.pathname);
+  let ok = false, status = q.get('status') || '';
+  if (sid) {
+    for (let i = 0; i < (back ? 6 : 1) && !ok; i++) {
+      const v = await fetch('/api/confirm?session=' + encodeURIComponent(sid)).then(r => r.json()).catch(() => ({}));
+      if (v.ok) ok = true;
+      else { status = v.status || status; if (status === 'failed') break; if (back) await wait(2000); }
+    }
+  }
+  if (ok || status === 'failed') { try { localStorage.removeItem('yap.session'); } catch (e) {} }
+  if (ok) { unlocked = true; try { localStorage.setItem('yap.unlocked', '1'); } catch (e) {} }
+  if (!back && !ok) return;
+  let saved = null;
+  try { saved = await unstash(); } catch (e) {}
+  if (saved && saved.text) {
+    await load(saved.text, saved.name || '');
+    if (saved.year != null && saved.year !== current.year) { $('year').value = String(saved.year); render(saved.year); }
+  }
+  if (ok || status === 'failed') dropStash();
+  toast(ok ? 'Payment done. All 10 cards unlocked!' : status === 'failed' ? 'Payment failed. You were not charged.' : 'Still confirming your payment. Refresh this page in a minute.');
 }
 $('unlockBtn').addEventListener('click', startUnlock);
+resume();
 }
 </script>
 </body>
