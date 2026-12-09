@@ -77,7 +77,7 @@ const YapCore = (() => {
   const STOP = new Set((
     'the and you that this for are was with have not but what all were when your can said there use each which she how their will other about out many then them these some her would make like him into time has look two more write see number way could people than first water been call who oil its now find long down day did get come made may part ' +
     'just its it\'s i\'m im dont don\'t yes yeah yea yup okay ok okk hmm hmmm haan han hai hain ha hu hoon ki ka ke ko to toh na nahi nhi kya kyu kyun ye yeh wo woh vo mai main mein me mera meri tera teri tu tum aap bhi kar karo kr ho hi se par pe bas abhi aur ek koi kuch sab ab tha thi the gaya gayi raha rahi rahe hua hui hogi hoga wala wali vala ' +
-    'will just also really very too got going gonna wanna its yours mine our from what\'s that\'s can\'t didn\'t doesn\'t isn\'t wasn\'t i\'ll i\'ve you\'re u ur r ya yaa da di re bro sis omitted media message deleted edited null http https www com'
+    'will just also really very too got going gonna wanna its yours mine our from what\'s that\'s can\'t didn\'t doesn\'t isn\'t wasn\'t i\'ll i\'ve you\'re u ur r ya yaa da di re bro sis omitted media message deleted edited null http https www com off send sent wait where come know think one see then here there did let also gonna gotta lol okay even still much more need want said good like'
   ).split(/\s+/));
 
   const LAUGH_RE = /\b(?:(?:ha){2,}h*|a(?:ha)+|(?:he){2,}|lo+l+|lmf?ao+|rofl)\b/gi;
@@ -108,7 +108,7 @@ const YapCore = (() => {
     const msgs = year === 'all' ? all : all.filter(m => m.y === year);
     const people = new Map();
     const P = name => {
-      if (!people.has(name)) people.set(name, { name, count: 0, starts: 0, late: 0, voice: 0, media: 0, emojis: 0, laughs: 0, sorry: 0, love: 0, replies: [], words: 0 });
+      if (!people.has(name)) people.set(name, { name, count: 0, starts: 0, late: 0, voice: 0, media: 0, emojis: 0, laughs: 0, sorry: 0, love: 0, replies: [], words: 0, wordMap: new Map() });
       return people.get(name);
     };
     const emojiShow = new Map(), emojiCount = new Map(), wordCount = new Map(), dayCount = new Map(), hourCount = new Array(24).fill(0);
@@ -146,10 +146,22 @@ const YapCore = (() => {
         if (w.length < 3 || STOP.has(w) || nameParts.has(w) || /^(.)\1+$/.test(w)) continue;
         if (/^(?:ha)+h*$|^(?:he)+$|^lo+l+$|^lmf?ao+$/.test(w)) continue;
         wordCount.set(w, (wordCount.get(w) || 0) + 1);
+        p.wordMap.set(w, (p.wordMap.get(w) || 0) + 1);
       }
     }
     const list = [...people.values()].sort((a, b) => b.count - a.count);
-    for (const p of list) { p.medianReply = median(p.replies); p.share = msgs.length ? p.count / msgs.length : 0; delete p.replies; }
+    for (const p of list) {
+      p.medianReply = median(p.replies); p.share = msgs.length ? p.count / msgs.length : 0; delete p.replies;
+      // signature word: used a lot by this person, and more by them than by everyone else
+      let sig = null, best = 0;
+      for (const [w, c] of p.wordMap) {
+        if (c < 5) continue;
+        const score = c * (c / (wordCount.get(w) || c));
+        if (score > best) { best = score; sig = w; }
+      }
+      p.signature = sig; p.signatureCount = sig ? p.wordMap.get(sig) : 0;
+      delete p.wordMap;
+    }
 
     // streaks
     const days = [...new Set(msgs.map(dayNum))].sort((a, b) => a - b);
@@ -169,11 +181,75 @@ const YapCore = (() => {
       lateShare: msgs.length ? late / msgs.length : 0, late, voice, laughs: totalLaughs,
       medianReply: median(allReplies),
       topEmojis: top(emojiCount, 5).map(([k, v]) => [emojiShow.get(k) || k, v]), topWords: top(wordCount, 8),
-      first: msgs[0] || null, last: msgs[msgs.length - 1] || null
+      first: msgs[0] || null, last: msgs[msgs.length - 1] || null,
+      funniest: funniest(msgs)
     };
     s.vibe = s.isGroup ? groupVibe(s) : duoVibe(s);
     s.awards = s.isGroup ? awards(s) : [];
     return s;
+  }
+
+
+  // Messages that made someone else laugh: laughs in the next few replies from other people, plus laugh reactions.
+  const LAUGH_REACT = /[\u{1F602}\u{1F923}\u{1F480}\u{1F62D}]/u;
+  function laughScore(t) {
+    return Math.min(3, (t.match(LAUGH_RE) || []).length + (t.match(LAUGH_EMOJI_RE) || []).length);
+  }
+  function funniest(msgs, n = 6) {
+    const out = [];
+    for (let i = 0; i < msgs.length; i++) {
+      const m = msgs[i];
+      if (m.media || m.deleted) continue;
+      const t = m.text.trim();
+      if (t.length < 6 || t.length > 140 || /https?:\/\//.test(t) || t.includes('\n')) continue;
+      const core = t.replace(LAUGH_RE, '').replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '').replace(/[^\p{L}\p{N}]+/gu, '');
+      if (core.length < 4) continue;
+      let score = 0;
+      for (let j = i + 1; j < msgs.length && j <= i + 4; j++) {
+        const r = msgs[j];
+        if (r.t - m.t > 10 * 60e3) break;
+        if (r.sender === m.sender || r.media) continue;
+        score += laughScore(r.text);
+      }
+      if (m.reactions) for (const re of m.reactions) if (LAUGH_REACT.test(re)) score += 2;
+      if (score >= 2) out.push({ text: t, sender: m.sender, y: m.y, mo: m.mo, d: m.d, score, t: m.t });
+    }
+    out.sort((a, b) => b.score - a.score || b.t - a.t);
+    const seen = new Set(), picked = [];
+    for (const f of out) { const k = f.text.toLowerCase(); if (seen.has(k)) continue; seen.add(k); picked.push(f); if (picked.length >= n) break; }
+    return picked;
+  }
+
+  // Instagram "Download your information" JSON. Text arrives as UTF-8 bytes stored in a latin-1 string.
+  function fixIg(s) {
+    if (typeof s !== 'string') return '';
+    try { return new TextDecoder('utf-8').decode(Uint8Array.from(s, c => c.charCodeAt(0) & 255)); } catch (e) { return s; }
+  }
+  const IG_SYSTEM = /^(?:liked a message|reacted .{1,8} to your message|.{0,60} sent an attachment\.|you sent an attachment\.|.{0,60} shared a story\.?|.{0,60} started a video chat|.{0,60} started an audio call|.{0,60} missed (?:a|an) (?:video|audio) (?:chat|call)|the (?:video|audio) chat ended|you changed .*|.{0,60} changed the group .*|.{0,60} named the group .*)$/i;
+  function igTitle(json) { return fixIg(json && json.title) || ''; }
+  function parseInstagram(jsons) {
+    const list = Array.isArray(jsons) ? jsons : [jsons];
+    const msgs = [];
+    for (const j of list) {
+      for (const r of (j && j.messages) || []) {
+        if (!r || !r.sender_name || !r.timestamp_ms) continue;
+        const dt = new Date(r.timestamp_ms);
+        const text = fixIg(r.content || '');
+        const hasMedia = !!(r.photos || r.videos || r.gifs || r.sticker || r.share || r.audio_files || r.files);
+        const m = {
+          y: dt.getFullYear(), mo: dt.getMonth() + 1, d: dt.getDate(), h: dt.getHours(), mi: dt.getMinutes(),
+          t: r.timestamp_ms, sender: fixIg(r.sender_name), text,
+          media: hasMedia && !text ? true : (r.share ? true : false), voice: !!r.audio_files, deleted: !!r.is_unsent,
+          reactions: (r.reactions || []).map(x => fixIg(x.reaction))
+        };
+        if (!m.media && IG_SYSTEM.test(text)) continue;
+        if (!text && !hasMedia) continue;
+        if (hasMedia && !text) m.media = true;
+        msgs.push(m);
+      }
+    }
+    msgs.sort((a, b) => a.t - b.t);
+    return msgs;
   }
 
   function duoVibe(s) {
@@ -228,8 +304,8 @@ const YapCore = (() => {
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const pick = a => a[Math.floor(rnd() * a.length)];
     const A = 'Riya', B = 'Kabir';
-    const linesA = ['did you eat?', 'omg the canteen samosa was elite today 😭', 'hahaha stop', 'call me when free', 'sorry i slept off', 'i miss bangalore rain 🌧️', 'send the notes pls 🙏', 'LMAO', 'wait what', 'okay but hear me out', 'love you yaar ❤️', 'exam tomorrow and i know nothing 💀', 'haha you are so dumb', 'where are you', 'coffee?? ☕'];
-    const linesB = ['yes, maggi again 😂', 'hahaha', 'on my way', 'sorry sorry my bad', 'notes sent 📚', 'bro this assignment is cursed', 'lol', 'we should go to nandi hills', 'sleeping now gn 😴', 'tell me everything', 'dosa or biryani', '😂😂', 'u up?', 'ily too ❤️', 'that professor hates me'];
+    const linesA = ['did you eat?', 'omg the canteen samosa was elite today 😭', 'hahaha stop', 'call me when free', 'sorry i slept off', 'i miss bangalore rain 🌧️', 'send the notes pls 🙏', 'LMAO', 'wait what', 'okay but hear me out', 'love you yaar ❤️', 'exam tomorrow and i know nothing 💀', 'haha you are so dumb', 'where are you', 'coffee?? ☕', 'i tried to make maggi and set off the fire alarm', 'i waved back at someone who was not waving at me', 'the auto uncle asked if i am lost again'];
+    const linesB = ['yes, maggi again 😂', 'hahaha', 'on my way', 'sorry sorry my bad', 'notes sent 📚', 'bro this assignment is cursed', 'lol', 'we should go to nandi hills', 'sleeping now gn 😴', 'tell me everything', 'dosa or biryani', '😂😂', 'u up?', 'ily too ❤️', 'that professor hates me', 'i walked into the wrong classroom and just stayed', 'prof called me by your name in class', 'my mom just liked my 2019 post'];
     const out = [];
     const start = new Date(2026, 0, 1).getTime();
     let t = start;
@@ -254,7 +330,7 @@ const YapCore = (() => {
     return out.join('\n');
   }
 
-  return { parse, stats, years, sampleChat, emojisOf, plural };
+  return { parse, parseInstagram, igTitle, fixIg, stats, years, sampleChat, emojisOf, plural, funniest };
 })();
 
 if (typeof module !== 'undefined') module.exports = YapCore;
