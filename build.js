@@ -9,7 +9,7 @@ const page = fs.readFileSync(path.join(__dirname, 'src/page.html'), 'utf8');
 // Edit these before deploying.
 const base = {
   siteLabel: 'yap-report.vercel.app',   // the link shown on every card, e.g. your domain
-  prices: { duo: 79, group: 149, stickers: 49 }   // display only; real prices are the Dodo products
+  prices: { duo: 79, group: 149, stickers: 49, themes: 49 }   // display only; real prices are the Dodo products
 };
 
 function build(demo, outFile) {

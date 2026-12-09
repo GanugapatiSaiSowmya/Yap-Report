@@ -13,7 +13,7 @@ Turns a WhatsApp or Instagram chat export into a tap-through story of 10 recap c
 | `src/core.js` | Parser + stats engine (pure JS, no DOM). Tested in `test/core.test.js`. |
 | `src/page.html` | The page and the cards. `build.js` inlines `core.js` into it. |
 | `build.js` | Writes `public/index.html` (real payments) and `demo/index.html` (unlocks without paying). Edit `siteLabel` and prices here. |
-| `api/checkout.js` | Vercel function: starts a Dodo Payments checkout for the duo (₹79), group (₹149) or sticker pack (₹49) product. |
+| `api/checkout.js` | Vercel function: starts a Dodo Payments checkout for the duo (₹79), group (₹149), sticker pack (₹49) or premium modes (₹49) product. |
 | `api/confirm.js` | Vercel function: asks Dodo whether that checkout was paid before unlocking. |
 
 ## Run it
@@ -30,13 +30,14 @@ Open `demo/index.html` in a browser and press "Try a sample chat".
 
 Live site: https://yap-report.vercel.app (Vercel redeploys on every push to `main`).
 
-1. In Dodo Payments, create three **one-time**, tax-inclusive products priced in INR: "Yap Report pack" at ₹79, "Yap Report group pack" at ₹149 and "Yap Report sticker pack" at ₹49. Copy both product IDs (`pdt_…`).
+1. In Dodo Payments, create three **one-time**, tax-inclusive products priced in INR: "Yap Report pack" at ₹79, "Yap Report group pack" at ₹149 "Yap Report sticker pack" at ₹49 and "Yap Report premium modes" at ₹49. Copy the product IDs (`pdt_…`).
 2. Under Developer → API Keys, create an API key with Payments: Write, Products: Read and Checkout Sessions: Write. Use **test mode** first.
 3. In Vercel → yap-report → Settings → Environment Variables, add:
    - `DODO_PAYMENTS_API_KEY`: the API key
    - `DODO_PRODUCT_DUO`: the ₹79 product ID
    - `DODO_PRODUCT_GROUP`: the ₹149 product ID
    - `DODO_PRODUCT_STICKERS`: the ₹49 sticker pack product ID
+   - `DODO_PRODUCT_THEMES`: the ₹49 premium modes product ID
    - `DODO_PAYMENTS_ENVIRONMENT`: `test_mode` (change to `live_mode` with a live key when you launch)
 4. Redeploy (Deployments → ⋯ → Redeploy), then test the unlock with a Dodo test payment.
 
@@ -47,6 +48,7 @@ How the unlock works: the page saves the chat in the buyer's own browser (Indexe
 - 3 cards free, with a PREVIEW ribbon and 2× resolution.
 - Single stickers (512×512 transparent PNG) are free; ₹49 unlocks "Save sticker pack (.zip)".
 - ₹79 unlocks all 10 cards for a one-to-one chat; ₹149 for a group chat (3+ people). Includes the sticker pack. Saves are 1080×1920 with no ribbon.
+- Modes: Classic, Funk, Chat (green chat or gradient DM look) and Lo-fi are free; Gaming, Custom and Scrapbook are free to try and ₹49 (once, all three) to save cards in. Every mode has a light and a dark version, remembered on the phone.
 - Instagram: users upload the "Download your information" export in JSON format (whole .zip or one message_1.json) and pick a chat.
 - The unlock is remembered in that browser (localStorage). Fine for a ₹79 product; one purchase unlocks that browser.
 
