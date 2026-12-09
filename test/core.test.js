@@ -64,3 +64,29 @@ const gs = Y.stats(g, 2026);
 assert.ok(gs.isGroup); assert.ok(gs.awards.length >= 3);
 console.log('group', gs.vibe, gs.awards);
 console.log('ALL TESTS PASSED');
+
+// ---- Instagram export ----
+const enc = s => Array.from(new TextEncoder().encode(s), b => String.fromCharCode(b)).join('');
+const ig = {
+  participants: [{ name: 'Riya' }, { name: 'Kabir' }],
+  title: enc('Kabir ✨'),
+  messages: [
+    { sender_name: 'Kabir', timestamp_ms: Date.UTC(2026, 2, 1, 10, 4), content: enc('hahaha 😂😂') },
+    { sender_name: 'Riya', timestamp_ms: Date.UTC(2026, 2, 1, 10, 3), content: enc('i fell asleep in the library and the guard locked me in'), reactions: [{ reaction: enc('😂'), actor: 'Kabir' }] },
+    { sender_name: 'Riya', timestamp_ms: Date.UTC(2026, 2, 1, 10, 5), content: 'Liked a message' },
+    { sender_name: 'Kabir', timestamp_ms: Date.UTC(2026, 2, 1, 10, 6), photos: [{ uri: 'x.jpg' }] },
+    { sender_name: 'Kabir', timestamp_ms: Date.UTC(2026, 2, 1, 10, 7), audio_files: [{ uri: 'a.mp4' }] }
+  ]
+};
+assert.strictEqual(Y.igTitle(ig), 'Kabir ✨');
+const im = Y.parseInstagram([ig]);
+assert.strictEqual(im.length, 4, 'ig count (system msg dropped) ' + im.length);
+assert.strictEqual(im[0].sender, 'Riya'); assert.ok(im[1].text.includes('😂'));
+assert.ok(im[2].media); assert.ok(im[3].voice);
+const fun = Y.funniest(im);
+assert.ok(fun.length === 1 && fun[0].text.startsWith('i fell asleep'), 'funniest ig');
+const sf = Y.stats(Y.parse(Y.sampleChat()), 2026);
+assert.ok(sf.funniest.length >= 3, 'sample funniest ' + sf.funniest.length);
+console.log('funniest', sf.funniest.slice(0, 3).map(f => [f.sender, f.text, f.score]));
+console.log('signatures', sf.people.map(p => [p.name, p.signature, p.signatureCount]));
+console.log('IG TESTS PASSED');
