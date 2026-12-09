@@ -8,7 +8,7 @@ const page = fs.readFileSync(path.join(__dirname, 'src/page.html'), 'utf8');
 
 // Edit these before deploying.
 const base = {
-  siteLabel: 'yapreport.example',   // the link shown on every card, e.g. your domain
+  siteLabel: 'yap-report.vercel.app',   // the link shown on every card, e.g. your domain
   prices: { duo: 49, group: 99 }    // keep in sync with api/create-order.js
 };
 
