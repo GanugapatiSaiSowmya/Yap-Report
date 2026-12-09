@@ -1,6 +1,6 @@
 # Yap Report
 
-Turns a WhatsApp chat export into 10 story-size recap cards: who texts more, emoji language, who starts conversations, reply speed (or group awards), after-midnight share, longest streak, words on repeat, laughs / sorrys / love-yous, and a duo or group type.
+Turns a WhatsApp or Instagram chat export into a tap-through story of 10 recap cards (who yaps more, emoji language, who texts first, reply speed or group awards, after-midnight share, most dramatic day and streak, words on repeat, funniest moment, duo or group type) plus a sticker sheet made from the chat's funniest moments and stats.
 
 **The chat never leaves the user's phone.** Parsing and stats run in the browser. The only thing that touches your server is the payment (plan name and Dodo checkout session ID).
 
@@ -13,7 +13,7 @@ Turns a WhatsApp chat export into 10 story-size recap cards: who texts more, emo
 | `src/core.js` | Parser + stats engine (pure JS, no DOM). Tested in `test/core.test.js`. |
 | `src/page.html` | The page and the cards. `build.js` inlines `core.js` into it. |
 | `build.js` | Writes `public/index.html` (real payments) and `demo/index.html` (unlocks without paying). Edit `siteLabel` and prices here. |
-| `api/checkout.js` | Vercel function: starts a Dodo Payments checkout for the duo (₹79) or group (₹149) product. |
+| `api/checkout.js` | Vercel function: starts a Dodo Payments checkout for the duo (₹79), group (₹149) or sticker pack (₹49) product. |
 | `api/confirm.js` | Vercel function: asks Dodo whether that checkout was paid before unlocking. |
 
 ## Run it
@@ -30,12 +30,13 @@ Open `demo/index.html` in a browser and press "Try a sample chat".
 
 Live site: https://yap-report.vercel.app (Vercel redeploys on every push to `main`).
 
-1. In Dodo Payments, create two **one-time** products priced in INR: "Yap Report pack" at ₹79 and "Yap Report group pack" at ₹149. Copy both product IDs (`pdt_…`).
-2. Under Developer → API Keys, create an API key. Use **test mode** first.
+1. In Dodo Payments, create three **one-time**, tax-inclusive products priced in INR: "Yap Report pack" at ₹79, "Yap Report group pack" at ₹149 and "Yap Report sticker pack" at ₹49. Copy both product IDs (`pdt_…`).
+2. Under Developer → API Keys, create an API key with Payments: Write, Products: Read and Checkout Sessions: Write. Use **test mode** first.
 3. In Vercel → yap-report → Settings → Environment Variables, add:
    - `DODO_PAYMENTS_API_KEY`: the API key
    - `DODO_PRODUCT_DUO`: the ₹79 product ID
    - `DODO_PRODUCT_GROUP`: the ₹149 product ID
+   - `DODO_PRODUCT_STICKERS`: the ₹49 sticker pack product ID
    - `DODO_PAYMENTS_ENVIRONMENT`: `test_mode` (change to `live_mode` with a live key when you launch)
 4. Redeploy (Deployments → ⋯ → Redeploy), then test the unlock with a Dodo test payment.
 
@@ -44,7 +45,9 @@ How the unlock works: the page saves the chat in the buyer's own browser (Indexe
 ## Pricing in the code
 
 - 3 cards free, with a PREVIEW ribbon and 2× resolution.
-- ₹79 unlocks all 10 cards for a one-to-one chat; ₹149 for a group chat (3+ people). Saves are 1080×1920 with no ribbon, plus "Save all cards (.zip)".
+- Single stickers (512×512 transparent PNG) are free; ₹49 unlocks "Save sticker pack (.zip)".
+- ₹79 unlocks all 10 cards for a one-to-one chat; ₹149 for a group chat (3+ people). Includes the sticker pack. Saves are 1080×1920 with no ribbon.
+- Instagram: users upload the "Download your information" export in JSON format (whole .zip or one message_1.json) and pick a chat.
 - The unlock is remembered in that browser (localStorage). Fine for a ₹79 product; one purchase unlocks that browser.
 
 ## Known limits
