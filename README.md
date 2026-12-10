@@ -37,7 +37,11 @@ Live site: https://yap-report.vercel.app (Vercel redeploys on every push to `mai
    - `DODO_PRODUCT_DUO`: the ₹79 product ID
    - `DODO_PRODUCT_GROUP`: the ₹149 product ID
    - `DODO_PRODUCT_STICKERS`: the ₹49 sticker pack product ID
-   - `DODO_PRODUCT_THEMES`: the ₹49 premium modes product ID
+   - `DODO_PRODUCT_THEMES`: ₹49 single premium mode
+   - `DODO_PRODUCT_THEMES_ALL`: ₹119 all three premium modes
+   - `DODO_PRODUCT_MODE_STICKERS`: ₹49 mode-matched stickers
+   - `DODO_PRODUCT_ANIMATED`: ₹49 animated cards
+   - `DODO_PRODUCT_ADDONS`: ₹80 mode stickers + animated cards
    - `DODO_PAYMENTS_ENVIRONMENT`: `test_mode` (change to `live_mode` with a live key when you launch)
 4. Redeploy (Deployments → ⋯ → Redeploy), then test the unlock with a Dodo test payment.
 
@@ -48,7 +52,9 @@ How the unlock works: the page saves the chat in the buyer's own browser (Indexe
 - 3 cards free, with a PREVIEW ribbon and 2× resolution.
 - Single stickers (512×512 transparent PNG) are free; ₹49 unlocks "Save sticker pack (.zip)".
 - ₹79 unlocks all 10 cards for a one-to-one chat; ₹149 for a group chat (3+ people). Includes the sticker pack. Saves are 1080×1920 with no ribbon.
-- Modes: Classic, Funk, Chat (green chat or gradient DM look) and Lo-fi are free; Gaming, Custom and Scrapbook are free to try and ₹49 (once, all three) to save cards in. Every mode has a light and a dark version, remembered on the phone.
+- Modes: Classic, Funk, Chat (green chat or gradient DM look) and Lo-fi are free; Gaming, Custom and Scrapbook are free to try, ₹49 each or ₹119 for all three to save cards in. Every mode has a light and a dark version, remembered on the phone.
+- Add-ons: mode-matched stickers ₹49, animated card videos (MP4/WebM, 5 s loop) ₹49, both ₹80.
+- Free extras: confetti and drum roll on big reveals (sound off by default), shake or 🎲 to shuffle modes, a wholesome/spicy/brutal caption slider, chat personality tags, guess-before-you-see, an award-night finale, a year-in-emoji card and a one-tap "send to the chat" share.
 - Instagram: users upload the "Download your information" export in JSON format (whole .zip or one message_1.json) and pick a chat.
 - The unlock is remembered in that browser (localStorage). Fine for a ₹79 product; one purchase unlocks that browser.
 
