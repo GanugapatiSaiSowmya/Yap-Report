@@ -5,18 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yap Report</title>
 <meta name="description" content="Turn your WhatsApp or Instagram chat into a year-end story and a pack of stickers. Your chat never leaves your phone.">
+<script>try{var P=JSON.parse(localStorage.getItem('yap.prefs')||'{}'),R=document.documentElement;R.dataset.theme=P.theme||'classic';R.dataset.mode=P.mode||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');R.dataset.chat=P.chat||'wa'}catch(e){document.documentElement.dataset.theme='classic';document.documentElement.dataset.mode='dark';document.documentElement.dataset.chat='wa'}</script>
 <style>
 /* VOICE: loud, playful, a little roast-y.
    IDEA: a year-end recap you tap through like stories, plus a sticker sheet made from your own chat.
    PICTURE: full-bleed gradient story slides with outlined emoji stickers; a sticker studio grid.
    COLOUR and TYPE: saturated gradients per slide on a near-black stage; system-ui 800-900 so saved images match the screen.
    LAYOUT: one column on phones; hero copy beside a fanned story stack above 760px. */
-:root{color-scheme:dark;--bg:#0d0b12;--ink:#fff7ef;--soft:#b9aec4;--panel:#1a1622;--line:#2c2636;--hot:#ff4fa3;--sun:#ffd23f;--sky:#4cc9ff;--lime:#b8f35a}
+:root{color-scheme:dark;--bg:#0d0b12;--ink:#fff7ef;--hot:#ff4fa3;--sun:#ffd23f;--sky:#4cc9ff;--lime:#b8f35a;--panel:color-mix(in srgb,var(--bg) 90%,var(--ink));--line:color-mix(in srgb,var(--bg) 80%,var(--ink));--soft:color-mix(in srgb,var(--ink) 68%,var(--bg))}
+:root[data-mode=light]{color-scheme:light;--bg:#fff8ee;--ink:#1d1724;--lime:#2f8f2f}
+:root[data-theme=funk][data-mode=dark]{--bg:#111}
+:root[data-theme=funk][data-mode=light]{--bg:#fff1dc}
+:root[data-theme=gaming][data-mode=dark]{--bg:#070a12;--ink:#c8ffd0}
+:root[data-theme=gaming][data-mode=light]{--bg:#e3ebc4;--ink:#0f380f}
+:root[data-theme=chat][data-mode=dark]{--bg:#0b141a}
+:root[data-theme=chat][data-mode=light]{--bg:#f0ebe3}
+:root[data-theme=scrap][data-mode=dark]{--bg:#2a241c;--ink:#f3e9d2}
+:root[data-theme=scrap][data-mode=light]{--bg:#f3e9d2;--ink:#3b2f22}
+:root[data-theme=lofi][data-mode=dark]{--bg:#17132e;--ink:#ede9ff}
+:root[data-theme=lofi][data-mode=light]{--bg:#f6e7f0;--ink:#2e2760}
+:root[data-theme=gaming] body{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=funk] h1{font-style:italic;text-transform:uppercase}
+:root[data-theme=scrap] :is(h1,h2){font-family:"Bradley Hand","Segoe Print","Chalkboard SE","Comic Sans MS",cursive}
+:root[data-theme=lofi] :is(h1,h2){font-family:Georgia,"Iowan Old Style",serif;font-weight:700}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+html,body{margin:0;background:var(--bg);transition:background .3s;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.05;margin:0;text-wrap:balance;font-weight:900;letter-spacing:-.02em}
-button,.btn{font:inherit;font-weight:800;min-height:44px;padding:10px 18px;border:0;border-radius:999px;background:var(--ink);color:#16121c;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s}
+button,.btn{font:inherit;font-weight:800;min-height:44px;padding:10px 18px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s}
 button:hover,.btn:hover{transform:translateY(-1px)}
 button:active,.btn:active{transform:scale(.97)}
 button:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
@@ -31,7 +47,8 @@ button:disabled{opacity:.55;cursor:wait}
 
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;padding-block:18px}
-.logo{font-weight:900;font-size:20px;background:linear-gradient(135deg,#ff4fa3,#ffd23f);color:#16121c;padding:4px 14px;border-radius:999px;transform:rotate(-3deg);box-shadow:0 0 0 3px #fff}
+.logo{font-weight:900;font-size:20px;background:linear-gradient(135deg,#ff4fa3,#ffd23f);color:#16121c;padding:4px 14px;border-radius:999px;transform:rotate(-3deg);box-shadow:0 0 0 3px var(--ink)}
+.hbtns{display:flex;gap:8px}.hbtns button{min-height:40px;padding:8px 14px;font-size:15px}
 .top small{color:var(--soft);font-weight:600}
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(12px,4vw,44px) clamp(24px,4vw,48px)}
 .hero h1{font-size:clamp(38px,6.2vw,62px)}
@@ -39,8 +56,8 @@ button:disabled{opacity:.55;cursor:wait}
 .hero p{font-size:18px;max-width:36ch;margin:18px 0 24px;color:var(--soft)}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
 .cta .btn.up{background:linear-gradient(135deg,#ff4fa3,#ff8a3d);color:#fff;font-size:18px;padding:12px 24px}
-.drop{border:2px dashed #4a4058;border-radius:20px;padding:16px;margin-top:18px;font-weight:700;text-align:center;color:var(--soft)}
-.drop.over{border-color:var(--sun);color:var(--ink);background:#221b2c}
+.drop{border:2px dashed var(--line);border-radius:20px;padding:16px;margin-top:18px;font-weight:700;text-align:center;color:var(--soft)}
+.drop.over{border-color:var(--sun);color:var(--ink);background:var(--panel)}
 .lock-note{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-weight:700;font-size:15px;max-width:42ch}
 .lock-note b{color:var(--lime)}
 #err{color:#ff8fb0;font-weight:800;margin:12px 0 0;min-height:1.5em}
@@ -56,7 +73,7 @@ button:disabled{opacity:.55;cursor:wait}
 @keyframes bob{50%{transform:translateY(-10px) rotate(6deg)}}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.fan{order:-1;height:300px}.hero p{max-width:none}.mini{width:136px}.mini.m1{transform:translate(-120%,-46%) rotate(-10deg)}.mini.m3{transform:translate(20%,-44%) rotate(11deg)}}
 </style>
-<header class="wrap top"><span class="logo">yap report</span><small>for WhatsApp &amp; Instagram chats</small></header>
+<header class="wrap top"><span class="logo">yap report</span><div class="hbtns"><button class="ghost" id="ldBtn" type="button" aria-label="Switch light or dark">🌙</button><button class="ghost" data-sheet type="button">🎨 <span class="modeName">Mode</span></button></div></header>
 <section class="wrap hero" id="home">
   <div>
     <h1>Your chat's year, as <em>stories and stickers.</em></h1>
@@ -102,9 +119,61 @@ button:disabled{opacity:.55;cursor:wait}
 .picker h2{font-size:24px;padding:20px 20px 6px}
 .picker p{margin:0 20px 12px;color:var(--soft)}
 .plist{overflow:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
-.plist button{justify-content:space-between;border-radius:16px;background:#241e2e;color:var(--ink);text-align:left;width:100%}
+.plist button{justify-content:space-between;border-radius:16px;background:color-mix(in srgb,var(--panel) 80%,var(--ink));color:var(--ink);text-align:left;width:100%}
 .plist button small{color:var(--soft);font-weight:600}
 </style>
+<style>
+.sheet{position:fixed;inset:0;background:rgb(8 6 12/.7);z-index:50;display:grid;place-items:end center}
+@media(min-width:760px){.sheet{place-items:center}}
+.sbox{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:28px 28px 0 0;width:min(880px,100%);max-height:92vh;overflow:auto;padding:18px 18px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 22px}
+@media(min-width:760px){.sbox{border-radius:28px}}
+.shead{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.shead h2{font-size:28px}
+.shead button{width:44px;padding:0;font-size:22px}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{min-height:38px;padding:6px 14px;background:transparent;color:var(--soft);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lbl{margin:14px 0 8px;font-weight:800;color:var(--soft);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:14px}
+.tile{flex-direction:column;align-items:stretch;gap:6px;padding:8px;border-radius:18px;background:var(--panel);color:var(--ink);border:2px solid transparent;text-align:left;min-height:0;position:relative}
+.tile[aria-pressed=true]{border-color:var(--ink)}
+.tile .sw{height:62px;border-radius:12px;display:flex;align-items:flex-end;justify-content:space-between;padding:6px 8px;font-weight:900;font-size:20px;overflow:hidden}
+.tile .sw i{font-style:normal;font-size:12px;font-weight:800;opacity:.9}
+.tile b{font-size:15px;line-height:1.1}
+.tile small{color:var(--soft);font-weight:600;font-size:12px;line-height:1.2}
+.tile .tag49{position:absolute;top:4px;right:4px;background:var(--sun);color:#16121c;font-size:11px;font-weight:900;padding:2px 7px;border-radius:999px}
+.copts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.copts label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:13px;color:var(--soft)}
+.copts input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:4px;cursor:pointer}
+.copts select{width:100%}
+.prev{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pthumb{width:calc(360px * var(--ps,.5));height:calc(640px * var(--ps,.5));position:relative;border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgb(0 0 0/.35)}
+.pthumb .scaler{position:absolute;left:0;top:0;transform:scale(var(--ps,.5));transform-origin:top left}
+.pnote{max-width:200px;text-align:center;font-size:13px;color:var(--soft);font-weight:700;margin:0}
+.sdone{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:759px){.sbox{grid-template-columns:1fr}.shead{order:-2}.prev{order:-1;flex-direction:row;justify-content:center}:root{--ps:.34}.pnote{text-align:left}}
+</style>
+<div class="sheet" id="sheet" hidden>
+  <div class="sbox" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="shead"><h2 id="sheetTitle">Pick your mode</h2><button class="ghost" id="sheetX" type="button" aria-label="Close">×</button></div>
+    <div>
+      <div class="seg" id="ldSeg"><button type="button" data-m="light">☀️ Light</button><button type="button" data-m="dark">🌙 Dark</button></div>
+      <div class="tiles" id="tiles"></div>
+      <div id="chatOpts" hidden><p class="lbl">Chat look</p><div class="seg" id="chatSeg"><button type="button" data-c="wa">💚 Green chat</button><button type="button" data-c="ig">💜 Gradient DM</button></div></div>
+      <div id="customOpts" hidden><p class="lbl">Make it yours</p><div class="copts">
+        <label>Colour 1<input type="color" id="cc1"></label>
+        <label>Colour 2<input type="color" id="cc2"></label>
+        <label>Background<select id="cstyle"><option value="gradient">Gradient</option><option value="solid">Solid</option><option value="stripes">Stripes</option><option value="dots">Polka dots</option></select></label>
+        <label>Font<select id="cfont"><option value="bold">Big and bold</option><option value="round">Rounded</option><option value="serif">Fancy serif</option><option value="hand">Handwritten</option><option value="mono">Typewriter</option></select></label>
+        <label>Corners<select id="ccorner"><option value="round">Round</option><option value="sharp">Sharp</option></select></label>
+        <label>Emoji vibe<select id="cemo"><option value="on">Emoji stickers on</option><option value="off">Clean, no emojis</option></select></label>
+      </div></div>
+    </div>
+    <div class="prev"><div class="pthumb"><div class="scaler" id="pscaler"></div></div><p class="pnote" id="pnote"></p></div>
+    <div class="sdone"><button class="hot go" data-plan="themes" id="sheetBuy" type="button" hidden>Unlock premium modes ₹49</button><button id="sheetDone" type="button">Done</button></div>
+  </div>
+</div>
+
 <div class="picker" id="picker" hidden><div><h2>Pick a chat</h2><p>Your Instagram file has several chats. Which one should we recap?</p><div class="plist" id="plist"></div><div style="padding:0 12px 14px"><button class="ghost" id="pickCancel" type="button" style="width:100%">Cancel</button></div></div></div>
 
 <style>
@@ -132,7 +201,7 @@ button:disabled{opacity:.55;cursor:wait}
     <div class="tap l" id="tapL"></div><div class="tap r" id="tapR"></div>
     <button class="sx" id="sClose" type="button" aria-label="Close story">×</button>
   </div>
-  <div class="sbar"><button class="ghost" id="sSave" type="button">Save this card</button><button id="sPack" type="button">See my stickers →</button></div>
+  <div class="sbar"><button class="ghost" data-sheet type="button">🎨 Mode</button><button class="ghost" id="sSave" type="button">Save this card</button><button id="sPack" type="button">See my stickers →</button></div>
 </div>
 
 <style>
@@ -143,18 +212,20 @@ button:disabled{opacity:.55;cursor:wait}
 select{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink)}
 .tabs{display:flex;gap:8px;margin:6px 0 18px}
 .tabs button{background:var(--panel);color:var(--soft);border:1px solid var(--line)}
-.tabs button[aria-selected=true]{background:var(--ink);color:#16121c}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
 .cell{display:flex;flex-direction:column;gap:10px;align-items:center}
 .thumb{width:calc(360px * var(--ts));height:calc(640px * var(--ts));position:relative;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0/.4)}
 .thumb .scaler{position:absolute;left:0;top:0;transform:scale(var(--ts));transform-origin:top left}
 .cell button{width:100%;min-height:40px;font-size:15px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
-.scell{background:repeating-conic-gradient(#1d1826 0 25%,#16121c 0 50%) 0 0/24px 24px;border:1px solid var(--line);border-radius:20px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scell{background:repeating-conic-gradient(var(--panel) 0 25%,var(--bg) 0 50%) 0 0/24px 24px;border:1px solid var(--line);border-radius:20px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
 .sthumb{width:calc(512px * var(--sts));height:calc(512px * var(--sts));position:relative}
 .sthumb .scaler{position:absolute;left:0;top:0;transform:scale(var(--sts));transform-origin:top left}
 .scell button{width:100%;min-height:38px;font-size:14px}
-.pay{margin-top:22px;border-radius:24px;padding:18px;background:linear-gradient(135deg,#2a1636,#1a2340);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.pay{margin-top:22px;border-radius:24px;padding:18px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
+.prow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.prow+.prow{border-top:1px solid var(--line);padding-top:16px}
 .pay p{margin:0;font-weight:800;font-size:17px}
 .pay p small{display:block;color:var(--soft);font-weight:600;font-size:14px}
 .pay .btns{display:flex;gap:10px;flex-wrap:wrap}
@@ -164,7 +235,7 @@ select{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 1
 <section class="wrap studio" id="studio" hidden>
   <div class="sbar2">
     <h2 id="chatTitle">Your pack</h2>
-    <div class="ctrl"><select id="year" aria-label="Year"></select><button id="replay" type="button">▶ Play story</button><button class="ghost" id="again" type="button">New chat</button></div>
+    <div class="ctrl"><select id="year" aria-label="Year"></select><button id="replay" type="button">▶ Play story</button><button class="ghost" data-sheet type="button">🎨 Mode</button><button class="ghost" id="again" type="button">New chat</button></div>
   </div>
   <div class="tabs" role="tablist"><button role="tab" id="tabCards" aria-selected="true" type="button">Cards</button><button role="tab" id="tabStk" aria-selected="false" type="button">Stickers</button></div>
   <div id="paneCards"><div class="grid" id="cgrid"></div></div>
@@ -177,6 +248,7 @@ select{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 1
 <style>
 /* Cards: fixed 360×640 design, saved at 3× = 1080×1920 */
 .card{width:360px;height:640px;border-radius:24px;overflow:hidden;position:relative;color:var(--ci,#fff);padding:46px 26px 22px;display:flex;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--g)}
+.card .deco{position:absolute;z-index:0;pointer-events:none}
 .card .kick{font-size:13px;font-weight:900;letter-spacing:.02em;background:rgb(255 255 255/.92);color:#16121c;align-self:flex-start;padding:5px 12px;border-radius:999px;transform:rotate(-2deg)}
 .card h3{font-size:36px;margin:16px 0 0}
 .card .big{font-size:88px;font-weight:900;line-height:.9;letter-spacing:-.04em;margin-top:auto}
@@ -191,8 +263,8 @@ select{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 1
 .row{font-weight:900;font-size:17px}
 .row .nm{display:flex;justify-content:space-between;gap:8px}
 .row .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.meter{height:30px;border-radius:999px;background:rgb(255 255 255/.28);margin-top:6px;overflow:hidden}
-.meter i{display:block;height:100%;border-radius:999px;background:#fff}
+.meter{height:30px;border-radius:999px;background:var(--mt,rgb(255 255 255/.28));margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--mi,#fff)}
 .emo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto}
 .emo div{background:rgb(255 255 255/.92);color:#16121c;border-radius:20px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:16px}
 .emo div span{font-size:34px;line-height:1}
@@ -233,6 +305,156 @@ select{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 1
 .stk .tag{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:18px;font-weight:900;color:#fff;background:rgb(22 18 28/.85);padding:3px 12px;border-radius:999px}
 .render{position:fixed;left:-20000px;top:0;display:flex;gap:20px;pointer-events:none}
 </style>
+<style>
+/* ===== MODES. Each mode restyles the same card markup; [data-mode] picks its light or dark version. ===== */
+:root[data-theme=classic][data-mode=light] .card{--mi:currentColor;--mt:rgb(0 0 0/.1)}
+:root[data-theme=classic][data-mode=light] .card :is(.emo div,.chips span,.aw div,.pill,.kick){box-shadow:0 3px 0 rgb(0 0 0/.08)}
+
+/* FUNK: flat loud colours, halftone dots, thick outlines, hard shadows, everything tilted */
+:root[data-theme=funk] .card{--fl:#111;--fc:#fff;--fi:#111;--fsh:#fff;border:5px solid var(--fl);border-radius:18px;--mi:var(--fl);--mt:var(--fc)}
+:root[data-theme=funk][data-mode=dark] .card{--fl:currentColor;--fc:#111;--fi:currentColor;--fsh:rgb(255 255 255/.25)}
+:root[data-theme=funk] .card h3{text-transform:uppercase;font-style:italic;letter-spacing:-.03em;font-size:34px}
+:root[data-theme=funk] .card .big{font-style:italic;text-shadow:5px 5px 0 var(--fsh)}
+:root[data-theme=funk] .card :is(.emo div,.chips span,.aw div,.pill,.polaroid){border:3px solid var(--fl);box-shadow:5px 5px 0 var(--fl);border-radius:8px;background:var(--fc);color:var(--fi)}
+:root[data-theme=funk] .card .kick{background:#c6ff00;color:#111;border:3px solid var(--fl);box-shadow:4px 4px 0 var(--fl);border-radius:6px;transform:rotate(-5deg);text-transform:uppercase;font-size:14px}
+:root[data-theme=funk] .card .chips span:nth-child(1){background:var(--fl);color:var(--fc)}
+:root[data-theme=funk] .card .chips span:nth-child(even){transform:rotate(3deg)}
+:root[data-theme=funk] .card .emo div:nth-child(odd):not(.one){transform:rotate(-3deg)}
+:root[data-theme=funk] .card .meter{border:3px solid var(--fl);border-radius:6px}
+:root[data-theme=funk] .card .meter i{border-radius:0;background:repeating-linear-gradient(135deg,var(--fl) 0 6px,transparent 6px 10px)}
+:root[data-theme=funk] .card .stat{border-top:3px solid var(--fl)}
+:root[data-theme=funk] .card .polaroid{transform:rotate(3deg)}
+:root[data-theme=funk] .card .polaroid .ph{background:#111!important;color:#fff!important;border-radius:4px}
+:root[data-theme=funk][data-mode=dark] .card .polaroid .ph{background:var(--ci)!important;color:#111!important}
+:root[data-theme=funk] .card .foot span:first-child{background:var(--fl);color:var(--fc)}
+:root[data-theme=funk] .card .es{filter:drop-shadow(3px 0 0 #111) drop-shadow(-3px 0 0 #111) drop-shadow(0 3px 0 #111) drop-shadow(0 -3px 0 #111)}
+.card .burst{top:14px;right:14px;width:80px;height:80px;display:grid;place-items:center;background:#111;color:#ffe600;font-weight:900;font-size:15px;line-height:1;text-align:center;transform:rotate(12deg);z-index:2;clip-path:polygon(50% 0,61% 18%,82% 10%,80% 32%,100% 40%,85% 56%,96% 76%,74% 78%,66% 100%,50% 86%,34% 100%,26% 78%,4% 76%,15% 56%,0 40%,20% 32%,18% 10%,39% 18%)}
+:root[data-theme=funk][data-mode=dark] .card .burst{background:var(--ci);color:#111}
+.play .burst{animation:spin .7s cubic-bezier(.2,1.6,.4,1) both .2s}
+@keyframes spin{from{transform:rotate(-180deg) scale(0)}}
+
+/* GAMING: pixel HUD. Meters become HP bars, every card is a level, footer counts XP */
+:root[data-theme=gaming] .card{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;border-radius:8px;box-shadow:inset 0 0 0 4px var(--ci),inset 0 0 0 8px var(--gb);text-transform:uppercase;--mi:var(--ci);--mt:transparent}
+:root[data-theme=gaming] .card h3{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+:root[data-theme=gaming] .card .big{font-size:72px;letter-spacing:-.07em;text-shadow:4px 4px 0 rgb(0 0 0/.3)}
+:root[data-theme=gaming] .card .sub{font-size:15px}
+:root[data-theme=gaming] .card .kick{background:var(--ci);color:var(--gb);border-radius:0;transform:none;font-size:12px}
+:root[data-theme=gaming] .card :is(.emo div,.chips span,.aw div,.pill){background:transparent;color:inherit;border:2px solid currentColor;border-radius:0;box-shadow:3px 3px 0 currentColor;transform:none}
+:root[data-theme=gaming] .card .chips span:nth-child(1){background:var(--ci);color:var(--gb)}
+:root[data-theme=gaming] .card .meter{border:2px solid currentColor;border-radius:0;padding:2px;height:30px}
+:root[data-theme=gaming] .card .meter i{border-radius:0;background:repeating-linear-gradient(90deg,currentColor 0 10px,transparent 10px 14px)}
+:root[data-theme=gaming] .card .stat{border-top:2px dashed currentColor}
+:root[data-theme=gaming] .card .polaroid{background:transparent;color:inherit;border:3px solid currentColor;border-radius:0;box-shadow:6px 6px 0 rgb(0 0 0/.3);transform:none}
+:root[data-theme=gaming] .card .polaroid .ph{background:var(--ci)!important;color:var(--gb)!important;border-radius:0}
+:root[data-theme=gaming] .card .stamp{color:inherit}
+:root[data-theme=gaming] .card .es{filter:none}
+:root[data-theme=gaming] .card .foot span:first-child{background:var(--ci);color:var(--gb);border-radius:0}
+:root[data-theme=gaming] .card .hud{top:16px;left:26px;right:96px;display:flex;justify-content:space-between;font-size:11px;font-weight:800;z-index:2}
+:root[data-theme=gaming] .card .ach{bottom:52px;right:22px;font-size:11px;font-weight:800;padding:4px 8px;border:2px solid currentColor;background:var(--gb);z-index:2}
+.play .ach{animation:pop .5s steps(4) both 1s}
+
+/* CHAT: the recap told as a conversation. data-chat picks the green chat or the gradient DM look */
+:root[data-theme=chat][data-chat=wa][data-mode=light] .card{--wall:radial-gradient(rgb(0 0 0/.06) 1px,transparent 1.5px) 0 0/14px 14px,#efe7dd;--hd:#008069;--hd-ink:#fff;--in:#fff;--in-ink:#111b21;--out:#d9fdd3;--out-ink:#111b21;--acc:#1fa855;--bar:#fff}
+:root[data-theme=chat][data-chat=wa][data-mode=dark] .card{--wall:radial-gradient(rgb(255 255 255/.035) 1px,transparent 1.5px) 0 0/14px 14px,#0b141a;--hd:#202c33;--hd-ink:#e9edef;--in:#202c33;--in-ink:#e9edef;--out:#005c4b;--out-ink:#e9edef;--acc:#21c063;--bar:#2a3942}
+:root[data-theme=chat][data-chat=ig][data-mode=light] .card{--wall:#fff;--hd:#fff;--hd-ink:#000;--in:#efefef;--in-ink:#000;--out:linear-gradient(135deg,#6a5cff,#a033ff);--out-ink:#fff;--acc:#7b4dff;--bar:transparent}
+:root[data-theme=chat][data-chat=ig][data-mode=dark] .card{--wall:#000;--hd:#000;--hd-ink:#fff;--in:#262626;--in-ink:#fff;--out:linear-gradient(135deg,#6a5cff,#a033ff);--out-ink:#fff;--acc:#8f6bff;--bar:transparent}
+:root[data-theme=chat] .card{padding:0;background:var(--wall);color:var(--in-ink);--mi:var(--acc);--mt:rgb(127 127 127/.22)}
+:root[data-theme=chat] .card .es{display:none}
+.chead{display:flex;align-items:center;gap:10px;padding:34px 14px 10px;background:var(--hd);color:var(--hd-ink)}
+.chead .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:17px;background:var(--acc);color:#fff;flex:none}
+.chead .cn{flex:1}
+.chead b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chead small{font-size:12px;opacity:.8;font-weight:600}
+.chead .ic{font-size:18px;letter-spacing:10px;opacity:.9}
+:root[data-chat=ig] .chead{border-bottom:1px solid rgb(127 127 127/.25)}
+:root[data-chat=ig] .chead .av{background:linear-gradient(135deg,#6a5cff,#a033ff);box-shadow:0 0 0 2px var(--hd),0 0 0 4px #c13584}
+.cbody{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:10px 12px;overflow:hidden;min-height:0}
+:root[data-theme=chat] .cbody>*{margin:0!important;max-width:86%;align-self:flex-start;background:var(--in);color:var(--in-ink);border-radius:16px 16px 16px 4px;padding:8px 12px;box-shadow:0 1px 0 rgb(0 0 0/.13);transform:none}
+:root[data-chat=ig] .cbody>*{border-radius:22px;box-shadow:none}
+:root[data-theme=chat] .cbody>.kick{font-size:14px;font-weight:700}
+:root[data-theme=chat] .cbody>h3{align-self:flex-end;background:var(--out);color:var(--out-ink);border-radius:16px 16px 4px 16px;font-size:21px;line-height:1.2;font-weight:800}
+:root[data-chat=ig] .cbody>h3{border-radius:22px}
+:root[data-chat=wa] .cbody>h3::after{content:" ✓✓";font-size:12px;color:#53bdeb;font-weight:800}
+:root[data-theme=chat] .cbody>.big{font-size:60px}
+:root[data-theme=chat] .cbody>.sub{font-size:15px;font-weight:600}
+:root[data-theme=chat] .cbody>:is(.rows,.emo,.chips,.aw){width:86%}
+:root[data-theme=chat] .cbody .row{font-size:15px}
+:root[data-theme=chat] .cbody .meter{height:14px}
+:root[data-theme=chat] .cbody :is(.emo div,.chips span,.aw div){background:rgb(127 127 127/.15);color:inherit;box-shadow:none;transform:none}
+:root[data-theme=chat] .cbody .chips span:nth-child(1){background:var(--acc);color:#fff}
+:root[data-theme=chat] .cbody .chips span{font-size:16px}
+:root[data-theme=chat] .cbody .chips span:nth-child(1){font-size:22px}
+:root[data-theme=chat] .cbody .chips span:nth-child(2){font-size:19px}
+:root[data-theme=chat] .cbody .emo div.one span{font-size:46px}
+:root[data-theme=chat] .cbody .emo div span{font-size:26px}
+:root[data-theme=chat] .cbody>.polaroid{padding:6px 6px 8px;box-shadow:0 1px 0 rgb(0 0 0/.13)}
+:root[data-theme=chat] .cbody .polaroid .ph{min-height:100px;border-radius:12px}
+:root[data-theme=chat] .cbody .polaroid .cap{color:inherit;padding:0 4px}
+:root[data-theme=chat] .cbody>.stat{border-top:0;font-size:15px}
+:root[data-theme=chat] .cbody>.stat b{font-size:20px}
+:root[data-theme=chat] .cbody>.pill{background:var(--out);color:var(--out-ink)}
+.typing{display:flex;gap:5px;padding:13px 14px!important}
+.typing i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.45}
+.play .typing i{animation:blink 1s infinite}.play .typing i:nth-child(2){animation-delay:.15s}.play .typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.1}}
+.cfoot{display:flex;gap:8px;align-items:center;padding:6px 10px 14px}
+.cfoot span{flex:1;background:var(--bar);color:rgb(127 127 127);border-radius:999px;padding:10px 14px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-chat=ig] .cfoot span{border:1px solid rgb(127 127 127/.4)}
+.cfoot b{width:40px;height:40px;border-radius:50%;background:var(--acc);flex:none;display:grid;place-items:center;color:#fff;font-size:16px}
+
+/* SCRAPBOOK: ruled paper, washi tape, handwriting, paper scraps */
+:root[data-theme=scrap] .card{--hand:"Bradley Hand","Segoe Print","Chalkboard SE","Comic Sans MS","Marker Felt",cursive;border-radius:6px;--mi:currentColor;--mt:transparent;--paper:#fff;--paper-ink:#3b2f22}
+:root[data-theme=scrap][data-mode=dark] .card{--paper:#3d3428;--paper-ink:#f3e9d2}
+:root[data-theme=scrap] .card :is(h3,.big,.kick,.sub,.polaroid .ph){font-family:var(--hand)}
+:root[data-theme=scrap] .card h3{font-size:33px;font-weight:700}
+:root[data-theme=scrap] .card .big{font-weight:700}
+:root[data-theme=scrap] .card .kick{background:rgb(245 196 179/.92);color:#3b2f22;border-radius:0;transform:rotate(-4deg);padding:6px 16px;font-size:15px}
+:root[data-theme=scrap] .card :is(.emo div,.chips span,.aw div,.pill){background:var(--paper);color:var(--paper-ink);border-radius:3px;box-shadow:0 3px 6px rgb(0 0 0/.2)}
+:root[data-theme=scrap] .card .chips span:nth-child(odd){transform:rotate(-2deg)}
+:root[data-theme=scrap] .card .chips span:nth-child(even){transform:rotate(2.5deg)}
+:root[data-theme=scrap] .card .chips span:nth-child(1){background:#fac775;color:#3b2f22}
+:root[data-theme=scrap] .card .emo div:nth-child(even){transform:rotate(2deg)}
+:root[data-theme=scrap] .card .meter{border:2px solid currentColor;border-radius:12px}
+:root[data-theme=scrap] .card .meter i{border-radius:10px;background:repeating-linear-gradient(45deg,currentColor 0 3px,transparent 3px 7px)}
+:root[data-theme=scrap] .card .stat{border-top:2px dashed currentColor}
+:root[data-theme=scrap] .card .polaroid{box-shadow:0 8px 16px rgb(0 0 0/.25);border-radius:2px;transform:rotate(-4deg)}
+:root[data-theme=scrap] .card .polaroid::before{content:"";position:absolute;top:-12px;left:50%;width:96px;height:24px;margin-left:-48px;background:rgb(159 225 203/.85);transform:rotate(3deg)}
+:root[data-theme=scrap] .card .polaroid .ph{background:#f5c4b3!important;color:#3b2f22!important}
+:root[data-theme=scrap] .card .es{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 4px rgb(0 0 0/.25))}
+:root[data-theme=scrap] .card .foot span:first-child{background:var(--paper);color:var(--paper-ink);border-radius:2px;transform:rotate(-2deg)}
+.card .tape{width:110px;height:26px;background:rgb(250 199 117/.8);z-index:2}
+.card .tape.t1{top:12px;right:-20px;transform:rotate(30deg)}
+.card .tape.t2{bottom:78px;left:-24px;transform:rotate(-24deg);background:rgb(175 169 236/.75)}
+.card .doodle{right:20px;bottom:46px;font-size:15px;font-family:var(--hand);opacity:.75;transform:rotate(-6deg);z-index:2}
+
+/* LO-FI: soft night sky (or dawn in light), serif type, glassy chips, a moon */
+:root[data-theme=lofi] .card{border-radius:30px;--sa:#afa9ec;--mi:var(--sa);--mt:rgb(255 255 255/.14);--chip:rgb(255 255 255/.1);--chip-line:rgb(255 255 255/.22)}
+:root[data-theme=lofi][data-mode=light] .card{--sa:#7f77dd;--mt:rgb(60 52 137/.12);--chip:rgb(255 255 255/.65);--chip-line:rgb(60 52 137/.18)}
+:root[data-theme=lofi] .card :is(h3,.big){font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:400;letter-spacing:-.01em}
+:root[data-theme=lofi] .card h3{font-size:34px}
+:root[data-theme=lofi] .card .kick{background:var(--chip);color:inherit;border:1px solid var(--chip-line);transform:none;font-weight:700;letter-spacing:.06em;text-transform:lowercase}
+:root[data-theme=lofi] .card :is(.emo div,.chips span,.aw div,.pill){background:var(--chip);color:inherit;border:1px solid var(--chip-line);box-shadow:none;transform:none}
+:root[data-theme=lofi] .card .chips span:nth-child(1){background:var(--sa);color:#fff}
+:root[data-theme=lofi] .card .meter{height:14px}
+:root[data-theme=lofi] .card .polaroid{transform:rotate(-2deg)}
+:root[data-theme=lofi] .card .polaroid .ph{background:linear-gradient(160deg,#7f77dd,#d4537e)!important;color:#fff!important}
+:root[data-theme=lofi] .card .stat{border-top:1px solid var(--chip-line)}
+:root[data-theme=lofi] .card .es{filter:drop-shadow(0 0 12px rgb(255 255 255/.35))}
+:root[data-theme=lofi] .card .foot span:first-child{background:var(--chip);color:inherit;border:1px solid var(--chip-line)}
+.card .moon{top:22px;right:24px;width:46px;height:46px;border-radius:50%;background:#fac775;box-shadow:0 0 34px rgb(250 199 117/.55)}
+:root[data-mode=light] .card .moon{background:#f0997b;box-shadow:0 0 40px rgb(240 153 123/.6)}
+.play .moon{animation:rise 1.2s ease-out both}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+
+/* CUSTOM: colours, font and corners picked by the person */
+:root[data-theme=custom] .card{font-family:var(--cf);border-radius:var(--cr)}
+:root[data-theme=custom] .card :is(.emo div,.chips span,.aw div,.pill,.kick,.meter,.meter i){border-radius:var(--cr2)}
+:root[data-theme=custom] .card .polaroid{border-radius:min(var(--cr),10px)}
+:root[data-theme=custom][data-mode=dark] .card :is(.emo div,.chips span,.aw div,.pill,.kick){background:rgb(18 14 26/.82);color:#fff}
+:root[data-theme=custom][data-mode=dark] .card .chips span:nth-child(1){background:#fff;color:#16121c}
+:root[data-theme=custom] .card .polaroid .ph{background:linear-gradient(160deg,var(--c1),var(--c2))!important;color:var(--ci)!important}
+:root[data-theme=custom] .card.noemo .es{display:none}
+</style>
 <div class="render" id="render" aria-hidden="true"></div>
 
 <script id="core">
@@ -253,8 +475,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const FREE = 3;
 
 let msgs = null, chatName = '', source = 'whatsapp', current = null, cards = [], stickers = [];
-let unlocked = false, stickersOwned = false;
-try { unlocked = localStorage.getItem('yap.unlocked') === '1'; stickersOwned = unlocked || localStorage.getItem('yap.stickers') === '1'; } catch (e) {}
+let unlocked = false, stickersOwned = false, themesOwned = false;
+try { unlocked = localStorage.getItem('yap.unlocked') === '1'; stickersOwned = unlocked || localStorage.getItem('yap.stickers') === '1'; themesOwned = localStorage.getItem('yap.themes') === '1'; } catch (e) {}
+const ROOT = document.documentElement;
+const prefs = { theme: ROOT.dataset.theme || 'classic', mode: ROOT.dataset.mode || 'dark', chat: ROOT.dataset.chat || 'wa', custom: { c1: '#ff4fa3', c2: '#ffd23f', style: 'gradient', font: 'bold', corner: 'round', emo: 'on' } };
+try { const saved = JSON.parse(localStorage.getItem('yap.prefs') || '{}'); if (saved.custom) Object.assign(prefs.custom, saved.custom); } catch (e) {}
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3400); }
 
@@ -387,13 +612,95 @@ function makeCards(s) {
   out.push([s.isGroup ? 'your group type' : 'your duo type', `${es('💫', 'right:24px;top:84px;font-size:64px', -8, .3)}${es('🫶', 'left:30px;top:120px;font-size:60px', 10, .7)}<h3 class="pop" style="font-size:${vibeSize(s.vibe.title)}px;margin-top:auto;overflow-wrap:anywhere">${esc(s.vibe.title)}</h3><div class="sub pop" style="--d:.2s;font-size:20px">${esc(s.vibe.line)}</div><div class="pill pop" style="--d:.4s;margin-top:22px;align-self:flex-start">Make yours at ${esc(CONFIG.siteLabel)}</div>`]);
   return out;
 }
-function cardHTML(i, play) {
-  const [kick, inner] = cards[i];
-  const [g, ci] = G[i];
+// ---------- modes ----------
+const THEMES = {
+  classic: { label: 'Classic', blurb: 'Glossy gradients' },
+  funk: { label: 'Funk', blurb: 'Loud, tilted, chunky' },
+  gaming: { label: 'Gaming', blurb: 'HP bars and XP', paid: true },
+  chat: { label: 'Chat', blurb: 'Your recap as a chat' },
+  custom: { label: 'Custom', blurb: 'Your colours, your font', paid: true },
+  scrap: { label: 'Scrapbook', blurb: 'Tape and polaroids', paid: true },
+  lofi: { label: 'Lo-fi', blurb: 'Soft late-night vibes' }
+};
+const dots = (c, bg) => `radial-gradient(${c} 1.6px,transparent 2px) 0 0/16px 16px,${bg}`;
+const lines = (c, bg) => `repeating-linear-gradient(180deg,transparent 0 27px,${c} 27px 28px),${bg}`;
+const scan = (c, bg) => `repeating-linear-gradient(0deg,${c} 0 2px,transparent 2px 4px),${bg}`;
+const stars = 'radial-gradient(1.5px 1.5px at 18% 28%,#fffa 50%,transparent),radial-gradient(1.5px 1.5px at 72% 12%,#fff9 50%,transparent),radial-gradient(1px 1px at 46% 58%,#fff8 50%,transparent),radial-gradient(1.5px 1.5px at 86% 50%,#fff8 50%,transparent),radial-gradient(1px 1px at 10% 78%,#fff7 50%,transparent),radial-gradient(1px 1px at 60% 88%,#fff6 50%,transparent)';
+const PAL = {
+  classic: {
+    dark: G,
+    light: [['linear-gradient(160deg,#eadbff,#ffc9e6)', '#2b1240'], ['linear-gradient(160deg,#ffe3c9,#ffc0a0)', '#3a1606'], ['linear-gradient(160deg,#d5f1ff,#b9d3ff)', '#0c2a55'], ['linear-gradient(160deg,#eaffd2,#b8f0c8)', '#123a1a'], ['linear-gradient(160deg,#ffd8e8,#ffc4c4)', '#4a1222'], ['linear-gradient(180deg,#e8e6ff,#cfd2ff)', '#1d1a4a'], ['linear-gradient(160deg,#fff5d8,#ffdf9e)', '#2a1600'], ['linear-gradient(160deg,#d2f6eb,#bfe0f6)', '#083344'], ['linear-gradient(160deg,#fff7b8,#ffd49a)', '#2a1600'], ['linear-gradient(160deg,#dee4ff,#ffd2ea)', '#23124a']]
+  },
+  funk: {
+    light: ['#ff5e1a', '#ffe600', '#00d1ff', '#c6ff00', '#ff2e93', '#7b61ff', '#ffb800', '#2ee6a8', '#ff7ac6', '#ff5e1a'].map((c, i) => [dots('rgb(0 0 0/.16)', c), i === 5 ? '#fff' : '#111']),
+    dark: ['#c6ff00', '#ff2e93', '#00d1ff', '#ffe600', '#ff5e1a', '#b69cff', '#2ee6a8', '#ff7ac6', '#ffb800', '#c6ff00'].map(c => [dots(c + '40', '#111'), c, '#111'])
+  },
+  gaming: {
+    dark: ['#39ff14', '#00e5ff', '#ffd400', '#ff3bd4', '#39ff14', '#00e5ff', '#ffd400', '#ff3bd4', '#39ff14', '#00e5ff'].map(c => [scan('rgb(255 255 255/.04)', '#0b0f1a'), c, '#0b0f1a']),
+    light: ['#9bbc0f', '#8bac0f', '#a7c53a', '#9bbc0f', '#8bac0f', '#a7c53a', '#9bbc0f', '#8bac0f', '#a7c53a', '#9bbc0f'].map(c => [scan('rgb(15 56 15/.07)', c), '#0f380f', c])
+  },
+  chat: { dark: [['#0b141a', '#e9edef']], light: [['#efe7dd', '#111b21']] },
+  scrap: {
+    light: ['#f3e9d2', '#f7efe0', '#f4e6e1', '#e9efe0', '#efe3cc'].map(c => [lines('rgb(120 90 50/.13)', c), '#3b2f22']),
+    dark: ['#2a241c', '#262a20', '#2c2222', '#22262a', '#2a2620'].map(c => [lines('rgb(255 255 255/.06)', c), '#f3e9d2'])
+  },
+  lofi: {
+    dark: [['#1b1638', '#3c3489'], ['#0f2a3a', '#1d5c6b'], ['#2a1638', '#5a2d5e'], ['#17223b', '#3a3f7a']].map(([a, b]) => [`${stars},linear-gradient(180deg,${a},${b})`, '#ede9ff']),
+    light: [['#f6e7f0', '#fce9d8'], ['#e7ecfb', '#f6e7f0'], ['#e6f5ef', '#fcf1da'], ['#f3e8ff', '#ffe4e1']].map(([a, b]) => [`linear-gradient(180deg,${a},${b})`, '#2e2760'])
+  }
+};
+const FONTS = { bold: "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", round: "ui-rounded,'SF Pro Rounded',Nunito,'Varela Round',system-ui,sans-serif", serif: "Georgia,'Iowan Old Style','Times New Roman',serif", hand: "'Bradley Hand','Segoe Print','Chalkboard SE','Comic Sans MS',cursive", mono: "ui-monospace,'Courier New',Menlo,monospace" };
+function lum(hex) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+function customPal(i) {
+  const { c1, c2, style } = prefs.custom, flip = i % 2 === 1;
+  const a = flip ? c2 : c1, b = flip ? c1 : c2;
+  const bg = style === 'solid' ? a : style === 'stripes' ? `repeating-linear-gradient(135deg,${a} 0 26px,${b} 26px 52px)` : style === 'dots' ? `radial-gradient(${b} 4px,transparent 4.5px) 0 0/24px 24px,${a}` : `linear-gradient(${flip ? 200 : 160}deg,${a},${b})`;
+  const l = style === 'solid' || style === 'dots' ? lum(a) : (lum(a) + lum(b)) / 2;
+  return [bg, l > .45 ? '#16121c' : '#fff'];
+}
+function pal(i, theme = prefs.theme, mode = prefs.mode) {
+  if (theme === 'custom') return customPal(i);
+  const arr = PAL[theme][mode];
+  return arr[i % arr.length];
+}
+const premiumLocked = () => !!THEMES[prefs.theme].paid && !themesOwned;
+const BURSTS = ['YAP!', 'OMG', 'NO WAY', 'LOL', 'WOW', 'BIG YAP', 'SLAY', 'OOF', 'ICONIC', 'FIN'];
+const DOODLES = ['♡ best year', '★ lol', '~ iconic ~', 'xoxo', 'remember this?', ':)', 'never forget', 'certified', 'aww', 'the end ♡'];
+function deco(i) {
+  const t = prefs.theme;
+  if (t === 'funk') return `<span class="deco burst">${BURSTS[i % BURSTS.length]}</span>`;
+  if (t === 'gaming') return `<span class="deco hud"><span>P1 ♥♥♥</span><span>STAGE ${i + 1}-1</span></span>${i > 0 ? `<span class="deco ach">★ ACHIEVEMENT</span>` : ''}`;
+  if (t === 'scrap') return `<span class="deco tape t1"></span>${i % 2 ? '<span class="deco tape t2"></span>' : ''}<span class="deco doodle">${DOODLES[i % DOODLES.length]}</span>`;
+  if (t === 'lofi') return `<span class="deco moon"></span>`;
+  return '';
+}
+function chatTitleOf(ctx) {
+  if (!ctx) return 'Your chat';
+  const [a, b] = ctx.people;
+  return ctx.isGroup ? (chatName || 'Your group') : `${first(a.name)} & ${b ? first(b.name) : '…'}`;
+}
+function cardHTML(i, play, list = cards, ctx = current) {
+  const [kick0, inner] = list[i];
+  const th = prefs.theme;
+  const [g, ci, gb] = pal(i);
   const open = unlocked || i < FREE;
-  if (!open) return `<div class="card locked${play ? ' play' : ''}" style="--g:${g};--ci:${ci}">${es('🔒', 'left:50%;top:150px;margin-left:-40px;font-size:80px', -6, .1)}<div style="height:160px"></div><h3 class="pop">${esc(kick.charAt(0).toUpperCase() + kick.slice(1))}</h3><p class="pop" style="--d:.15s">Unlock the full pack to see this card.</p></div>`;
-  const wm = !unlocked ? '<div class="wm">PREVIEW</div>' : '';
-  return `<div class="card${play ? ' play' : ''}" data-i="${i}" style="--g:${g};--ci:${ci}">${wm}<span class="kick">${esc(kick)}</span>${inner}<div class="foot"><span>yap report</span><span>${esc(CONFIG.siteLabel)}</span></div></div>`;
+  const kick = th === 'gaming' ? `lvl ${i + 1} · ${kick0}` : kick0;
+  let style = `--g:${g};--ci:${ci};--gb:${gb || ci}`;
+  let cls = 'card' + (play ? ' play' : '');
+  if (th === 'custom') {
+    const c = prefs.custom;
+    style += `;--cf:${FONTS[c.font] || FONTS.bold};--cr:${c.corner === 'sharp' ? '4px' : '28px'};--cr2:${c.corner === 'sharp' ? '2px' : '999px'};--c1:${c.c1};--c2:${c.c2}` + (ci === '#fff' ? '' : ';--mi:currentColor;--mt:rgb(0 0 0/.12)');
+    if (c.emo === 'off') cls += ' noemo';
+  }
+  const wm = open && (!unlocked || premiumLocked()) ? '<div class="wm">PREVIEW</div>' : '';
+  if (th === 'chat') {
+    const title = chatTitleOf(ctx);
+    const body = open ? inner : `<div class="pop" style="--d:.15s">🔒 Unlock the full pack to see this message.</div>`;
+    return `<div class="${cls}" data-i="${i}" style="${style}">${wm}<div class="chead"><span class="av">${esc(title.charAt(0).toUpperCase())}</span><div class="cn"><b>${esc(title)}</b><small>${prefs.chat === 'wa' ? 'online' : 'Active now'}</small></div><span class="ic">${prefs.chat === 'wa' ? '📞⋮' : '📞ⓘ'}</span></div><div class="cbody"><div class="kick pop">${esc(kick)}</div>${body}<div class="typing pop" style="--d:.9s"><i></i><i></i><i></i></div></div><div class="cfoot"><span>Message · ${esc(CONFIG.siteLabel)}</span><b>${prefs.chat === 'wa' ? '🎤' : '➤'}</b></div></div>`;
+  }
+  if (!open) return `<div class="${cls} locked" style="${style}">${es('🔒', 'left:50%;top:150px;margin-left:-40px;font-size:80px', -6, .1)}<div style="height:160px"></div><h3 class="pop">${esc(kick0.charAt(0).toUpperCase() + kick0.slice(1))}</h3><p class="pop" style="--d:.15s">Unlock the full pack to see this card.</p></div>`;
+  const left = th === 'gaming' ? `+${fmt((i + 1) * 150)} xp` : th === 'lofi' ? '♪ yap report' : 'yap report';
+  return `<div class="${cls}" data-i="${i}" style="${style}">${wm}${deco(i)}<span class="kick">${esc(kick)}</span>${inner}<div class="foot"><span>${esc(left)}</span><span>${esc(CONFIG.siteLabel)}</span></div></div>`;
 }
 
 // ---------- stickers ----------
@@ -428,7 +735,8 @@ function build(year) {
   $('render').innerHTML = cards.map((c, i) => cardHTML(i, false)).join('') + stickers.map((s, i) => s.html.replace('class="stk"', `class="stk" data-s="${i}"`)).join('');
   $('cgrid').innerHTML = cards.map((c, i) => {
     const open = unlocked || i < FREE;
-    return `<div class="cell"><div class="thumb" data-open="${i}"><div class="scaler">${cardHTML(i, false)}</div></div>${open ? `<button class="ghost dl" data-i="${i}" type="button">Save card</button>` : `<button class="hot go" data-plan="cards" type="button">Unlock</button>`}</div>`;
+    const btn = !open ? `<button class="hot go" data-plan="cards" type="button">Unlock</button>` : premiumLocked() ? `<button class="hot go" data-plan="themes" type="button">Unlock mode ₹${CONFIG.prices.themes}</button>` : `<button class="ghost dl" data-i="${i}" type="button">Save card</button>`;
+    return `<div class="cell"><div class="thumb" data-open="${i}"><div class="scaler">${cardHTML(i, false)}</div></div>${btn}</div>`;
   }).join('');
   $('sgrid').innerHTML = stickers.map((s, i) => `<div class="scell"><div class="sthumb"><div class="scaler">${s.html}</div></div><button class="ghost sdl" data-s="${i}" type="button">Save sticker</button></div>`).join('');
   renderPay();
@@ -436,10 +744,13 @@ function build(year) {
 }
 function renderPay() {
   const price = current && current.isGroup ? CONFIG.prices.group : CONFIG.prices.duo;
+  const row = (p, b) => `<div class="prow"><p>${p}</p><div class="btns">${b}</div></div>`;
   const parts = [];
-  if (unlocked) parts.push(`<p>Everything's unlocked 🎉<small>All 10 cards in HD and the full sticker pack.</small></p><div class="btns"><button id="saveCards" type="button">Save all cards (.zip)</button><button class="ghost" id="saveStk" type="button">Save sticker pack (.zip)</button></div>`);
-  else if (stickersOwned) parts.push(`<p>Sticker pack unlocked ✨<small>Cards 4–10 and HD cards are still locked.</small></p><div class="btns"><button class="ghost" id="saveStk" type="button">Save sticker pack (.zip)</button><button class="hot go" data-plan="cards" type="button">All 10 cards ₹${price}</button></div>`);
-  else parts.push(`<p>Want the whole thing?<small>All 10 cards in HD + the sticker pack, or just the ${stickers.length} stickers as one download.</small></p><div class="btns"><button class="ghost go" data-plan="stickers" type="button">Sticker pack ₹${CONFIG.prices.stickers}</button><button class="hot go" data-plan="cards" type="button">Cards + stickers ₹${price}</button></div>`);
+  const cardsZip = premiumLocked() ? '' : `<button id="saveCards" type="button">Save all cards (.zip)</button>`;
+  if (unlocked) parts.push(row(`Everything's unlocked 🎉<small>All 10 cards in HD and the full sticker pack.</small>`, `${cardsZip}<button class="ghost" id="saveStk" type="button">Save sticker pack (.zip)</button>`));
+  else if (stickersOwned) parts.push(row(`Sticker pack unlocked ✨<small>Cards 4–10 and HD cards are still locked.</small>`, `<button class="ghost" id="saveStk" type="button">Save sticker pack (.zip)</button><button class="hot go" data-plan="cards" type="button">All 10 cards ₹${price}</button>`));
+  else parts.push(row(`Want the whole thing?<small>All 10 cards in HD + the sticker pack, or just the ${stickers.length} stickers as one download.</small>`, `<button class="ghost go" data-plan="stickers" type="button">Sticker pack ₹${CONFIG.prices.stickers}</button><button class="hot go" data-plan="cards" type="button">Cards + stickers ₹${price}</button>`));
+  if (premiumLocked()) parts.push(row(`${esc(THEMES[prefs.theme].label)} is a premium mode 💎<small>Try it free. To save cards in Gaming, Custom or Scrapbook, unlock all three once for ₹${CONFIG.prices.themes}.</small>`, `<button class="ghost" data-sheet type="button">Switch mode</button><button class="hot go" data-plan="themes" type="button">Unlock modes ₹${CONFIG.prices.themes}</button>`));
   $('pay').innerHTML = parts.join('');
 }
 function fit() {
@@ -470,8 +781,8 @@ function show(i) {
   $('stage').innerHTML = cardHTML(i, true);
   [...$('bars').children].forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'on' : ''; const bb = b.firstChild; bb.style.animation = 'none'; void bb.offsetWidth; bb.style.animation = ''; });
   const open = unlocked || i < FREE;
-  $('sSave').textContent = open ? 'Save this card' : `Unlock ₹${current.isGroup ? CONFIG.prices.group : CONFIG.prices.duo}`;
-  $('sSave').className = open ? 'ghost' : 'hot';
+  $('sSave').textContent = !open ? `Unlock ₹${current.isGroup ? CONFIG.prices.group : CONFIG.prices.duo}` : premiumLocked() ? `Unlock mode ₹${CONFIG.prices.themes}` : 'Save this card';
+  $('sSave').className = open && !premiumLocked() ? 'ghost' : 'hot';
 }
 function onBarEnd(e) { if (e.target.parentNode.classList.contains('on')) show(si + 1); }
 $('bars').addEventListener('animationend', onBarEnd);
@@ -482,7 +793,7 @@ $('sPack').addEventListener('click', () => { closeStory(); tab(true); $('studio'
 const holdOn = () => $('story').classList.add('paused'), holdOff = () => $('story').classList.remove('paused');
 $('sframe').addEventListener('pointerdown', holdOn); $('sframe').addEventListener('pointerup', holdOff); $('sframe').addEventListener('pointerleave', holdOff);
 document.addEventListener('keydown', e => { if ($('story').hidden) return; if (e.key === 'ArrowRight') show(si + 1); if (e.key === 'ArrowLeft') show(si - 1); if (e.key === 'Escape') closeStory(); });
-$('sSave').addEventListener('click', () => { if (unlocked || si < FREE) saveCard(si, $('sSave')); else startCheckout('cards'); });
+$('sSave').addEventListener('click', () => { if (!(unlocked || si < FREE)) startCheckout('cards'); else if (premiumLocked()) startCheckout('themes'); else saveCard(si, $('sSave')); });
 
 // ---------- saving images ----------
 let dlApi = null;
@@ -533,17 +844,18 @@ const stash = v => idb('readwrite', st => st.put(v, 'chat'));
 const unstash = () => idb('readonly', st => st.get('chat'));
 const dropStash = () => idb('readwrite', st => st.delete('chat')).catch(() => {});
 function grant(plan) {
-  if (plan === 'stickers') { stickersOwned = true; try { localStorage.setItem('yap.stickers', '1'); } catch (e) {} }
+  if (plan === 'themes') { themesOwned = true; try { localStorage.setItem('yap.themes', '1'); } catch (e) {} }
+  else if (plan === 'stickers') { stickersOwned = true; try { localStorage.setItem('yap.stickers', '1'); } catch (e) {} }
   else { unlocked = true; stickersOwned = true; try { localStorage.setItem('yap.unlocked', '1'); } catch (e) {} }
 }
 async function startCheckout(kind) {
-  const plan = kind === 'stickers' ? 'stickers' : (current && current.isGroup ? 'group' : 'duo');
-  if (CONFIG.demo) { grant(plan); build(current.year); toast('Demo mode: unlocked without payment.'); if (!$('story').hidden) show(si); return; }
+  const plan = kind === 'stickers' || kind === 'themes' ? kind : (current && current.isGroup ? 'group' : 'duo');
+  if (CONFIG.demo) { grant(plan); refresh(); toast('Demo mode: unlocked without payment.'); return; }
   const btns = [...document.querySelectorAll('button.go'), $('sSave')];
   btns.forEach(b => { b.disabled = true; });
   try {
     const s = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan }) }).then(r => { if (!r.ok) throw new Error('checkout'); return r.json(); });
-    try { await stash({ msgs, name: chatName, source, year: current.year }); } catch (e) {}
+    if (msgs) { try { await stash({ msgs, name: chatName, source, year: current.year }); } catch (e) {} }
     try { localStorage.setItem('yap.session', s.sessionId); localStorage.setItem('yap.plan', plan); } catch (e) {}
     location.href = s.url;
   } catch (e) { toast('Payments are not available right now. Try again in a minute.'); btns.forEach(b => { b.disabled = false; }); }
@@ -568,9 +880,67 @@ async function resume() {
   let saved = null;
   try { saved = await unstash(); } catch (e) {}
   if (saved && saved.msgs) { load(saved.msgs, saved.name, saved.source, false, saved.year); tab(plan === 'stickers'); }
+  else if (ok) refresh();
   if (ok || status === 'failed') dropStash();
-  toast(ok ? (plan === 'stickers' ? 'Sticker pack unlocked! Save them all below.' : 'Payment done. Everything is unlocked!') : status === 'failed' ? 'Payment failed. You were not charged.' : 'Still confirming your payment. Refresh this page in a minute.');
+  toast(ok ? (plan === 'stickers' ? 'Sticker pack unlocked! Save them all below.' : plan === 'themes' ? 'Premium modes unlocked! Gaming, Custom and Scrapbook are yours.' : 'Payment done. Everything is unlocked!') : status === 'failed' ? 'Payment failed. You were not charged.' : 'Still confirming your payment. Refresh this page in a minute.');
 }
+// ---------- mode picker ----------
+let previewCtx = null, previewCards = null, sheetFrom = null;
+function previewData() {
+  if (current) return [cards, current];
+  if (!previewCards) { const m = YapCore.parse(YapCore.sampleChat()); previewCtx = YapCore.stats(m, YapCore.years(m)[0]); previewCards = makeCards(previewCtx); }
+  return [previewCards, previewCtx];
+}
+function savePrefs() { try { localStorage.setItem('yap.prefs', JSON.stringify(prefs)); } catch (e) {} }
+function refresh() {
+  ROOT.dataset.theme = prefs.theme; ROOT.dataset.mode = prefs.mode; ROOT.dataset.chat = prefs.chat;
+  savePrefs();
+  document.querySelector('meta[name=theme-color]') && document.querySelector('meta[name=theme-color]').setAttribute('content', getComputedStyle(ROOT).getPropertyValue('--bg'));
+  $('ldBtn').textContent = prefs.mode === 'dark' ? '🌙' : '☀️';
+  document.querySelectorAll('.modeName').forEach(el => { el.textContent = THEMES[prefs.theme].label; });
+  [['m1', 2], ['m2', 0], ['m3', 8]].forEach(([c, i]) => { const el = document.querySelector('.mini.' + c); if (!el) return; const [g, ci] = pal(i); el.style.background = prefs.theme === 'chat' ? (prefs.chat === 'ig' ? 'linear-gradient(135deg,#6a5cff,#a033ff)' : (prefs.mode === 'dark' ? '#005c4b' : '#25a35a')) : g; el.style.color = prefs.theme === 'chat' ? '#fff' : ci; });
+  if (msgs && current) { const keep = $('paneStk').hidden; build(current.year); tab(!keep); }
+  if (!$('story').hidden) show(si);
+  if (!$('sheet').hidden) renderSheet();
+}
+function renderSheet() {
+  [...$('ldSeg').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === prefs.mode)));
+  [...$('chatSeg').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === prefs.chat)));
+  $('tiles').innerHTML = Object.entries(THEMES).map(([k, t]) => {
+    const [g, ci] = k === 'chat' ? (prefs.chat === 'ig' ? ['linear-gradient(135deg,#6a5cff,#a033ff)', '#fff'] : [prefs.mode === 'dark' ? '#005c4b' : '#d9fdd3', prefs.mode === 'dark' ? '#e9edef' : '#111b21']) : pal(k === 'classic' ? 0 : 1, k);
+    const font = k === 'gaming' ? 'font-family:ui-monospace,Menlo,monospace' : k === 'scrap' ? `font-family:${FONTS.hand}` : k === 'lofi' ? `font-family:${FONTS.serif};font-weight:400` : k === 'funk' ? 'font-style:italic' : k === 'custom' ? `font-family:${FONTS[prefs.custom.font]}` : '';
+    const lock = t.paid && !themesOwned ? `<span class="tag49">₹${CONFIG.prices.themes}</span>` : '';
+    return `<button class="tile" type="button" data-t="${k}" aria-pressed="${k === prefs.theme}">${lock}<span class="sw" style="background:${g};color:${ci};${font}">Aa<i>${k === 'gaming' ? 'LVL 99' : k === 'chat' ? 'hey!! 👋' : '2026'}</i></span><b>${t.label}</b><small>${t.blurb}</small></button>`;
+  }).join('');
+  $('chatOpts').hidden = prefs.theme !== 'chat';
+  $('customOpts').hidden = prefs.theme !== 'custom';
+  const c = prefs.custom; $('cc1').value = c.c1; $('cc2').value = c.c2; $('cstyle').value = c.style; $('cfont').value = c.font; $('ccorner').value = c.corner; $('cemo').value = c.emo;
+  const [list, ctx] = previewData();
+  $('pscaler').innerHTML = cardHTML(1, false, list, ctx).replace('<div class="wm">PREVIEW</div>', '');
+  const paid = THEMES[prefs.theme].paid;
+  $('pnote').textContent = paid && !themesOwned ? `Free to try. Unlock Gaming, Custom and Scrapbook together for ₹${CONFIG.prices.themes} to save cards in them.` : paid ? 'Premium mode unlocked on this phone.' : `${THEMES[prefs.theme].label}, ${prefs.mode} version. Free.`;
+  $('sheetBuy').hidden = !(paid && !themesOwned);
+}
+function openSheet() {
+  sheetFrom = document.activeElement;
+  if (!$('story').hidden) $('story').classList.add('paused');
+  $('sheet').hidden = false; renderSheet(); $('sheetX').focus();
+}
+function closeSheet() {
+  $('sheet').hidden = true; $('story').classList.remove('paused');
+  if (sheetFrom && sheetFrom.focus) sheetFrom.focus();
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-sheet]')) openSheet(); });
+$('sheetX').addEventListener('click', closeSheet);
+$('sheetDone').addEventListener('click', closeSheet);
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) { e.stopImmediatePropagation(); closeSheet(); } }, true);
+$('tiles').addEventListener('click', e => { const b = e.target.closest('.tile'); if (!b) return; prefs.theme = b.dataset.t; refresh(); });
+$('ldSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prefs.mode = b.dataset.m; refresh(); });
+$('chatSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prefs.chat = b.dataset.c; refresh(); });
+$('ldBtn').addEventListener('click', () => { prefs.mode = prefs.mode === 'dark' ? 'light' : 'dark'; refresh(); });
+[['cc1', 'c1'], ['cc2', 'c2'], ['cstyle', 'style'], ['cfont', 'font'], ['ccorner', 'corner'], ['cemo', 'emo']].forEach(([id, key]) => $(id).addEventListener('input', e => { prefs.custom[key] = e.target.value; refresh(); }));
+refresh();
 resume();
 }
 </script>
