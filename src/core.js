@@ -108,9 +108,10 @@ const YapCore = (() => {
     const msgs = year === 'all' ? all : all.filter(m => m.y === year);
     const people = new Map();
     const P = name => {
-      if (!people.has(name)) people.set(name, { name, count: 0, starts: 0, late: 0, voice: 0, media: 0, emojis: 0, laughs: 0, sorry: 0, love: 0, replies: [], words: 0, wordMap: new Map() });
+      if (!people.has(name)) people.set(name, { name, count: 0, starts: 0, late: 0, voice: 0, media: 0, emojis: 0, laughs: 0, sorry: 0, love: 0, doubles: 0, replies: [], words: 0, wordMap: new Map() });
       return people.get(name);
     };
+    const monthEmoji = Array.from({ length: 12 }, () => new Map());
     const emojiShow = new Map(), emojiCount = new Map(), wordCount = new Map(), dayCount = new Map(), hourCount = new Array(24).fill(0);
     const nameParts = new Set();
     for (const m of msgs) for (const part of m.sender.toLowerCase().split(/\s+/)) nameParts.add(part);
@@ -124,6 +125,7 @@ const YapCore = (() => {
       if (m.h < 5) p.late++;
       if (!prev || m.t - prev.t >= GAP_START) p.starts++;
       else if (prev.sender !== m.sender && m.t - prev.t <= GAP_REPLY) p.replies.push((m.t - prev.t) / 1000);
+      if (prev && prev.sender === m.sender && m.t - prev.t >= 60e3 && m.t - prev.t <= 3600e3) p.doubles++;
       prev = m;
       if (m.voice) p.voice++;
       if (m.media) { p.media++; continue; }
@@ -135,6 +137,7 @@ const YapCore = (() => {
         const k = e.replace(/\uFE0F/g, '');
         if (!emojiShow.has(k) || e.includes('\uFE0F')) emojiShow.set(k, e);
         emojiCount.set(k, (emojiCount.get(k) || 0) + 1);
+        const mm = monthEmoji[m.mo - 1]; mm.set(k, (mm.get(k) || 0) + 1);
       }
       const laughs = (t.match(LAUGH_RE) || []).length + (t.match(LAUGH_EMOJI_RE) || []).length;
       p.laughs += laughs; totalLaughs += laughs;
@@ -182,10 +185,22 @@ const YapCore = (() => {
       medianReply: median(allReplies),
       topEmojis: top(emojiCount, 5).map(([k, v]) => [emojiShow.get(k) || k, v]), topWords: top(wordCount, 8),
       first: msgs[0] || null, last: msgs[msgs.length - 1] || null,
-      funniest: funniest(msgs)
+      funniest: funniest(msgs),
+      emojiMonths: monthEmoji.map(mp => {
+        // the emoji this month used unusually often, so the months don't all show the same one
+        let mt = 0; for (const v of mp.values()) mt += v;
+        let all = 0; for (const v of emojiCount.values()) all += v;
+        let pick = null, score = 0;
+        const topAll = top(emojiCount, 1)[0];
+        const others = [...mp].some(([k, c]) => c >= 2 && (!topAll || k !== topAll[0]));
+        for (const [k, c] of mp) { if (c < 2 || (others && topAll && k === topAll[0])) continue; const sc = c * (c / mt) / (emojiCount.get(k) / all); if (sc > score) { score = sc; pick = [k, c]; } }
+        return pick ? [emojiShow.get(pick[0]) || pick[0], pick[1]] : null;
+      })
     };
     s.vibe = s.isGroup ? groupVibe(s) : duoVibe(s);
     s.awards = s.isGroup ? awards(s) : [];
+    s.finale = finale(s);
+    s.traits = traits(s);
     return s;
   }
 
@@ -298,6 +313,41 @@ const YapCore = (() => {
     return out.slice(0, 6);
   }
 
+  // Award-show finale: works for duos and groups. Each category goes to whoever leads it.
+  function finale(s) {
+    const ppl = s.people.filter(p => p.count >= 5);
+    if (!ppl.length) return [];
+    const best = (fn, min = 0) => { let b = null; for (const p of ppl) { const v = fn(p); if (v != null && v > min && (!b || v > b.v)) b = { p, v }; } return b; };
+    const out = [];
+    const add = (title, b, fmt) => { if (b) out.push({ title, name: b.p.name, detail: fmt(b.v) }); };
+    add('Most likely to leave you on read', best(p => p.medianReply), v => `takes ~${v < 3600 ? Math.round(v / 60) + ' min' : (v / 3600).toFixed(1) + ' hr'} to reply`);
+    add('Double-text champion', best(p => p.doubles), v => `${plural(v, 'double text')}`);
+    add('Voice note criminal', best(p => p.voice), v => plural(v, 'voice note'));
+    add('The novelist', best(p => p.count >= 20 ? p.words / p.count : 0, 4), v => `${v.toFixed(1)} words a message`);
+    add('Emoji overlord', best(p => p.count >= 20 ? p.emojis / p.count : 0, .05), v => `${v.toFixed(1)} emojis a message`);
+    add('Night shift worker', best(p => p.late), v => `${plural(v, 'message')} after midnight`);
+    add('Sorry machine', best(p => p.sorry, 2), v => `said sorry ${plural(v, 'time')}`);
+    add('Love bomber', best(p => p.love, 2), v => `${plural(v, 'love you')}`);
+    add('Conversation starter', best(p => p.starts), v => `started ${plural(v, 'chat')}`);
+    return out.slice(0, 6);
+  }
+
+  // Short personality tags for the chat type card.
+  function traits(s) {
+    const t = [];
+    const emo = s.people.reduce((a, p) => a + p.emojis, 0) / (s.total || 1);
+    if (s.lateShare >= 0.12) t.push('🦉 night owls');
+    if (emo >= 0.4) t.push('😂 emoji addicts');
+    if (s.laughs / (s.total || 1) >= 0.08) t.push('🤭 giggle machines');
+    if (s.medianReply != null && s.medianReply <= 120) t.push('⚡ speed texters');
+    if (s.voice >= 50) t.push('🎙️ voice note people');
+    if (s.streak >= 21) t.push('🔥 never miss a day');
+    if (s.people.some(p => p.love >= 10)) t.push('❤️ soft hearts');
+    if (t.length < 3) t.push('💬 professional yappers');
+    if (t.length < 3) t.push('🫶 ride or die');
+    return t.slice(0, 3);
+  }
+
   // Deterministic sample chat (fictional people) for the demo button.
   function sampleChat() {
     let seed = 7;
@@ -306,6 +356,8 @@ const YapCore = (() => {
     const A = 'Riya', B = 'Kabir';
     const linesA = ['did you eat?', 'omg the canteen samosa was elite today 😭', 'hahaha stop', 'call me when free', 'sorry i slept off', 'i miss bangalore rain 🌧️', 'send the notes pls 🙏', 'LMAO', 'wait what', 'okay but hear me out', 'love you yaar ❤️', 'exam tomorrow and i know nothing 💀', 'haha you are so dumb', 'where are you', 'coffee?? ☕', 'i tried to make maggi and set off the fire alarm', 'i waved back at someone who was not waving at me', 'the auto uncle asked if i am lost again'];
     const linesB = ['yes, maggi again 😂', 'hahaha', 'on my way', 'sorry sorry my bad', 'notes sent 📚', 'bro this assignment is cursed', 'lol', 'we should go to nandi hills', 'sleeping now gn 😴', 'tell me everything', 'dosa or biryani', '😂😂', 'u up?', 'ily too ❤️', 'that professor hates me', 'i walked into the wrong classroom and just stayed', 'prof called me by your name in class', 'my mom just liked my 2019 post'];
+    let seed2 = 11;
+    const SEASON = [['new year new me 🎆', 'resolution: sleep early 🎆'], ['kite day!! 🪁', 'my kite got stuck again 🪁'], ['exam szn 📚', 'pray for me 📚'], ['holi colours still on my face 🌈', 'happy holi 🌈'], ['mango season 🥭', 'aamras at home 🥭'], ['so hot today 🥵', 'ac or death 🥵'], ['rain rain rain ☔', 'monsoon vibes ☔'], ['happy friendship day 🫶', 'u r my person 🫶'], ['ganpati bappa 🐘', 'modak overload 🐘'], ['garba night 💃', 'navratri outfit check 💃'], ['happy diwali 🪔', 'crackers at 2am 🪔'], ['secret santa?? 🎄', 'christmas plans 🎄']];
     const out = [];
     const start = new Date(2026, 0, 1).getTime();
     let t = start;
@@ -319,7 +371,8 @@ const YapCore = (() => {
         let h = d.getHours(); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12;
         const mi = String(d.getMinutes()).padStart(2, '0');
         const r = rnd();
-        const text = r < 0.04 ? '<Media omitted>' : r < 0.06 ? 'audio omitted' : pick(who === A ? linesA : linesB);
+        let text = r < 0.04 ? '<Media omitted>' : r < 0.06 ? 'audio omitted' : pick(who === A ? linesA : linesB);
+        if (r >= 0.06 && (seed2 = (seed2 * 48271) % 2147483647) / 2147483647 < 0.07) text = SEASON[d.getMonth()][seed2 % SEASON[d.getMonth()].length];
         const textOut = text === 'audio omitted' ? '<Media omitted>' : text;
         out.push(`${dd}/${mm}/${yy}, ${h}:${mi} ${ap} - ${who}: ${textOut}`);
         if (rnd() < 0.55) who = who === A ? B : A;
