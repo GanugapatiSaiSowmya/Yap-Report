@@ -7,9 +7,21 @@ const BASE = process.env.DODO_PAYMENTS_ENVIRONMENT === 'live_mode'
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
   const asked = req.body && req.body.plan;
-  const plan = ['group', 'stickers', 'themes'].includes(asked) ? asked : 'duo';
+  const PRODUCTS = {
+    duo: process.env.DODO_PRODUCT_DUO,
+    group: process.env.DODO_PRODUCT_GROUP,
+    stickers: process.env.DODO_PRODUCT_STICKERS,
+    mode_gaming: process.env.DODO_PRODUCT_THEMES,   // one premium mode, ₹49
+    mode_custom: process.env.DODO_PRODUCT_THEMES,
+    mode_scrap: process.env.DODO_PRODUCT_THEMES,
+    modes_all: process.env.DODO_PRODUCT_THEMES_ALL, // all three premium modes, ₹119
+    mstickers: process.env.DODO_PRODUCT_MODE_STICKERS, // ₹49
+    anim: process.env.DODO_PRODUCT_ANIMATED,        // ₹49
+    addons: process.env.DODO_PRODUCT_ADDONS         // mode stickers + animated cards, ₹80
+  };
+  const plan = Object.prototype.hasOwnProperty.call(PRODUCTS, asked) ? asked : 'duo';
   const key = process.env.DODO_PAYMENTS_API_KEY;
-  const productId = { duo: process.env.DODO_PRODUCT_DUO, group: process.env.DODO_PRODUCT_GROUP, stickers: process.env.DODO_PRODUCT_STICKERS, themes: process.env.DODO_PRODUCT_THEMES }[plan];
+  const productId = PRODUCTS[plan];
   if (!key || !productId) return res.status(500).json({ error: 'payments_not_configured' });
 
   const origin = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
