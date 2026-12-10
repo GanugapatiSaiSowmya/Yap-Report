@@ -6,10 +6,18 @@ const path = require('path');
 const core = fs.readFileSync(path.join(__dirname, 'src/core.js'), 'utf8');
 const page = fs.readFileSync(path.join(__dirname, 'src/page.html'), 'utf8');
 
-// Edit these before deploying.
+// Prices and plans live in api/_plans.js (shared with the server).
+const { FREE_RECAPS, PLANS } = require('./api/_plans.js');
+const price = k => PLANS[k].price;
 const base = {
   siteLabel: 'yap-report.vercel.app',   // the link shown on every card, e.g. your domain
-  prices: { duo: 79, group: 149, stickers: 49, mode: 49, modesAll: 119, mstickers: 49, anim: 49, addons: 80 }   // display only; real prices are the Dodo products
+  // display only; the amount charged is the Dodo product's price
+  prices: { free: FREE_RECAPS, recap: price('recap'), mode: price('mode_gaming'), modesAll: price('modes_all'), mstickers: price('mstickers'), anim: price('anim'), addons: price('addons'), gift: price('gift'), poster: price('poster'), pass: price('pass') },
+  plans: Object.fromEntries(Object.entries(PLANS).map(([k, v]) => [k, v.price])),
+  // Supabase project URL and its public (anon / publishable) key. Safe in the page by design;
+  // the database itself only accepts the secret key, which stays on the server.
+  supabaseUrl: process.env.SUPABASE_URL || '',
+  supabaseKey: process.env.SUPABASE_ANON_KEY || ''
 };
 
 function build(demo, outFile) {
