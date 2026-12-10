@@ -227,7 +227,7 @@ button:disabled{opacity:.55;cursor:wait}
   <button class="gbtn" id="gSign" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
   <div class="or">or get a code by email</div>
   <form id="emailForm"><label class="lbl" for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required placeholder="you@gmail.com"><button type="submit" id="aSend">Send me a code</button></form>
-  <form id="codeForm" hidden><label class="lbl" for="aCode">Type the code we emailed to <b id="aTo"></b></label><input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required><button type="submit" id="aVerify">Sign in</button><button class="ghost" id="aBack" type="button">Use a different email</button></form>
+  <form id="codeForm" hidden><label class="lbl" for="aCode">We emailed <b id="aTo"></b>. Tap the sign-in link in that email on this phone, or type the code if the email has one.</label><input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required><button type="submit" id="aVerify">Sign in</button><button class="ghost" id="aBack" type="button">Use a different email</button></form>
   <p class="amsg" id="authMsg" role="alert"></p>
   <p class="afine">We keep only your email and what you've bought. Your chats stay on your phone, always.</p>
 </div></div>
@@ -1284,6 +1284,7 @@ async function initAuth() {
   const { data } = await sbc.auth.getSession();
   token = data && data.session ? data.session.access_token : null;
   await refreshMe();
+  window.addEventListener('focus', () => { if (!token) sbc.auth.getSession().then(({ data }) => { if (data && data.session && !token) sbc.auth.refreshSession(); }); });
   sbc.auth.onAuthStateChange((ev, session) => {
     const t = session ? session.access_token : null;
     if (t === token) return;
@@ -1343,7 +1344,7 @@ $('emailForm').addEventListener('submit', async e => {
   $('aSend').disabled = false;
   if (error) { $('authMsg').textContent = /rate|seconds/i.test(error.message || '') ? 'Too many tries. Wait a minute and try again.' : 'Could not send the code. Check the email and try again.'; return; }
   $('aTo').textContent = authEmail; $('emailForm').hidden = true; $('codeForm').hidden = false; $('aCode').value = ''; $('aCode').focus();
-  $('authMsg').className = 'amsg okm'; $('authMsg').textContent = 'Code sent! Check your inbox (and spam).';
+  $('authMsg').className = 'amsg okm'; $('authMsg').textContent = 'Sent! Check your inbox (and spam). This page signs you in once you tap the link.';
 });
 $('codeForm').addEventListener('submit', async e => {
   e.preventDefault();
