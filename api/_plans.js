@@ -15,7 +15,7 @@ const PLANS = {
   addons:      { price: 69,  product: 'addons',    label: 'Mode stickers + animated cards' },
   gift:        { price: 49,  product: 'gift',      label: 'One gift link' },
   poster:      { price: 49,  product: 'poster',    label: 'One poster' },
-  pass:        { price: 299, product: 'pass',      label: 'Yap Pass: everything for a year' }
+  pass:        { price: 299, product: 'pass',      label: 'Yap Pass: a year of unlimited chats, all modes, gift links and posters (not mode stickers or animated cards)' }
 };
 
 module.exports = { FREE_RECAPS, PASS_DAYS, PLANS };

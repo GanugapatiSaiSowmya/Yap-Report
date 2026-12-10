@@ -57,8 +57,8 @@ function entitlements({ purchases, uses }, user) {
     plan: pass ? 'pass' : paid.length ? 'paid' : 'free',
     pass, passUntil: pass ? new Date(passUntil).toISOString() : null,
     modes: [...modes],
-    mm: pass || has('mstickers') || has('addons'),
-    anim: pass || has('anim') || has('addons'),
+    mm: has('mstickers') || has('addons'),        // not part of the Yap Pass
+    anim: has('anim') || has('addons'),           // not part of the Yap Pass
     recaps: pass ? null : Math.max(0, FREE_RECAPS + count('recap') - used('recap')),   // null = unlimited
     gifts: pass ? null : Math.max(0, count('gift') - used('gift')),
     posters: pass ? null : Math.max(0, count('poster') - used('poster')),
