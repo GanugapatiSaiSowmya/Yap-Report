@@ -61,7 +61,7 @@ Supabase → SQL Editor → `select * from public.customers order by signed_up d
 - Free without an account: sample chat in full, first 3 cards of your own chat, all free modes.
 - Free account: 3 recaps (one chat each: every card + the regular sticker pack), plus the account-only cards: compatibility or "most likely to…", inside jokes, ghosting report, then vs now, roast my friend, the limited seasonal look, and group leaderboard links.
 - One more recap ₹29 · one premium mode ₹29 or all three ₹69 · mode stickers ₹39 · animated cards ₹39 · both ₹69 · gift link ₹49 · A3 poster ₹49. One-time, kept on the account.
-- Yap Pass ₹299 for 365 days: everything above, unlimited. Buying again while active adds another year.
+- Yap Pass ₹299 for 365 days: unlimited chats, all premium modes, gift links and posters. Mode stickers and animated cards are NOT included (sold separately). Buying again while active adds another year.
 
 ## Known limits
 
