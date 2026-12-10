@@ -48,7 +48,8 @@ button:disabled{opacity:.55;cursor:wait}
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;padding-block:18px}
 .logo{font-weight:900;font-size:20px;background:linear-gradient(135deg,#ff4fa3,#ffd23f);color:#16121c;padding:4px 14px;border-radius:999px;transform:rotate(-3deg);box-shadow:0 0 0 3px var(--ink)}
-.hbtns{display:flex;gap:8px}.hbtns button{min-height:40px;padding:8px 14px;font-size:15px}
+.hbtns{display:flex;gap:8px}.hbtns button{min-height:40px;padding:8px 14px;font-size:15px;white-space:nowrap}
+@media(max-width:440px){.hbtns .modeName{display:none}.logo{font-size:17px;padding:3px 11px}.hbtns{gap:6px}.hbtns button{padding:8px 11px}}
 .top small{color:var(--soft);font-weight:600}
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(12px,4vw,44px) clamp(24px,4vw,48px)}
 .hero h1{font-size:clamp(38px,6.2vw,62px)}
@@ -73,7 +74,7 @@ button:disabled{opacity:.55;cursor:wait}
 @keyframes bob{50%{transform:translateY(-10px) rotate(6deg)}}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.fan{order:-1;height:300px}.hero p{max-width:none}.mini{width:136px}.mini.m1{transform:translate(-120%,-46%) rotate(-10deg)}.mini.m3{transform:translate(20%,-44%) rotate(11deg)}}
 </style>
-<header class="wrap top"><span class="logo">yap report</span><div class="hbtns"><button class="ghost" id="ldBtn" type="button" aria-label="Switch light or dark">🌙</button><button class="ghost" data-sheet type="button">🎨 <span class="modeName">Mode</span></button></div></header>
+<header class="wrap top"><span class="logo">yap report</span><div class="hbtns"><button class="ghost" id="ldBtn" type="button" aria-label="Switch light or dark">🌙</button><button class="ghost" data-sheet type="button">🎨 <span class="modeName">Mode</span></button><button class="hot" id="acct" type="button">Sign in</button></div></header>
 <section class="wrap hero" id="home">
   <div>
     <h1>Your chat's year, as <em>stories and stickers.</em></h1>
@@ -160,6 +161,7 @@ button:disabled{opacity:.55;cursor:wait}
       <div class="seg" id="ldSeg"><button type="button" data-m="light">☀️ Light</button><button type="button" data-m="dark">🌙 Dark</button></div>
       <div class="tiles" id="tiles"></div>
       <div id="chatOpts" hidden><p class="lbl">Chat look</p><div class="seg" id="chatSeg"><button type="button" data-c="wa">💚 Green chat</button><button type="button" data-c="ig">💜 Gradient DM</button></div></div>
+      <label class="sw2 sea2" id="seaWrap" hidden><input type="checkbox" id="seaToggle"><span></span><b id="seaLbl"></b></label>
       <p class="lbl">Caption vibe</p><div class="seg" id="roastSeg"><button type="button" data-r="0">😇 Wholesome</button><button type="button" data-r="1">🌶️ Spicy</button><button type="button" data-r="2">🔥 Brutal</button></div>
       <div id="customOpts" hidden><p class="lbl">Make it yours</p><div class="copts">
         <label>Colour 1<input type="color" id="cc1"></label>
@@ -175,6 +177,72 @@ button:disabled{opacity:.55;cursor:wait}
   </div>
 </div>
 
+
+<style>
+.abox{grid-template-columns:1fr;width:min(460px,100%)}
+.abox form{display:flex;flex-direction:column;gap:10px}
+.abox input,.abox textarea{font:inherit;font-size:17px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+.abox textarea{resize:vertical}
+.abox .lbl{margin:4px 0 0}
+.awhy{margin:0;font-weight:700}
+.awhy b{color:var(--lime)}
+.gbtn{background:#fff;color:#1f1f1f;border:1px solid #dadce0;width:100%;font-size:17px}
+.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-weight:700;font-size:14px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.amsg{margin:0;font-weight:800;color:#ff8fb0;min-height:1.2em}
+.amsg.okm{color:var(--lime)}
+.afine{margin:0;color:var(--soft);font-size:13px;font-weight:600}
+.acc{display:flex;flex-direction:column;gap:8px}
+.acc .pl{align-self:flex-start;background:linear-gradient(135deg,#ff4fa3,#ffd23f);color:#16121c;font-weight:900;border-radius:999px;padding:4px 12px}
+.acc dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:6px 0;font-weight:700}
+.acc dt{color:var(--soft)}.acc dd{margin:0}
+.acc .btns,.abox .btns{display:flex;gap:10px;flex-wrap:wrap}
+.gift{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 30% 20%,#ff4fa3,transparent 55%),radial-gradient(circle at 80% 80%,#7b2ff7,transparent 55%),var(--bg)}
+.gcard{max-width:420px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:28px 22px;box-shadow:0 20px 60px rgb(0 0 0/.45)}
+.gcard .gbig{font-size:84px;line-height:1;animation:bob 3s ease-in-out infinite}
+.gcard h1{font-size:clamp(30px,8vw,44px)}
+.gcard p{margin:0;font-weight:700;color:var(--soft)}
+.gcard .btn,.gcard button{width:100%}
+.gcard a.btn{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.board{padding-block:10px 60px;max-width:720px}
+.board h1{font-size:clamp(32px,6vw,52px)}
+.board>p{color:var(--soft);font-weight:700}
+.lb{list-style:none;padding:0;margin:18px 0;display:flex;flex-direction:column;gap:8px}
+.lb li{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 14px;font-weight:800}
+.lb li .md{font-size:24px;text-align:center}
+.lb li .bar{height:8px;border-radius:8px;background:linear-gradient(90deg,#ff4fa3,#ffd23f);margin-top:6px}
+.lbcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:0 0 22px}
+.lbcats div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:700}
+.lbcats b{display:block;font-size:18px}
+.board .btn.up{background:linear-gradient(135deg,#ff4fa3,#ff8a3d);color:#fff}
+.card .sea{position:absolute;z-index:2;pointer-events:none;filter:drop-shadow(0 3px 6px rgb(0 0 0/.3))}
+.card .sea.a{left:16px;top:40px;font-size:26px;transform:rotate(-14deg)}
+.card .sea.b{right:18px;bottom:58px;font-size:38px;transform:rotate(12deg)}
+.card .sea.c{left:44%;top:22px;font-size:18px}
+.sw2.sea2{margin-top:12px}
+</style>
+<div class="sheet" id="auth" hidden><div class="sbox abox" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="shead"><h2 id="authTitle">Sign in</h2><button class="ghost" data-close type="button" aria-label="Close">×</button></div>
+  <p class="awhy" id="authWhy"></p>
+  <button class="gbtn" id="gSign" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+  <div class="or">or get a code by email</div>
+  <form id="emailForm"><label class="lbl" for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required placeholder="you@gmail.com"><button type="submit" id="aSend">Send me a code</button></form>
+  <form id="codeForm" hidden><label class="lbl" for="aCode">Type the code we emailed to <b id="aTo"></b></label><input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required><button type="submit" id="aVerify">Sign in</button><button class="ghost" id="aBack" type="button">Use a different email</button></form>
+  <p class="amsg" id="authMsg" role="alert"></p>
+  <p class="afine">We keep only your email and what you've bought. Your chats stay on your phone, always.</p>
+</div></div>
+<div class="sheet" id="acctBox" hidden><div class="sbox abox" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
+  <div class="shead"><h2 id="acctTitle">Your account</h2><button class="ghost" data-close type="button" aria-label="Close">×</button></div>
+  <div class="acc" id="acctBody"></div>
+</div></div>
+<div class="sheet" id="giftBox" hidden><div class="sbox abox" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+  <div class="shead"><h2 id="giftTitle">Make it a gift 🎁</h2><button class="ghost" data-close type="button" aria-label="Close">×</button></div>
+  <form id="giftForm"><label class="lbl" for="gTo">Who is it for?</label><input id="gTo" maxlength="40" required placeholder="Riya"><label class="lbl" for="gFrom">From</label><input id="gFrom" maxlength="40" placeholder="Your name"><label class="lbl" for="gNote">Your note</label><textarea id="gNote" maxlength="240" rows="3" placeholder="happy birthday to my favourite yapper 💖"></textarea><button class="hot" id="gGo" type="submit">Create gift link</button></form>
+  <div id="giftOut" class="acc" hidden><p class="afine">Your gift link is ready. It opens as a story with your note first, no account needed. The recap lives inside the link itself; nothing is saved on our side, so only share it with people who should see these chat stats.</p><input id="gLink" readonly aria-label="Gift link"><div class="btns"><button id="gCopy" type="button">Copy link</button><button class="ghost" id="gWa" type="button">Send on WhatsApp</button></div></div>
+  <p class="amsg" id="giftMsg" role="alert"></p>
+</div></div>
+<section class="gift" id="giftIntro" hidden><div class="gcard"><div class="gbig">🎁</div><p id="gFromTxt"></p><h1 id="gToTxt"></h1><button class="hot" id="gOpen" type="button">Open it ▶</button><a class="btn" href="/">Make your own Yap Report</a></div></section>
+<section class="wrap board" id="board" hidden><h1 id="bTitle"></h1><p id="bSub"></p><ol class="lb" id="bList"></ol><div class="lbcats" id="bCats"></div><a class="btn up" href="/">Make your group's recap</a></section>
 <div class="picker" id="picker" hidden><div><h2>Pick a chat</h2><p>Your Instagram file has several chats. Which one should we recap?</p><div class="plist" id="plist"></div><div style="padding:0 12px 14px"><button class="ghost" id="pickCancel" type="button" style="width:100%">Cancel</button></div></div></div>
 
 <style>
@@ -257,7 +325,7 @@ select{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 1
 <section class="wrap studio" id="studio" hidden>
   <div class="sbar2">
     <h2 id="chatTitle">Your pack</h2>
-    <div class="ctrl"><select id="year" aria-label="Year"></select><button id="replay" type="button">▶ Play story</button><button class="ghost" data-sheet type="button">🎨 Mode</button><button class="ghost" id="shuffle" type="button" title="Or shake your phone">🎲 Shuffle</button><button class="ghost" id="share" type="button">📤 Send to the chat</button><button class="ghost" id="again" type="button">New chat</button></div>
+    <div class="ctrl"><select id="year" aria-label="Year"></select><button id="replay" type="button">▶ Play story</button><button class="ghost" data-sheet type="button">🎨 Mode</button><button class="ghost" id="shuffle" type="button" title="Or shake your phone">🎲 Shuffle</button><button class="ghost" id="share" type="button">📤 Send to the chat</button><label id="roastWrap" hidden class="sw2" style="padding:4px 6px 4px 14px">🔥 Roast<select id="roastWho" aria-label="Who to roast" style="min-height:36px"></select></label><button class="ghost" id="again" type="button">New chat</button></div>
   </div>
   <div class="tabs" role="tablist"><button role="tab" id="tabCards" aria-selected="true" type="button">Cards</button><button role="tab" id="tabStk" aria-selected="false" type="button">Stickers</button></div>
   <div id="paneCards"><div class="grid" id="cgrid"></div></div>
@@ -517,6 +585,7 @@ select{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 1
 </script>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 {
 /*__CONFIG__*/
@@ -530,17 +599,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const FREE = 3;
 
 let msgs = null, chatName = '', source = 'whatsapp', current = null, cards = [], stickers = [];
+// What this person owns comes from the server (/api/me) once they sign in. Nothing about it is kept on the phone.
 let unlocked = false, stickersOwned = false, mmOwned = false, animOwned = false;
 const ownedModes = new Set();
-try {
-  unlocked = localStorage.getItem('yap.unlocked') === '1'; stickersOwned = unlocked || localStorage.getItem('yap.stickers') === '1';
-  JSON.parse(localStorage.getItem('yap.modes') || '[]').forEach(m => ownedModes.add(m));
-  if (localStorage.getItem('yap.themes') === '1') ['gaming', 'custom', 'scrap'].forEach(m => ownedModes.add(m));
-  mmOwned = localStorage.getItem('yap.mm') === '1'; animOwned = localStorage.getItem('yap.anim') === '1';
-} catch (e) {}
+let me = null, token = null, sbc = null, chatFp = null, giftView = false, roastWho = '';
+const extrasOn = () => !!(CONFIG.demo || me || giftView);
 const ROOT = document.documentElement;
-const prefs = { theme: ROOT.dataset.theme || 'classic', mode: ROOT.dataset.mode || 'dark', chat: ROOT.dataset.chat || 'wa', roast: 1, sound: false, guess: true, mm: false, custom: { c1: '#ff4fa3', c2: '#ffd23f', style: 'gradient', font: 'bold', corner: 'round', emo: 'on' } };
-try { const saved = JSON.parse(localStorage.getItem('yap.prefs') || '{}'); if (saved.custom) Object.assign(prefs.custom, saved.custom); ['roast', 'sound', 'guess', 'mm'].forEach(k => { if (saved[k] != null) prefs[k] = saved[k]; }); } catch (e) {}
+const prefs = { theme: ROOT.dataset.theme || 'classic', mode: ROOT.dataset.mode || 'dark', chat: ROOT.dataset.chat || 'wa', roast: 1, sound: false, guess: true, mm: false, season: true, custom: { c1: '#ff4fa3', c2: '#ffd23f', style: 'gradient', font: 'bold', corner: 'round', emo: 'on' } };
+try { const saved = JSON.parse(localStorage.getItem('yap.prefs') || '{}'); if (saved.custom) Object.assign(prefs.custom, saved.custom); ['roast', 'sound', 'guess', 'mm', 'season'].forEach(k => { if (saved[k] != null) prefs[k] = saved[k]; }); } catch (e) {}
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3400); }
 
@@ -610,12 +676,15 @@ const drop = $('drop');
 ['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => handle(e.dataTransfer.files[0]));
-$('sample').addEventListener('click', () => load(YapCore.parse(YapCore.sampleChat()), '', 'whatsapp', true));
+$('sample').addEventListener('click', () => load(YapCore.parse(YapCore.sampleChat()), '', 'whatsapp', true, undefined, true));
 
-function load(parsed, name, src, play, year) {
+function load(parsed, name, src, play, year, sample) {
   $('err').textContent = '';
   if (!parsed || parsed.length < 20) { $('err').textContent = "That doesn't look like a chat export (or it's tiny). Check the steps below and try again."; return; }
   msgs = parsed; chatName = name || ''; source = src;
+  chatFp = sample ? 'sample' : null; applyMe();
+  if (!sample) fingerprint(parsed).then(fp => { if (msgs === parsed) { chatFp = fp; applyMe(); rebuild(); } }).catch(() => {});
+  roastWho = '';
   const years = YapCore.years(msgs);
   $('year').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('') + '<option value="all">All time</option>';
   const y = year != null ? year : years[0];
@@ -625,7 +694,7 @@ function load(parsed, name, src, play, year) {
   if (play) openStory(0);
 }
 $('year').addEventListener('change', e => build(e.target.value === 'all' ? 'all' : +e.target.value));
-$('again').addEventListener('click', () => { msgs = null; $('studio').hidden = true; $('home').hidden = false; $('how').hidden = false; $('file').value = ''; window.scrollTo({ top: 0, behavior: 'smooth' }); });
+$('again').addEventListener('click', () => { msgs = null; chatFp = null; current = null; $('studio').hidden = true; $('home').hidden = false; $('how').hidden = false; $('file').value = ''; window.scrollTo({ top: 0, behavior: 'smooth' }); });
 $('replay').addEventListener('click', () => openStory(0));
 
 // ---------- cards ----------
@@ -679,10 +748,76 @@ function makeCards(s) {
   out.push(['words on repeat', s.topWords.length ? `<h3 class="pop">${RO("Words you couldn't stop saying.", "Words you couldn't stop saying.", 'Your vocabulary, sadly.')}</h3><div class="chips">${s.topWords.map((w, i) => `<span class="pop" style="--d:${.1 + i * .06}s">${esc(w[0])}</span>`).join('')}</div>${sigs.map((p, i) => `<div class="stat pop" style="--d:${.6 + i * .1}s"><span>${esc(first(p.name))}'s word</span><b>"${esc(p.signature)}"</b></div>`).join('')}` : `<h3 class="pop">Mostly emojis and vibes.</h3>`, 'words']);
   const f = s.funniest[0];
   out.push(['funniest moment', f ? `${es('😂', 'right:22px;top:190px;font-size:62px', 12, .5)}<h3 class="pop">${RO('The message that broke the chat.', 'The message that broke the chat.', 'Somehow, this was funny.')}</h3><div class="polaroid pop" style="--d:.25s"><div class="ph" style="font-size:${f.text.length > 70 ? 19 : f.text.length > 40 ? 23 : 28}px">“${esc(f.text)}”</div><div class="cap"><span>— ${esc(first(f.sender))}</span><span class="stamp">${esc(new Date(f.y, f.mo - 1, f.d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }).toUpperCase())}</span></div></div><div class="stat pop" style="--d:.45s"><span>Laughs all year</span><b>${fmt(s.laughs)}</b></div>` : `${es('🤔', 'right:30px;top:100px;font-size:70px', 8, .4)}<h3 class="pop">Nobody laughed at anything.</h3><div class="big pop" style="--d:.25s">${fmt(s.laughs)}</div><div class="sub pop">laughs all year. Suspicious.</div>`, 'funny']);
+  if (extrasOn()) extraCards(s, out, A, B);
   if (s.finale && s.finale.length) out.push(['award night 🏆', `${es('🏆', 'right:22px;top:60px;font-size:58px', 10, .2)}<h3 class="pop">The Yappy Awards.</h3><div class="aw">${s.finale.map((w, i) => `<div class="pop" style="--d:${.25 + i * .18}s"><b>${esc(w.title)}</b>${esc(first(w.name))} · ${esc(w.detail)}</div>`).join('')}</div>`, 'awards']);
   out.push([s.isGroup ? 'your group type' : 'your duo type', `${es('💫', 'right:24px;top:84px;font-size:64px', -8, .3)}${es('🫶', 'right:120px;top:150px;font-size:52px', 10, .7)}<h3 class="pop" style="font-size:${vibeSize(s.vibe.title)}px;margin-top:auto;overflow-wrap:anywhere">${esc(s.vibe.title)}</h3><div class="sub pop" style="--d:.2s;font-size:20px">${esc(s.vibe.line)}</div><div class="chips traits">${(s.traits || []).map((t, i) => `<span class="pop" style="--d:${.35 + i * .1}s">${esc(t)}</span>`).join('')}</div><div class="pill pop" style="--d:.7s;margin-top:18px;align-self:flex-start">Make yours at ${esc(CONFIG.siteLabel)}</div>`, 'vibe']);
   return out;
 }
+// Cards for signed-in people: compatibility or "most likely to", inside jokes, ghosting, then vs now, roast.
+function extraCards(s, out, A, B) {
+  const ppl = s.people, [a, b] = ppl;
+  if (!s.isGroup && b) {
+    const pairs = [
+      ['Yap balance', 1 - Math.abs(a.share - b.share) * 2],
+      ['Who reaches out', 1 - Math.abs(a.starts - b.starts) / Math.max(1, a.starts + b.starts)],
+      ['Reply sync', a.medianReply != null && b.medianReply != null ? Math.min(a.medianReply, b.medianReply) / Math.max(1, a.medianReply, b.medianReply) : .6],
+      ['Night owl match', 1 - Math.min(1, Math.abs(a.late / Math.max(1, a.count) - b.late / Math.max(1, b.count)) * 3)]
+    ].map(([k, v]) => [k, Math.max(0, Math.min(1, v))]);
+    const score = Math.round(60 + 39 * pairs.reduce((t, x) => t + x[1], 0) / pairs.length);
+    const head = score >= 90 ? RO('Basically one brain. 🧠', 'One brain, two phones.', 'Disturbingly in sync.') : score >= 78 ? RO('A really good match. 💞', 'Pretty in sync.', 'In sync, mostly by accident.') : RO('Different, and it works. ✨', 'Opposites, but it works.', 'How are you two even friends?');
+    out.push(['compatibility', `${es('💞', 'right:28px;top:182px;font-size:56px', -8, .4)}<h3 class="pop">${esc(head)}</h3><div class="big pop" style="--d:.25s">${score}%</div><div class="sub pop" style="--d:.35s">${esc(A)} × ${esc(B)} chat compatibility</div><div class="rows">${pairs.map(([k, v], i) => `<div class="row pop" style="--d:${.45 + i * .1}s"><div class="nm"><b>${esc(k)}</b><span>${Math.round(v * 100)}%</span></div><div class="meter"><i style="width:${Math.max(4, v * 100)}%"></i></div></div>`).join('')}</div>`, 'compat']);
+  } else if (s.isGroup) {
+    const pick = (f, min = 1) => { const p = [...ppl].sort((x, y) => f(y) - f(x))[0]; return p && f(p) >= min ? p : null; };
+    const slow = [...ppl].filter(p => p.medianReply != null && p.count >= 20).sort((x, y) => y.medianReply - x.medianReply)[0];
+    const L = [
+      ['leave you on read', slow, slow && dur(slow.medianReply) + ' to reply'],
+      ['text at 3 am', pick(p => p.late), null],
+      ['send 5 texts in a row', pick(p => p.doubles), null],
+      ['send a voice note', pick(p => p.voice), null],
+      ['say sorry', pick(p => p.sorry, 3), null],
+      ['spam emojis', pick(p => p.emojis / Math.max(1, p.count), .2), null],
+      ['laugh at anything', pick(p => p.laughs, 5), null]
+    ].filter(x => x[1]).slice(0, 5);
+    if (L.length >= 3) out.push(['most likely to…', `${es('👀', 'right:30px;top:170px;font-size:56px', 8, .3)}<h3 class="pop">${RO('Most likely to…', 'Most likely to…', 'Exposing everyone.')}</h3><div class="aw">${L.map(([t, p, d], i) => `<div class="pop" style="--d:${.2 + i * .14}s"><b>${esc(t)}</b>${esc(first(p.name))}${d ? ' · ' + esc(d) : ''}</div>`).join('')}</div>`, 'likely']);
+  }
+  if (s.phrases && s.phrases.length) out.push(['inside jokes', `${es('🤫', 'right:40px;top:190px;font-size:64px', -10, .3)}<h3 class="pop">${RO('Only you two get these.', 'Your inside jokes.', 'Nobody else finds these funny.')}</h3><div class="aw">${s.phrases.map(([k, c], i) => `<div class="pop" style="--d:${.25 + i * .15}s"><b>“${esc(k)}”</b>said ${fmt(c)} times</div>`).join('')}</div>`, 'jokes']);
+  if (s.ghost) {
+    const g = s.ghost, len = g.days >= 1 ? `${Math.round(g.days)} day${Math.round(g.days) === 1 ? '' : 's'}` : `${Math.round(g.days * 24)} hours`;
+    out.push(['ghosting report', `${es('👻', 'right:34px;top:96px;font-size:56px', 10, .4)}<h3 class="pop">${RO('The big quiet.', 'The great silence.', 'Someone got ghosted.')}</h3><div class="big pop" style="--d:.25s;font-size:72px">${esc(len)}</div><div class="sub pop" style="--d:.35s">of silence after ${esc(first(g.before))}'s message. ${esc(first(g.breaker))} finally broke it${g.text ? ' with:' : '.'}</div>${g.text ? `<div class="polaroid pop" style="--d:.5s"><div class="ph" style="font-size:${g.text.length > 40 ? 20 : 26}px">“${esc(g.text)}”</div><div class="cap"><span>— ${esc(first(g.breaker))}</span><span class="stamp">${esc(new Date(g.at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }).toUpperCase())}</span></div></div>` : ''}`, 'ghost']);
+  }
+  if (s.thenNow) {
+    const { then: t0, now: t1 } = s.thenNow, ml = x => `${MONTHS[x.mo]} ${String(x.y).slice(2)}`;
+    const row = (k, f) => `<div class="stat pop"><span>${k}</span><b>${f(t0)} → ${f(t1)}</b></div>`;
+    const up = t1.perDay > t0.perDay * 1.1, down = t1.perDay < t0.perDay * .9;
+    out.push(['then vs now', `${es('⏳', 'right:34px;bottom:78px;font-size:60px', -8, .3)}<h3 class="pop">${esc(up ? RO('You got closer. 🥹', 'Yapping more than ever.', 'It got worse. Way worse.') : down ? RO('Quieter, still here.', 'The yapping slowed down.', 'Fell off, honestly.') : RO('Still the same you two.', 'Consistent yappers.', 'Nothing changed. Iconic or boring?'))}</h3><div class="sub pop" style="--d:.2s">${esc(ml(t0))} vs ${esc(ml(t1))}</div>${row('Texts a day', x => fmt(Math.round(x.perDay)))}${row('Emojis per 100 texts', x => fmt(Math.round(x.emoji * 100)))}${row('Laughs per 100 texts', x => fmt(Math.round(x.laughs * 100)))}${row('Reply time', x => dur(x.reply))}`, 'thennow']);
+  }
+  const R = ppl.find(p => p.name === roastWho) || ppl[0], n = first(R.name), lines = [];
+  const lateP = R.late / Math.max(1, R.count);
+  if (lateP > .12) lines.push([`${Math.round(lateP * 100)}% after midnight`, RO('A true night owl.', 'Go to sleep.', 'Sleep is a myth to them.')]);
+  if (R.medianReply != null && R.medianReply > 600) lines.push([`${dur(R.medianReply)} to reply`, RO('Takes their time.', 'Carrier pigeon energy.', 'Replies like texts cost money.')]);
+  else if (R.medianReply != null && R.medianReply < 60) lines.push([`replies in ${dur(R.medianReply)}`, RO('Always there for you.', 'Phone glued to hand.', 'Do you even have a life?')]);
+  if (R.signature) lines.push([`"${R.signature}" × ${fmt(R.signatureCount)}`, RO('Their signature word.', 'We get it.', 'Get a new word.')]);
+  if (R.sorry >= 5) lines.push([`${fmt(R.sorry)} sorrys`, RO('So polite.', 'Still not sorry.', 'Sorry is not a personality.')]);
+  if (R.doubles >= 15) lines.push([`${fmt(R.doubles)} double texts`, RO('Always has more to say.', 'Nobody asked.', 'Let people reply.')]);
+  if (R.voice >= 10) lines.push([`${fmt(R.voice)} voice notes`, RO('Loves a voice note.', 'This is a text chat.', 'Podcast host energy.')]);
+  if (R.laughs >= 30) lines.push([`laughed ${fmt(R.laughs)} times`, RO('Great audience.', 'Easy crowd.', 'Laughs at their own jokes.')]);
+  lines.push([`${fmt(R.count)} messages`, s.isGroup && R.share < .08 ? RO('Quiet but present.', 'Lurker detected.', 'Are they even in this group?') : RO('Carries the chat.', 'Never stops typing.', 'Touch grass.')]);
+  out.push(['roast session 🔥', `${es('🔥', 'right:30px;top:160px;font-size:58px', 10, .3)}<h3 class="pop">${esc(RO(`${n}, with love 💌`, `Roasting ${n}.`, `${n}, this one's personal.`))}</h3><div class="aw">${lines.slice(0, 4).map(([t, d], i) => `<div class="pop" style="--d:${.25 + i * .18}s"><b>${esc(t)}</b>${esc(d)}</div>`).join('')}</div>`, 'roast']);
+}
+
+// ---------- seasonal look (limited time, signed-in) ----------
+function season(d = new Date()) {
+  const k = (d.getMonth() + 1) * 100 + d.getDate();
+  if (k >= 1215 || k <= 115) return { id: 'ny', label: '🎆 New Year look', e: ['🎆', '🥂', '✨'] };
+  if (k >= 1010 && k <= 1120) return { id: 'diwali', label: '🪔 Diwali look', e: ['🪔', '🎇', '✨'] };
+  if (k >= 201 && k <= 215) return { id: 'val', label: '💘 Valentine look', e: ['💘', '🌹', '💌'] };
+  if (k >= 301 && k <= 325) return { id: 'holi', label: '🌈 Holi look', e: ['🌈', '🎨', '💦'] };
+  return null;
+}
+const SEASON = season();
+const seasonOn = () => !!(SEASON && prefs.season && extrasOn());
+const seaDeco = () => seasonOn() ? `<span class="sea a">${SEASON.e[2]}</span><span class="sea b">${SEASON.e[0]}</span><span class="sea c">${SEASON.e[1]}</span>` : '';
+
 // ---------- modes ----------
 const THEMES = {
   classic: { label: 'Classic', blurb: 'Glossy gradients' },
@@ -767,12 +902,12 @@ function cardHTML(i, play, list = cards, ctx = current) {
   const wm = open && (!unlocked || premiumLocked()) ? '<div class="wm">PREVIEW</div>' : '';
   if (th === 'chat') {
     const title = chatTitleOf(ctx);
-    const body = open ? inner : `<div class="pop" style="--d:.15s">🔒 Unlock the full pack to see this message.</div>`;
+    const body = open ? inner : `<div class="pop" style="--d:.15s">🔒 ${me ? 'Unlock this chat' : 'Sign in free'} to see this message.</div>`;
     return `<div class="${cls}" data-i="${i}" style="${style}">${wm}<div class="chead"><span class="av">${esc(title.charAt(0).toUpperCase())}</span><div class="cn"><b>${esc(title)}</b><small>${prefs.chat === 'wa' ? 'online' : 'Active now'}</small></div><span class="ic">${prefs.chat === 'wa' ? '📞⋮' : '📞ⓘ'}</span></div><div class="cbody"><div class="kick pop">${esc(kick)}</div>${body}<div class="typing pop" style="--d:.9s"><i></i><i></i><i></i></div></div><div class="cfoot"><span>Message · ${esc(CONFIG.siteLabel)}</span><b>${prefs.chat === 'wa' ? '🎤' : '➤'}</b></div></div>`;
   }
-  if (!open) return `<div class="${cls} locked" style="${style}">${es('🔒', 'left:50%;top:150px;margin-left:-40px;font-size:80px', -6, .1)}<div style="height:160px"></div><h3 class="pop">${esc(kick0.charAt(0).toUpperCase() + kick0.slice(1))}</h3><p class="pop" style="--d:.15s">Unlock the full pack to see this card.</p></div>`;
+  if (!open) return `<div class="${cls} locked" style="${style}">${es('🔒', 'left:50%;top:150px;margin-left:-40px;font-size:80px', -6, .1)}<div style="height:160px"></div><h3 class="pop">${esc(kick0.charAt(0).toUpperCase() + kick0.slice(1))}</h3><p class="pop" style="--d:.15s">${me ? 'Unlock this chat to see this card.' : 'Sign in free to see this card.'}</p></div>`;
   const left = th === 'gaming' ? `+${fmt((i + 1) * 150)} xp` : th === 'lofi' ? '♪ yap report' : 'yap report';
-  return `<div class="${cls}" data-i="${i}" style="${style}">${wm}${deco(i)}<span class="kick">${esc(kick)}</span>${inner}<div class="foot"><span>${esc(left)}</span><span>${esc(CONFIG.siteLabel)}</span></div></div>`;
+  return `<div class="${cls}" data-i="${i}" style="${style}">${wm}${deco(i)}${seaDeco()}<span class="kick">${esc(kick)}</span>${inner}<div class="foot"><span>${esc(left)}</span><span>${esc(CONFIG.siteLabel)}</span></div></div>`;
 }
 
 // ---------- stickers ----------
@@ -808,35 +943,42 @@ function build(year) {
   $('render').innerHTML = cards.map((c, i) => cardHTML(i, false)).join('') + stickers.map((s, i) => s.html.replace('class="stk"', `class="stk" data-s="${i}"`)).join('');
   $('cgrid').innerHTML = cards.map((c, i) => {
     const open = unlocked || i < FREE;
-    const btn = !open ? `<button class="hot go" data-plan="cards" type="button">Unlock</button>` : premiumLocked() ? `<button class="hot go" data-plan="${modePlan()}" type="button">Unlock mode ₹${CONFIG.prices.mode}</button>` : `<div class="two"><button class="ghost dl" data-i="${i}" type="button">Save</button><button class="ghost vid" data-i="${i}" type="button" aria-label="Save as video">🎬${animOwned ? '' : ` ₹${CONFIG.prices.anim}`}</button></div>`;
+    const btn = !open ? `<button class="hot go" data-plan="cards" type="button">${me ? 'Unlock' : 'Sign in free'}</button>` : premiumLocked() ? `<button class="hot go" data-plan="${modePlan()}" type="button">Unlock mode ₹${CONFIG.prices.mode}</button>` : `<div class="two"><button class="ghost dl" data-i="${i}" type="button">Save</button><button class="ghost vid" data-i="${i}" type="button" aria-label="Save as video">🎬${animOwned ? '' : ` ₹${CONFIG.prices.anim}`}</button></div>`;
     return `<div class="cell"><div class="thumb" data-open="${i}"><div class="scaler">${cardHTML(i, false)}</div></div>${btn}</div>`;
   }).join('');
   const mmLock = prefs.mm && !mmOwned;
-  $('sgrid').innerHTML = stickers.map((s, i) => `<div class="scell"><div class="sthumb"><div class="scaler">${s.html}</div></div>${mmLock ? `<button class="hot go" data-plan="mstickers" type="button">Unlock ₹${CONFIG.prices.mstickers}</button>` : `<button class="ghost sdl" data-s="${i}" type="button">Save sticker</button>`}</div>`).join('');
+  $('sgrid').innerHTML = stickers.map((s, i) => `<div class="scell"><div class="sthumb"><div class="scaler">${s.html}</div></div>${!unlocked ? `<button class="hot go" data-plan="cards" type="button">${me ? 'Unlock' : 'Sign in free'}</button>` : mmLock ? `<button class="hot go" data-plan="mstickers" type="button">Unlock ₹${CONFIG.prices.mstickers}</button>` : `<button class="ghost sdl" data-s="${i}" type="button">Save sticker</button>`}</div>`).join('');
   $('mmToggle').checked = prefs.mm;
+  $('roastWrap').hidden = !extrasOn();
+  $('roastWho').innerHTML = current.people.slice(0, 30).map(p => `<option value="${esc(p.name)}"${p.name === (roastWho || current.people[0].name) ? ' selected' : ''}>${esc(first(p.name))}</option>`).join('');
   $('mmNote').innerHTML = mmOwned ? (prefs.mm ? `Styled for ${esc(THEMES[prefs.theme].label)} mode.` : 'Unlocked. Turn it on to restyle your stickers.') : prefs.mm ? `Preview. <button class="hot go" data-plan="mstickers" type="button">Unlock ₹${CONFIG.prices.mstickers}</button><button class="ghost go" data-plan="addons" type="button">+ animated cards ₹${CONFIG.prices.addons}</button>` : `₹${CONFIG.prices.mstickers} add-on. Try it free.`;
   renderPay();
   fit();
 }
 function renderPay() {
-  const price = current && current.isGroup ? CONFIG.prices.group : CONFIG.prices.duo;
-  const P = CONFIG.prices;
+  const P = CONFIG.prices, parts = [];
   const row = (p, b) => `<div class="prow"><p>${p}</p><div class="btns">${b}</div></div>`;
-  const parts = [];
-  const mmOk = !prefs.mm || mmOwned;
+  const pass = me && me.pass, isSample = chatFp === 'sample';
   const cardsZip = premiumLocked() ? '' : `<button id="saveCards" type="button">Save all cards (.zip)</button>`;
-  const stkZip = mmOk ? `<button class="ghost" id="saveStk" type="button">Save sticker pack (.zip)</button>` : '';
-  if (unlocked) parts.push(row(`Everything's unlocked 🎉<small>All ${cards.length} cards in HD and the full sticker pack.</small>`, `${cardsZip}${stkZip}`));
-  else if (stickersOwned) parts.push(row(`Sticker pack unlocked ✨<small>Cards 4–${cards.length} and HD cards are still locked.</small>`, `${stkZip}<button class="hot go" data-plan="cards" type="button">All ${cards.length} cards ₹${price}</button>`));
-  else parts.push(row(`Want the whole thing?<small>All ${cards.length} cards in HD + the sticker pack, or just the ${stickers.length} stickers as one download.</small>`, `<button class="ghost go" data-plan="stickers" type="button">Sticker pack ₹${P.stickers}</button><button class="hot go" data-plan="cards" type="button">Cards + stickers ₹${price}</button>`));
-  if (premiumLocked()) parts.push(row(`${esc(THEMES[prefs.theme].label)} is a premium mode 💎<small>Try it free. Unlock just this mode for ₹${P.mode}, or Gaming, Custom and Scrapbook together for ₹${P.modesAll}.</small>`, `<button class="ghost go" data-plan="${modePlan()}" type="button">${esc(THEMES[prefs.theme].label)} ₹${P.mode}</button><button class="hot go" data-plan="modes_all" type="button">All 3 modes ₹${P.modesAll}</button>`));
+  const stkZip = !prefs.mm || mmOwned ? `<button class="ghost" id="saveStk" type="button">Save sticker pack (.zip)</button>` : '';
+  if (unlocked) parts.push(row(isSample ? `This is the sample chat 👀<small>Upload your own chat to make yours.${me ? '' : ` Sign in free and your first ${P.free} chats are on us.`}</small>` : `This chat is unlocked 🎉<small>All ${cards.length} cards in HD and the full sticker pack. Yours to keep.</small>`, `${cardsZip}${stkZip}`));
+  else if (!me) parts.push(row(`See all ${cards.length} cards 🔓<small>Sign in free: your first ${P.free} chats get every card and the sticker pack, on us.</small>`, `<button class="hot go" data-plan="cards" type="button">Sign in free</button>`));
+  else if (chatFp && me.recaps > 0) parts.push(row(`Unlock this chat 🔓<small>All cards and the sticker pack. You have ${me.recaps} free recap${me.recaps === 1 ? '' : 's'} left.</small>`, `<button class="hot go" data-plan="cards" type="button">Unlock (1 free recap)</button>`));
+  else if (chatFp) parts.push(row(`Out of free recaps 😭<small>Unlock this chat for ₹${P.recap}, or get unlimited chats and everything else for a year.</small>`, `<button class="ghost go" data-plan="recap" type="button">This chat ₹${P.recap}</button><button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`));
+  if (premiumLocked()) parts.push(row(`${esc(THEMES[prefs.theme].label)} is a premium mode 💎<small>Try it free. Unlock just this mode for ₹${P.mode}, or Gaming, Custom and Scrapbook together for ₹${P.modesAll}. Yours forever.</small>`, `<button class="ghost go" data-plan="${modePlan()}" type="button">${esc(THEMES[prefs.theme].label)} ₹${P.mode}</button><button class="hot go" data-plan="modes_all" type="button">All 3 modes ₹${P.modesAll}</button>`));
   if (!mmOwned || !animOwned) {
     const btns = [];
     if (!mmOwned) btns.push(`<button class="ghost go" data-plan="mstickers" type="button">Mode stickers ₹${P.mstickers}</button>`);
     if (!animOwned) btns.push(`<button class="ghost go" data-plan="anim" type="button">Animated cards ₹${P.anim}</button>`);
     if (!mmOwned && !animOwned) btns.push(`<button class="hot go" data-plan="addons" type="button">Both ₹${P.addons}</button>`);
-    parts.push(row(`Extras 🎁<small>Stickers that match your mode, and cards saved as short looping videos for your story.</small>`, btns.join('')));
+    parts.push(row(`Extras 🎁<small>Stickers that match your mode, and cards saved as short videos for your story. One-time, yours forever.</small>`, btns.join('')));
   }
+  if (!me && !CONFIG.demo) parts.push(row(`More cards when you sign in ✨<small>${current && !current.isGroup ? 'Compatibility score' : 'Most likely to…'}, inside jokes, ghosting report, then vs now, roast my friend${SEASON ? `, the limited ${SEASON.label.slice(SEASON.label.indexOf(' ') + 1)}` : ''} and more. Free with an account.</small>`, `<button class="ghost" data-auth type="button">Sign in free</button>`));
+  if (unlocked && !isSample) {
+    const g = pass ? 'free with Pass' : me && me.gifts ? `${me.gifts} left` : `₹${P.gift}`, po = pass ? 'free with Pass' : me && me.posters ? `${me.posters} left` : `₹${P.poster}`;
+    parts.push(row(`Make it a gift or a poster 🖼️<small>A gift link opens as a story with your note first, perfect for birthdays. The poster is every card on one A3 print.</small>`, `<button class="ghost" id="giftBtn" type="button">🎁 Gift link · ${g}</button><button class="ghost" id="posterBtn" type="button">🖼️ Poster · ${po}</button>${current && current.isGroup ? `<button class="ghost" id="lbBtn" type="button">🏆 Leaderboard link · free</button>` : ''}`));
+  }
+  if (me && !pass && !CONFIG.demo) parts.push(row(`Yap Pass 💎<small>One year of everything: unlimited chats, all modes, mode stickers, animated cards, gift links and posters.</small>`, `<button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`));
   $('pay').innerHTML = parts.join('');
 }
 function fit() {
@@ -861,15 +1003,15 @@ function openStory(i) {
   $('bars').innerHTML = cards.map(() => '<i><b></b></i>').join('');
   show(i);
 }
-function closeStory() { $('story').hidden = true; $('guess').hidden = true; document.body.style.overflow = ''; $('story').classList.remove('paused'); }
+function closeStory() { if (giftView && $('giftIntro').hidden) { $('giftIntro').hidden = false; $('gOpen').textContent = 'Watch again ▶'; } $('story').hidden = true; $('guess').hidden = true; document.body.style.overflow = ''; $('story').classList.remove('paused'); }
 function show(i) {
   if (i < 0) i = 0;
-  if (i >= cards.length) { closeStory(); tab(true); $('studio').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (i >= cards.length) { closeStory(); if (giftView) { $('giftIntro').hidden = false; $('gOpen').textContent = 'Watch again ▶'; return; } tab(true); $('studio').scrollIntoView({ behavior: 'smooth' }); return; }
   si = i;
   $('stage').innerHTML = cardHTML(i, true);
   [...$('bars').children].forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'on' : ''; const bb = b.firstChild; bb.style.animation = 'none'; void bb.offsetWidth; bb.style.animation = ''; });
   const open = unlocked || i < FREE;
-  $('sSave').textContent = !open ? `Unlock ₹${current.isGroup ? CONFIG.prices.group : CONFIG.prices.duo}` : premiumLocked() ? `Unlock mode ₹${CONFIG.prices.mode}` : 'Save this card';
+  $('sSave').textContent = !open ? (me ? 'Unlock this chat' : 'Sign in free') : premiumLocked() ? `Unlock mode ₹${CONFIG.prices.mode}` : 'Save this card';
   $('sSave').className = open && !premiumLocked() ? 'ghost' : 'hot';
   storyButtons();
   const id = cards[i][2];
@@ -1010,7 +1152,7 @@ async function saveFile(name, blob) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-const cardPng = i => htmlToImage.toBlob($('render').querySelector(`.card[data-i="${i}"]`), { pixelRatio: unlocked ? 3 : 2, cacheBust: true, skipFonts: true });
+const cardPng = (i, pr) => htmlToImage.toBlob($('render').querySelector(`.card[data-i="${i}"]`), { pixelRatio: pr || (unlocked ? 3 : 2), cacheBust: true, skipFonts: true });
 const stickerPng = i => htmlToImage.toBlob($('render').querySelector(`.stk[data-s="${i}"]`), { pixelRatio: 1, width: 512, height: 512, cacheBust: true, skipFonts: true });
 async function guard(btn, fn) {
   if (!window.htmlToImage) return toast('Image saving did not load. Refresh and try again.');
@@ -1096,54 +1238,329 @@ function idb(mode, fn) {
 const stash = v => idb('readwrite', st => st.put(v, 'chat'));
 const unstash = () => idb('readonly', st => st.get('chat'));
 const dropStash = () => idb('readwrite', st => st.delete('chat')).catch(() => {});
-const PLANS = ['stickers', 'modes_all', 'mode_gaming', 'mode_custom', 'mode_scrap', 'mstickers', 'anim', 'addons'];
-const PLAN_DONE = { stickers: 'Sticker pack unlocked! Save them all below.', modes_all: 'Gaming, Custom and Scrapbook are yours!', mode_gaming: 'Gaming mode unlocked!', mode_custom: 'Custom mode unlocked!', mode_scrap: 'Scrapbook mode unlocked!', mstickers: 'Mode-matched stickers unlocked!', anim: 'Animated cards unlocked! Tap 🎬 on any card.', addons: 'Mode stickers and animated cards unlocked!' };
-function grant(plan) {
-  const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-  if (plan === 'modes_all' || plan.startsWith('mode_')) { (plan === 'modes_all' ? ['gaming', 'custom', 'scrap'] : [plan.slice(5)]).forEach(m => ownedModes.add(m)); set('yap.modes', JSON.stringify([...ownedModes])); }
-  else if (plan === 'mstickers' || plan === 'anim' || plan === 'addons') {
-    if (plan !== 'anim') { mmOwned = true; prefs.mm = true; savePrefs(); set('yap.mm', '1'); }
-    if (plan !== 'mstickers') { animOwned = true; set('yap.anim', '1'); }
-  }
-  else if (plan === 'stickers') { stickersOwned = true; try { localStorage.setItem('yap.stickers', '1'); } catch (e) {} }
-  else { unlocked = true; stickersOwned = true; try { localStorage.setItem('yap.unlocked', '1'); } catch (e) {} }
+const PLANS = Object.keys(CONFIG.plans);
+const PLAN_DONE = { recap: 'Paid! Unlocking your chat…', modes_all: 'Gaming, Custom and Scrapbook are yours!', mode_gaming: 'Gaming mode unlocked!', mode_custom: 'Custom mode unlocked!', mode_scrap: 'Scrapbook mode unlocked!', mstickers: 'Mode-matched stickers unlocked!', anim: 'Animated cards unlocked! Tap 🎬 on any card.', addons: 'Mode stickers and animated cards unlocked!', gift: 'Gift link ready to make 🎁', poster: 'Poster unlocked. Tap Poster to download it.', pass: 'Yap Pass active for a year 💎 Everything is unlocked.' };
+
+// ---------- accounts ----------
+const DEMO_ME = { signedIn: true, email: 'demo@yapreport', plan: 'pass', pass: true, passUntil: new Date(Date.now() + 365 * 864e5).toISOString(), modes: ['gaming', 'custom', 'scrap'], mm: true, anim: true, recaps: null, gifts: null, posters: null, unlocked: [] };
+function applyMe() {
+  ownedModes.clear();
+  const all = CONFIG.demo || giftView;
+  if (all) ['gaming', 'custom', 'scrap'].forEach(m => ownedModes.add(m));
+  if (me) me.modes.forEach(m => ownedModes.add(m));
+  mmOwned = all || !!(me && me.mm); animOwned = all || !!(me && me.anim);
+  unlocked = all || chatFp === 'sample' || !!(me && chatFp && (me.pass || me.unlocked.includes(chatFp)));
+  stickersOwned = unlocked;
+  renderAcct();
+}
+function rebuild() { if (msgs && current && !giftView) { const keep = $('paneStk').hidden; build(current.year); tab(!keep); } if (!$('sheet').hidden) renderSheet(); }
+async function fingerprint(list) {
+  const src = list.length + '|' + list.slice(0, 300).map(m => m.t + '\u0001' + m.sender + '\u0001' + String(m.text || '').slice(0, 60)).join('\n') + '|' + list.slice(-60).map(m => m.t + m.sender).join(',');
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(src));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
+const randHex = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+async function api(path, body) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  try {
+    const r = await fetch(path, { method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    return Object.assign({ httpOk: r.ok, code: r.status }, j);
+  } catch (e) { return { httpOk: false, code: 0 }; }
+}
+async function refreshMe() {
+  if (CONFIG.demo) { me = DEMO_ME; applyMe(); rebuild(); return; }
+  if (!token) { me = null; applyMe(); rebuild(); return; }
+  const r = await api('/api/me');
+  me = r.httpOk ? r : null;
+  if (r.code === 401 && sbc) { token = null; }
+  applyMe(); rebuild();
+}
+async function initAuth() {
+  if (CONFIG.demo) { me = DEMO_ME; applyMe(); return; }
+  if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey || !window.supabase) { applyMe(); return; }
+  sbc = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  const { data } = await sbc.auth.getSession();
+  token = data && data.session ? data.session.access_token : null;
+  await refreshMe();
+  sbc.auth.onAuthStateChange((ev, session) => {
+    const t = session ? session.access_token : null;
+    if (t === token) return;
+    const wasOut = !token; token = t;
+    refreshMe().then(() => { if (wasOut && t) { closeModal('auth'); toast(me && me.plan === 'free' && me.recaps === CONFIG.prices.free ? `You're in! ${CONFIG.prices.free} free recaps are yours 🎉` : 'Signed in ✨'); afterSignIn(); } });
+  });
+}
+let pendingAfterAuth = null, authIntent = '';
+function afterSignIn() { const f = pendingAfterAuth; pendingAfterAuth = null; if (f) setTimeout(f, 300); }
+function renderAcct() {
+  const b = $('acct'); if (!b) return;
+  b.textContent = me ? (me.pass ? '💎 Pass' : me.recaps != null ? `👤 ${me.recaps} free` : '👤 Account') : 'Sign in';
+  b.className = me ? 'ghost' : 'hot';
+  b.title = me ? (me.email || 'Your account') : 'Sign in';
+}
+const dateIN = iso => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+function openAcct() {
+  if (!me) return openAuth();
+  const P = CONFIG.prices, ml = me.modes.map(m => THEMES[m] ? THEMES[m].label : m);
+  $('acctBody').innerHTML = `<span class="pl">${me.pass ? '💎 Yap Pass' : me.plan === 'paid' ? '⭐ Supporter' : '🌱 Free'}</span><b>${esc(me.email || '')}</b><dl>
+    <dt>Chats</dt><dd>${me.pass ? `Unlimited until ${dateIN(me.passUntil)}` : `${me.recaps} recap${me.recaps === 1 ? '' : 's'} left`}</dd>
+    <dt>Premium modes</dt><dd>${ml.length ? esc(ml.join(', ')) : 'None yet'}</dd>
+    <dt>Mode stickers</dt><dd>${me.mm ? '✅' : '—'}</dd>
+    <dt>Animated cards</dt><dd>${me.anim ? '✅' : '—'}</dd>
+    <dt>Gift links</dt><dd>${me.pass ? 'Unlimited' : me.gifts ? `${me.gifts} left` : `₹${P.gift} each`}</dd>
+    <dt>Posters</dt><dd>${me.pass ? 'Unlimited' : me.posters ? `${me.posters} left` : `₹${P.poster} each`}</dd>
+  </dl><div class="btns">${me.pass || CONFIG.demo ? '' : `<button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`}<button class="ghost" id="signOut" type="button">Sign out</button></div>`;
+  openModal('acctBox');
+}
+let modalFrom = null;
+function openModal(id) { modalFrom = document.activeElement; $(id).hidden = false; const f = $(id).querySelector('input:not([hidden]),button'); if (f) f.focus(); }
+function closeModal(id) { if ($(id).hidden) return; $(id).hidden = true; if (modalFrom && modalFrom.focus) modalFrom.focus(); }
+function openAuth(why, then, intent) {
+  if (CONFIG.demo) return toast('Demo: you are already signed in.');
+  if (!sbc) return toast('Sign-in is being set up. Check back soon!');
+  pendingAfterAuth = then || null; authIntent = intent || '';
+  $('authWhy').innerHTML = why ? esc(why) : `New here? You get <b>${CONFIG.prices.free} free recaps</b>: every card and the sticker pack for any ${CONFIG.prices.free} chats.`;
+  $('authMsg').textContent = ''; $('authMsg').className = 'amsg';
+  $('emailForm').hidden = false; $('codeForm').hidden = true;
+  openModal('auth');
+}
+async function keepChatForRedirect() {
+  try { localStorage.setItem('yap.restore', authIntent || 'chat'); } catch (e) {}
+  if (msgs) { try { await stash({ msgs, name: chatName, source, year: current ? current.year : null, sample: chatFp === 'sample' }); } catch (e) {} }
+}
+$('gSign').addEventListener('click', async () => {
+  await keepChatForRedirect();
+  const { error } = await sbc.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } });
+  if (error) { $('authMsg').textContent = 'Google sign-in is not available right now. Try the email code.'; }
+});
+let authEmail = '';
+$('emailForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  authEmail = $('aEmail').value.trim().toLowerCase();
+  $('aSend').disabled = true; $('authMsg').className = 'amsg'; $('authMsg').textContent = '';
+  const { error } = await sbc.auth.signInWithOtp({ email: authEmail, options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/' } });
+  $('aSend').disabled = false;
+  if (error) { $('authMsg').textContent = /rate|seconds/i.test(error.message || '') ? 'Too many tries. Wait a minute and try again.' : 'Could not send the code. Check the email and try again.'; return; }
+  $('aTo').textContent = authEmail; $('emailForm').hidden = true; $('codeForm').hidden = false; $('aCode').value = ''; $('aCode').focus();
+  $('authMsg').className = 'amsg okm'; $('authMsg').textContent = 'Code sent! Check your inbox (and spam).';
+});
+$('codeForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('aVerify').disabled = true;
+  const { error } = await sbc.auth.verifyOtp({ email: authEmail, token: $('aCode').value.replace(/\s/g, ''), type: 'email' });
+  $('aVerify').disabled = false;
+  if (error) { $('authMsg').className = 'amsg'; $('authMsg').textContent = 'That code did not work. Check it, or send a new one.'; }
+});
+$('aBack').addEventListener('click', () => { $('emailForm').hidden = false; $('codeForm').hidden = true; $('authMsg').textContent = ''; });
+$('acct').addEventListener('click', () => me ? openAcct() : openAuth());
+
+// unlocking a chat with a recap credit (free ones first), or buying one more
+async function unlockChat(btn) {
+  if (!me) return openAuth(`Sign in free to see every card. Your first ${CONFIG.prices.free} chats are on us.`, () => { if (!unlocked) unlockChat(); }, 'unlock');
+  if (unlocked) return;
+  if (!chatFp) return toast('One sec, still reading your chat…');
+  if (!me.pass && me.recaps === 0) return startCheckout('recap');
+  if (btn) btn.disabled = true;
+  const r = await api('/api/use', { kind: 'recap', fp: chatFp });
+  if (btn) btn.disabled = false;
+  if (r.me) me = r.me;
+  if (r.ok) { applyMe(); rebuild(); confetti2(); toast(me.pass ? 'Unlocked with your Yap Pass 💎' : `Unlocked! ${me.recaps} free recap${me.recaps === 1 ? '' : 's'} left.`); }
+  else if (r.need) { applyMe(); rebuild(); startCheckout('recap'); }
+  else toast('Could not unlock right now. Try again in a minute.');
+}
+function confetti2() { if (!$('story').hidden) confetti(); }
+async function spendCredit(kind) {
+  if (CONFIG.demo || (me && me.pass)) return true;
+  const r = await api('/api/use', { kind, fp: randHex() });
+  if (r.me) { me = r.me; applyMe(); }
+  if (r.ok) { rebuild(); return true; }
+  if (r.need) startCheckout(kind); else toast('Something went wrong. Try again.');
+  return false;
 }
 async function startCheckout(kind) {
-  const plan = PLANS.includes(kind) ? kind : (current && current.isGroup ? 'group' : 'duo');
-  if (CONFIG.demo) { grant(plan); refresh(); toast('Demo mode: unlocked without payment.'); return; }
+  if (kind === 'cards') return unlockChat();
+  const plan = PLANS.includes(kind) ? kind : 'recap';
+  if (CONFIG.demo) { toast('Demo mode: everything is already unlocked.'); return; }
+  if (!me) return openAuth('Sign in first, so whatever you buy stays yours on any phone.', () => startCheckout(plan));
   const btns = [...document.querySelectorAll('button.go'), $('sSave')];
   btns.forEach(b => { b.disabled = true; });
-  try {
-    const s = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan }) }).then(r => { if (!r.ok) throw new Error('checkout'); return r.json(); });
-    if (msgs) { try { await stash({ msgs, name: chatName, source, year: current.year }); } catch (e) {} }
-    try { localStorage.setItem('yap.session', s.sessionId); localStorage.setItem('yap.plan', plan); } catch (e) {}
-    location.href = s.url;
-  } catch (e) { toast('Payments are not available right now. Try again in a minute.'); btns.forEach(b => { b.disabled = false; }); }
+  const s = await api('/api/checkout', { plan });
+  if (!s.httpOk || !s.url) {
+    btns.forEach(b => { b.disabled = false; });
+    if (s.code === 401) return openAuth('Your sign-in expired. Sign in again to continue.', () => startCheckout(plan));
+    return toast('Payments are not available right now. Try again in a minute.');
+  }
+  if (msgs) { try { await stash({ msgs, name: chatName, source, year: current.year, sample: chatFp === 'sample' }); } catch (e) {} }
+  try { localStorage.setItem('yap.session', s.sessionId); localStorage.setItem('yap.plan', plan); } catch (e) {}
+  location.href = s.url;
+}
+async function restoreChat(plan) {
+  let saved = null;
+  try { saved = await unstash(); } catch (e) {}
+  if (saved && saved.msgs) { load(saved.msgs, saved.name, saved.source, false, saved.year, saved.sample); tab(plan === 'mstickers'); return true; }
+  return false;
 }
 async function resume() {
   const q = new URLSearchParams(location.search);
   const back = q.has('paid');
-  let sid = null, plan = 'duo';
-  try { sid = localStorage.getItem('yap.session'); plan = localStorage.getItem('yap.plan') || 'duo'; } catch (e) {}
-  if (!back && !sid) return;
+  let sid = null, plan = 'recap', restore = false;
+  try { sid = localStorage.getItem('yap.session'); plan = localStorage.getItem('yap.plan') || 'recap'; restore = localStorage.getItem('yap.restore') || ''; localStorage.removeItem('yap.restore'); } catch (e) {}
   if (back) history.replaceState(null, '', location.pathname);
+  if (restore && !back) {
+    if (me) toast(me.plan === 'free' && me.recaps === CONFIG.prices.free ? `You're in! ${CONFIG.prices.free} free recaps are yours 🎉` : 'Signed in ✨');
+    if (await restoreChat()) { dropStash(); if (me && restore === 'unlock') { const tryIt = n => chatFp ? (!unlocked && unlockChat()) : n && setTimeout(() => tryIt(n - 1), 300); tryIt(10); } }
+    return;
+  }
+  if (!back && !sid) return;
   let ok = false, status = q.get('status') || '';
-  if (sid) {
+  if (sid && token) {
     for (let i = 0; i < (back ? 6 : 1) && !ok; i++) {
-      const v = await fetch('/api/confirm?session=' + encodeURIComponent(sid)).then(r => r.json()).catch(() => ({}));
-      if (v.ok) ok = true; else { status = v.status || status; if (status === 'failed') break; if (back) await wait(2000); }
+      const v = await api('/api/confirm?session=' + encodeURIComponent(sid));
+      if (v.me) { me = v.me; applyMe(); }
+      if (v.ok) ok = true; else { status = v.status || status; if (status === 'failed' || v.code === 404) break; if (back) await wait(2000); }
     }
   }
-  if (ok || status === 'failed') { try { localStorage.removeItem('yap.session'); localStorage.removeItem('yap.plan'); } catch (e) {} }
-  if (ok) grant(plan);
+  if (ok || status === 'failed' || status === 'not_found') { try { localStorage.removeItem('yap.session'); localStorage.removeItem('yap.plan'); } catch (e) {} }
   if (!back && !ok) return;
-  let saved = null;
-  try { saved = await unstash(); } catch (e) {}
-  if (saved && saved.msgs) { load(saved.msgs, saved.name, saved.source, false, saved.year); tab(plan === 'stickers' || plan === 'mstickers'); }
-  else if (ok) refresh();
+  const had = await restoreChat(plan);
+  if (!had && ok) rebuild();
   if (ok || status === 'failed') dropStash();
-  toast(ok ? (PLAN_DONE[plan] || 'Payment done. Everything is unlocked!') : status === 'failed' ? 'Payment failed. You were not charged.' : 'Still confirming your payment. Refresh this page in a minute.');
+  toast(ok ? (PLAN_DONE[plan] || 'Payment done!') : status === 'failed' ? 'Payment failed. You were not charged.' : !token ? 'Sign in again to finish unlocking.' : 'Still confirming your payment. Refresh this page in a minute.');
+  if (ok && plan === 'recap' && had) { const tryIt = (n) => chatFp ? unlockChat() : n && setTimeout(() => tryIt(n - 1), 300); tryIt(10); }
+  if (ok && plan === 'gift' && had) setTimeout(openGiftBox, 600);
 }
+
+// ---------- share links (gift + leaderboard): the data lives in the link, never on a server ----------
+async function packLink(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  const buf = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+  let bin = ''; for (let k = 0; k < buf.length; k += 8192) bin += String.fromCharCode.apply(null, buf.subarray(k, k + 8192));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function unpackLink(str) {
+  const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+  const u = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+}
+function openGiftBox() {
+  if (!unlocked) return unlockChat();
+  if (!me && !CONFIG.demo) return openAuth('Sign in to make a gift link.', openGiftBox);
+  $('giftForm').hidden = false; $('giftOut').hidden = true; $('giftMsg').textContent = '';
+  try { const d = JSON.parse(sessionStorage.getItem('yap.gift') || '{}'); if (d.to) { $('gTo').value = d.to; $('gFrom').value = d.from || ''; $('gNote').value = d.note || ''; } } catch (e) {}
+  $('gGo').textContent = CONFIG.demo || (me && me.pass) ? 'Create gift link (free with Pass)' : me && me.gifts ? `Create gift link (${me.gifts} left)` : `Create gift link · ₹${CONFIG.prices.gift}`;
+  openModal('giftBox');
+}
+$('giftForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = { to: $('gTo').value.trim(), from: $('gFrom').value.trim(), note: $('gNote').value.trim() };
+  try { sessionStorage.setItem('yap.gift', JSON.stringify(d)); } catch (err) {}
+  $('gGo').disabled = true;
+  const ok = await spendCredit('gift');
+  $('gGo').disabled = false;
+  if (!ok) return;
+  const payload = { v: 1, s: current, n: chatName, src: source, t: prefs.theme, m: prefs.mode, c: prefs.chat, cu: prefs.custom, r: prefs.roast, sea: seasonOn(), rw: roastWho, to: d.to, from: d.from, note: d.note };
+  const link = `${location.origin}/#g=${await packLink(payload)}`;
+  try { sessionStorage.removeItem('yap.gift'); } catch (err) {}
+  $('gLink').value = link; $('giftForm').hidden = true; $('giftOut').hidden = false;
+});
+$('gCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('gLink').value); toast('Link copied 🎁'); } catch (e) { $('gLink').select(); toast('Select and copy the link'); } });
+$('gWa').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent(`I made you something 🎁 ${$('gLink').value}`), '_blank', 'noopener'));
+async function openGift(str) {
+  let d; try { d = await unpackLink(str); } catch (e) { return false; }
+  if (!d || !d.s) return false;
+  giftView = true;
+  const s = d.s; if (s.busiest && s.busiest.date) s.busiest.date = new Date(s.busiest.date);
+  Object.assign(prefs, { theme: THEMES[d.t] ? d.t : 'classic', mode: d.m === 'light' ? 'light' : 'dark', chat: d.c === 'ig' ? 'ig' : 'wa', roast: [0, 1, 2].includes(d.r) ? d.r : 1, season: !!d.sea });
+  if (d.cu) Object.assign(prefs.custom, d.cu);
+  chatName = d.n || ''; source = d.src === 'instagram' ? 'instagram' : 'whatsapp'; roastWho = d.rw || '';
+  ROOT.dataset.theme = prefs.theme; ROOT.dataset.mode = prefs.mode; ROOT.dataset.chat = prefs.chat;
+  applyMe();
+  current = s;
+  const note = d.note ? `<div class="polaroid pop" style="--d:.25s"><div class="ph" style="font-size:${d.note.length > 120 ? 18 : d.note.length > 60 ? 22 : 28}px">“${esc(d.note)}”</div><div class="cap"><span>${d.from ? '— ' + esc(d.from) : ''}</span><span class="stamp">🎁</span></div></div>` : '';
+  cards = [['a gift for you 🎁', `${es('🎁', 'right:34px;bottom:70px;font-size:64px', -8, .3)}<h3 class="pop">${esc(d.to ? `For ${d.to}` : 'For you')}</h3><div class="sub pop" style="--d:.15s">Your ${esc(yl(s))} in yaps. Tap to start →</div>${note}`, 'note'], ...makeCards(s)];
+  $('render').innerHTML = cards.map((c, i) => cardHTML(i, false)).join('');
+  $('home').hidden = true; $('how').hidden = true; $('studio').hidden = true;
+  $('gToTxt').textContent = d.to ? `For ${d.to}` : 'A Yap Report for you';
+  $('gFromTxt').textContent = d.from ? `${d.from} made you something 💌` : 'Someone made you something 💌';
+  $('giftIntro').hidden = false;
+  $('gOpen').onclick = () => { $('giftIntro').hidden = true; openStory(0); };
+  document.querySelectorAll('[data-sheet],#ldBtn,#acct,#sShuffle,#sPack').forEach(el => { el.hidden = true; });
+  return true;
+}
+async function shareBoard(btn) {
+  if (!me && !CONFIG.demo) return openAuth('Sign in to share a leaderboard link. It is free.', () => shareBoard());
+  const s = current;
+  const payload = { v: 1, title: chatName || 'Our group', y: s.year, total: s.total, p: s.people.slice(0, 25).map(p => [p.name, p.count, p.late, p.starts, p.laughs, p.emojis, p.medianReply == null ? -1 : Math.round(p.medianReply), p.sorry, p.voice]) };
+  const link = `${location.origin}/#lb=${await packLink(payload)}`;
+  const text = `🏆 ${payload.title} leaderboard: who yaps the most? ${link}`;
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(link); toast('Leaderboard link copied 🏆'); } catch (e) { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); }
+}
+async function openBoard(str) {
+  let d; try { d = await unpackLink(str); } catch (e) { return false; }
+  if (!d || !Array.isArray(d.p)) return false;
+  const ppl = d.p.map(([name, count, late, starts, laughs, emojis, reply, sorry, voice]) => ({ name, count, late, starts, laughs, emojis, reply, sorry, voice }));
+  const max = Math.max(1, ...ppl.map(p => p.count)), medal = ['🥇', '🥈', '🥉'];
+  $('bTitle').textContent = `${d.title} leaderboard 🏆`;
+  $('bSub').textContent = `${fmt(d.total)} messages${d.y === 'all' ? ', all time' : ` in ${d.y}`}. Made with Yap Report. No chat was uploaded to make this.`;
+  $('bList').innerHTML = ppl.map((p, i) => `<li><span class="md">${medal[i] || i + 1}</span><span>${esc(first(p.name))}<div class="bar" style="width:${Math.max(3, p.count / max * 100)}%"></div></span><span>${fmt(p.count)}</span></li>`).join('');
+  const top = (f, ok = v => v > 0) => { const p = [...ppl].sort((a, b) => f(b) - f(a))[0]; return p && ok(f(p)) ? p : null; };
+  const fast = ppl.filter(p => p.reply >= 0 && p.count >= 10).sort((a, b) => a.reply - b.reply)[0];
+  const cats = [['🦉 Night owl', top(p => p.late), p => `${fmt(p.late)} late-night texts`], ['📲 Starts the chat', top(p => p.starts), p => `started ${fmt(p.starts)} chat${p.starts === 1 ? '' : 's'}`], ['😂 Laughs the most', top(p => p.laughs), p => `${fmt(p.laughs)} laughs`], ['✨ Emoji machine', top(p => p.emojis), p => `${fmt(p.emojis)} emojis`], ['⚡ Fastest reply', fast, p => `in ${dur(p.reply)}`], ['🙏 Sorry machine', top(p => p.sorry, v => v >= 3), p => `${fmt(p.sorry)} sorrys`], ['🎤 Voice note fan', top(p => p.voice, v => v >= 3), p => `${fmt(p.voice)} voice notes`]].filter(c => c[1]);
+  $('bCats').innerHTML = cats.map(([t, p, f]) => `<div>${t}<b>${esc(first(p.name))}</b><small>${esc(f(p))}</small></div>`).join('');
+  $('home').hidden = true; $('how').hidden = true; $('board').hidden = false;
+  return true;
+}
+
+// ---------- poster: every card on one A3 print ----------
+async function makePoster(btn) {
+  if (!unlocked) return unlockChat();
+  if (!me && !CONFIG.demo) return openAuth('Sign in to make a poster.', () => makePoster());
+  if (premiumLocked()) return startCheckout(modePlan());
+  if (!CONFIG.demo && !me.pass && !me.posters) return startCheckout('poster');
+  if (!window.htmlToImage) return toast('Image saving did not load. Refresh and try again.');
+  await guard(btn, async () => {
+    if (!(await spendCredit('poster'))) return;
+    const W = 3508, H = 4961, M = 150, GAP = 60, TOP = 560, n = cards.length;
+    const cols = n <= 12 ? 4 : 5, rows = Math.ceil(n / cols);
+    let cw = (W - 2 * M - (cols - 1) * GAP) / cols, ch = cw * 16 / 9;
+    if (TOP + rows * ch + (rows - 1) * GAP + M + 120 > H) { ch = (H - TOP - M - 120 - (rows - 1) * GAP) / rows; cw = ch * 9 / 16; }
+    const x0 = (W - (cols * cw + (cols - 1) * GAP)) / 2;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d'), cs = getComputedStyle(ROOT);
+    cx.fillStyle = cs.getPropertyValue('--bg').trim() || '#0d0b12'; cx.fillRect(0, 0, W, H);
+    cx.fillStyle = cs.getPropertyValue('--ink').trim() || '#fff'; cx.textAlign = 'center';
+    cx.font = '900 190px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+    cx.fillText($('chatTitle').textContent, W / 2, 300);
+    cx.font = '800 90px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+    cx.fillText(`${yl(current)} in yaps · ${fmt(current.total)} messages`, W / 2, 440);
+    for (let i = 0; i < n; i++) {
+      if (btn) btn.textContent = `${Math.round(i / n * 100)}%`;
+      const bmp = await createImageBitmap(await cardPng(i, cw / 360));
+      const x = x0 + (i % cols) * (cw + GAP), y = TOP + Math.floor(i / cols) * (ch + GAP);
+      cx.save(); cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, cw, ch, 40) : cx.rect(x, y, cw, ch); cx.clip(); cx.drawImage(bmp, x, y, cw, ch); cx.restore();
+    }
+    cx.font = '800 70px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+    cx.fillText(`made with ${CONFIG.siteLabel}`, W / 2, H - 110);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    await saveFile('yap-report-poster-A3.png', blob);
+    toast('Poster saved 🖼️ It prints at A3, 300 dpi.');
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-auth')) return openAuth();
+  if (b.hasAttribute('data-close')) return closeModal(b.closest('.sheet').id);
+  if (b.id === 'giftBtn') return openGiftBox();
+  if (b.id === 'posterBtn') return makePoster(b);
+  if (b.id === 'lbBtn') return shareBoard(b);
+  if (b.id === 'signOut') { closeModal('acctBox'); if (sbc) sbc.auth.signOut(); return; }
+});
+['auth', 'acctBox', 'giftBox'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeModal(id); }));
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; ['auth', 'acctBox', 'giftBox'].forEach(id => { if (!$(id).hidden) { e.stopImmediatePropagation(); closeModal(id); } }); }, true);
+$('roastWho').addEventListener('change', e => { roastWho = e.target.value; rebuild(); toast(`🔥 Roasting ${first(roastWho)} now. Check the roast card.`); });
+$('seaToggle').addEventListener('change', e => { prefs.season = e.target.checked; refresh(); });
 // ---------- mode picker ----------
 let previewCtx = null, previewCards = null, sheetFrom = null;
 function previewData() {
@@ -1152,7 +1569,7 @@ function previewData() {
   previewCards = makeCards(previewCtx);
   return [previewCards, previewCtx];
 }
-function savePrefs() { try { localStorage.setItem('yap.prefs', JSON.stringify(prefs)); } catch (e) {} }
+function savePrefs() { if (giftView) return; try { localStorage.setItem('yap.prefs', JSON.stringify(prefs)); } catch (e) {} }
 function refresh() {
   ROOT.dataset.theme = prefs.theme; ROOT.dataset.mode = prefs.mode; ROOT.dataset.chat = prefs.chat;
   savePrefs();
@@ -1160,7 +1577,7 @@ function refresh() {
   $('ldBtn').textContent = prefs.mode === 'dark' ? '🌙' : '☀️';
   document.querySelectorAll('.modeName').forEach(el => { el.textContent = THEMES[prefs.theme].label; });
   [['m1', 2], ['m2', 0], ['m3', 8]].forEach(([c, i]) => { const el = document.querySelector('.mini.' + c); if (!el) return; const [g, ci] = pal(i); el.style.background = prefs.theme === 'chat' ? (prefs.chat === 'ig' ? 'linear-gradient(135deg,#6a5cff,#a033ff)' : (prefs.mode === 'dark' ? '#005c4b' : '#25a35a')) : g; el.style.color = prefs.theme === 'chat' ? '#fff' : ci; });
-  if (msgs && current) { const keep = $('paneStk').hidden; build(current.year); tab(!keep); }
+  if (msgs && current && !giftView) { const keep = $('paneStk').hidden; build(current.year); tab(!keep); }
   if (!$('story').hidden) show(si);
   if (!$('sheet').hidden) renderSheet();
 }
@@ -1174,13 +1591,14 @@ function renderSheet() {
     return `<button class="tile" type="button" data-t="${k}" aria-pressed="${k === prefs.theme}">${lock}<span class="sw" style="background:${g};color:${ci};${font}">Aa<i>${k === 'gaming' ? 'LVL 99' : k === 'chat' ? 'hey!! 👋' : '2026'}</i></span><b>${t.label}</b><small>${t.blurb}</small></button>`;
   }).join('');
   $('chatOpts').hidden = prefs.theme !== 'chat';
+  $('seaWrap').hidden = !(SEASON && extrasOn()); if (SEASON) { $('seaLbl').textContent = `${SEASON.label} (limited time)`; $('seaToggle').checked = prefs.season; }
   $('customOpts').hidden = prefs.theme !== 'custom';
   const c = prefs.custom; $('cc1').value = c.c1; $('cc2').value = c.c2; $('cstyle').value = c.style; $('cfont').value = c.font; $('ccorner').value = c.corner; $('cemo').value = c.emo;
   const [list, ctx] = previewData();
   $('pscaler').innerHTML = cardHTML(1, false, list, ctx).replace('<div class="wm">PREVIEW</div>', '');
   const paid = THEMES[prefs.theme].paid;
   const locked = premiumLocked();
-  $('pnote').textContent = locked ? `Free to try. ₹${CONFIG.prices.mode} to save cards in ${THEMES[prefs.theme].label}, or ₹${CONFIG.prices.modesAll} for all three premium modes.` : paid ? 'Premium mode unlocked on this phone.' : `${THEMES[prefs.theme].label}, ${prefs.mode} version. Free.`;
+  $('pnote').textContent = locked ? `Free to try. ₹${CONFIG.prices.mode} to save cards in ${THEMES[prefs.theme].label}, or ₹${CONFIG.prices.modesAll} for all three premium modes.` : paid ? 'Premium mode unlocked on your account.' : `${THEMES[prefs.theme].label}, ${prefs.mode} version. Free.`;
   $('sheetBuy').hidden = !locked;
   $('sheetBuy').innerHTML = locked ? `<button class="ghost go" data-plan="${modePlan()}" type="button">${esc(THEMES[prefs.theme].label)} ₹${CONFIG.prices.mode}</button> <button class="hot go" data-plan="modes_all" type="button">All 3 modes ₹${CONFIG.prices.modesAll}</button>` : '';
   [...$('roastSeg').children].forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.r === prefs.roast)));
@@ -1206,7 +1624,13 @@ $('chatSeg').addEventListener('click', e => { const b = e.target.closest('button
 $('ldBtn').addEventListener('click', () => { prefs.mode = prefs.mode === 'dark' ? 'light' : 'dark'; refresh(); });
 [['cc1', 'c1'], ['cc2', 'c2'], ['cstyle', 'style'], ['cfont', 'font'], ['ccorner', 'corner'], ['cemo', 'emo']].forEach(([id, key]) => $(id).addEventListener('input', e => { prefs.custom[key] = e.target.value; refresh(); }));
 refresh();
-resume();
+(async () => {
+  const h = location.hash;
+  if (h.startsWith('#g=') && await openGift(h.slice(3))) return;
+  if (h.startsWith('#lb=') && await openBoard(h.slice(4))) return;
+  await initAuth();
+  await resume();
+})();
 }
 </script>
 </body>

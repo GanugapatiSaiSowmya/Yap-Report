@@ -116,9 +116,15 @@ const YapCore = (() => {
     const nameParts = new Set();
     for (const m of msgs) for (const part of m.sender.toLowerCase().split(/\s+/)) nameParts.add(part);
     const GAP_START = 6 * 3600e3, GAP_REPLY = 12 * 3600e3;
-    let prev = null, totalLaughs = 0;
+    let prev = null, totalLaughs = 0, ghost = null;
+    const phraseCount = new Map(), monthAgg = new Map();
     for (const m of msgs) {
       const p = P(m.sender);
+      const mk = m.y * 12 + m.mo - 1;
+      if (!monthAgg.has(mk)) monthAgg.set(mk, { mk, n: 0, em: 0, laughs: 0, days: new Set(), replies: [] });
+      const ma = monthAgg.get(mk); ma.n++; ma.days.add(m.d);
+      if (prev && prev.sender !== m.sender && m.t - prev.t <= GAP_REPLY && m.t - prev.t < GAP_START) ma.replies.push((m.t - prev.t) / 1000);
+      if (prev && (!ghost || m.t - prev.t > ghost.gap)) ghost = { gap: m.t - prev.t, before: prev.sender, breaker: m.sender, at: m.t, text: m.media || m.deleted ? '' : m.text.slice(0, 80) };
       p.count++;
       hourCount[m.h]++;
       dayCount.set(dayKey(m), (dayCount.get(dayKey(m)) || 0) + 1);
@@ -132,7 +138,7 @@ const YapCore = (() => {
       if (m.deleted) continue;
       const t = m.text;
       const em = emojisOf(t);
-      p.emojis += em.length;
+      p.emojis += em.length; ma.em += em.length;
       for (const e of em) {
         const k = e.replace(/\uFE0F/g, '');
         if (!emojiShow.has(k) || e.includes('\uFE0F')) emojiShow.set(k, e);
@@ -140,11 +146,18 @@ const YapCore = (() => {
         const mm = monthEmoji[m.mo - 1]; mm.set(k, (mm.get(k) || 0) + 1);
       }
       const laughs = (t.match(LAUGH_RE) || []).length + (t.match(LAUGH_EMOJI_RE) || []).length;
-      p.laughs += laughs; totalLaughs += laughs;
+      p.laughs += laughs; totalLaughs += laughs; ma.laughs += laughs;
       p.sorry += (t.match(SORRY_RE) || []).length;
       p.love += (t.match(LOVE_RE) || []).length;
       const words = t.toLowerCase().replace(/https?:\/\/\S+/g, ' ').match(/[\p{L}][\p{L}']*/gu) || [];
       p.words += words.length;
+      for (let i = 0; i + 1 < words.length; i++) {
+        const a = words[i], b = words[i + 1];
+        if (a.length < 2 || b.length < 2 || a === b || nameParts.has(a) || nameParts.has(b)) continue;
+        if ((STOP.has(a) || a.length < 3) && (STOP.has(b) || b.length < 3)) continue;
+        if (/^(?:ha)+h*$|^(?:he)+$|^lo+l+$|^lmf?ao+$/.test(a + b)) continue;
+        const k = a + ' ' + b; phraseCount.set(k, (phraseCount.get(k) || 0) + 1);
+      }
       for (const w of words) {
         if (w.length < 3 || STOP.has(w) || nameParts.has(w) || /^(.)\1+$/.test(w)) continue;
         if (/^(?:ha)+h*$|^(?:he)+$|^lo+l+$|^lmf?ao+$/.test(w)) continue;
@@ -197,6 +210,16 @@ const YapCore = (() => {
         return pick ? [emojiShow.get(pick[0]) || pick[0], pick[1]] : null;
       })
     };
+    // inside jokes: two-word phrases this chat keeps repeating
+    const usedW = new Set();
+    s.phrases = [...phraseCount].filter(([k, c]) => c >= 3).sort((a, b) => b[1] * b[0].length - a[1] * a[0].length)
+      .filter(([k]) => { const ws = k.split(' '); if (ws.some(w => usedW.has(w))) return false; ws.forEach(w => usedW.add(w)); return true; }).slice(0, 3);
+    // ghosting report: the longest silence and who broke it
+    s.ghost = ghost && ghost.gap >= 6 * 3600e3 ? { days: ghost.gap / 864e5, before: ghost.before, breaker: ghost.breaker, at: ghost.at, text: ghost.text } : null;
+    // then vs now: the first and the latest busy month
+    const busyMonths = [...monthAgg.values()].filter(x => x.n >= 15).sort((a, b) => a.mk - b.mk);
+    const mstat = x => ({ y: Math.floor(x.mk / 12), mo: x.mk % 12, n: x.n, perDay: x.n / x.days.size, emoji: x.em / x.n, laughs: x.laughs / x.n, reply: median(x.replies) });
+    s.thenNow = busyMonths.length >= 2 ? { then: mstat(busyMonths[0]), now: mstat(busyMonths[busyMonths.length - 1]) } : null;
     s.vibe = s.isGroup ? groupVibe(s) : duoVibe(s);
     s.awards = s.isGroup ? awards(s) : [];
     s.finale = finale(s);
