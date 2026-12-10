@@ -964,7 +964,7 @@ function renderPay() {
   if (unlocked) parts.push(row(isSample ? `This is the sample chat 👀<small>Upload your own chat to make yours.${me ? '' : ` Sign in free and your first ${P.free} chats are on us.`}</small>` : `This chat is unlocked 🎉<small>All ${cards.length} cards in HD and the full sticker pack. Yours to keep.</small>`, `${cardsZip}${stkZip}`));
   else if (!me) parts.push(row(`See all ${cards.length} cards 🔓<small>Sign in free: your first ${P.free} chats get every card and the sticker pack, on us.</small>`, `<button class="hot go" data-plan="cards" type="button">Sign in free</button>`));
   else if (chatFp && me.recaps > 0) parts.push(row(`Unlock this chat 🔓<small>All cards and the sticker pack. You have ${me.recaps} free recap${me.recaps === 1 ? '' : 's'} left.</small>`, `<button class="hot go" data-plan="cards" type="button">Unlock (1 free recap)</button>`));
-  else if (chatFp) parts.push(row(`Out of free recaps 😭<small>Unlock this chat for ₹${P.recap}, or get unlimited chats and everything else for a year.</small>`, `<button class="ghost go" data-plan="recap" type="button">This chat ₹${P.recap}</button><button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`));
+  else if (chatFp) parts.push(row(`Out of free recaps 😭<small>Unlock this chat for ₹${P.recap}, or get unlimited chats, all modes, gift links and posters for a year.</small>`, `<button class="ghost go" data-plan="recap" type="button">This chat ₹${P.recap}</button><button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`));
   if (premiumLocked()) parts.push(row(`${esc(THEMES[prefs.theme].label)} is a premium mode 💎<small>Try it free. Unlock just this mode for ₹${P.mode}, or Gaming, Custom and Scrapbook together for ₹${P.modesAll}. Yours forever.</small>`, `<button class="ghost go" data-plan="${modePlan()}" type="button">${esc(THEMES[prefs.theme].label)} ₹${P.mode}</button><button class="hot go" data-plan="modes_all" type="button">All 3 modes ₹${P.modesAll}</button>`));
   if (!mmOwned || !animOwned) {
     const btns = [];
@@ -978,7 +978,7 @@ function renderPay() {
     const g = pass ? 'free with Pass' : me && me.gifts ? `${me.gifts} left` : `₹${P.gift}`, po = pass ? 'free with Pass' : me && me.posters ? `${me.posters} left` : `₹${P.poster}`;
     parts.push(row(`Make it a gift or a poster 🖼️<small>A gift link opens as a story with your note first, perfect for birthdays. The poster is every card on one A3 print.</small>`, `<button class="ghost" id="giftBtn" type="button">🎁 Gift link · ${g}</button><button class="ghost" id="posterBtn" type="button">🖼️ Poster · ${po}</button>${current && current.isGroup ? `<button class="ghost" id="lbBtn" type="button">🏆 Leaderboard link · free</button>` : ''}`));
   }
-  if (me && !pass && !CONFIG.demo) parts.push(row(`Yap Pass 💎<small>One year of everything: unlimited chats, all modes, mode stickers, animated cards, gift links and posters.</small>`, `<button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`));
+  if (me && !pass && !CONFIG.demo) parts.push(row(`Yap Pass 💎<small>One year of unlimited chats, all premium modes, gift links and posters. Mode stickers and animated cards are sold separately.</small>`, `<button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`));
   $('pay').innerHTML = parts.join('');
 }
 function fit() {
@@ -1239,7 +1239,7 @@ const stash = v => idb('readwrite', st => st.put(v, 'chat'));
 const unstash = () => idb('readonly', st => st.get('chat'));
 const dropStash = () => idb('readwrite', st => st.delete('chat')).catch(() => {});
 const PLANS = Object.keys(CONFIG.plans);
-const PLAN_DONE = { recap: 'Paid! Unlocking your chat…', modes_all: 'Gaming, Custom and Scrapbook are yours!', mode_gaming: 'Gaming mode unlocked!', mode_custom: 'Custom mode unlocked!', mode_scrap: 'Scrapbook mode unlocked!', mstickers: 'Mode-matched stickers unlocked!', anim: 'Animated cards unlocked! Tap 🎬 on any card.', addons: 'Mode stickers and animated cards unlocked!', gift: 'Gift link ready to make 🎁', poster: 'Poster unlocked. Tap Poster to download it.', pass: 'Yap Pass active for a year 💎 Everything is unlocked.' };
+const PLAN_DONE = { recap: 'Paid! Unlocking your chat…', modes_all: 'Gaming, Custom and Scrapbook are yours!', mode_gaming: 'Gaming mode unlocked!', mode_custom: 'Custom mode unlocked!', mode_scrap: 'Scrapbook mode unlocked!', mstickers: 'Mode-matched stickers unlocked!', anim: 'Animated cards unlocked! Tap 🎬 on any card.', addons: 'Mode stickers and animated cards unlocked!', gift: 'Gift link ready to make 🎁', poster: 'Poster unlocked. Tap Poster to download it.', pass: 'Yap Pass active for a year 💎 Unlimited chats, all modes, gifts and posters.' };
 
 // ---------- accounts ----------
 const DEMO_ME = { signedIn: true, email: 'demo@yapreport', plan: 'pass', pass: true, passUntil: new Date(Date.now() + 365 * 864e5).toISOString(), modes: ['gaming', 'custom', 'scrap'], mm: true, anim: true, recaps: null, gifts: null, posters: null, unlocked: [] };
