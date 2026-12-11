@@ -139,7 +139,7 @@ button:disabled{opacity:.55;cursor:wait}
 :root[data-view=home] .orbcore{border-radius:50%}
 :root[data-view=home] .eyebrow{font-family:var(--bfont)}
 </style>
-<header class="wrap top"><span class="logo">yap report</span><div class="hbtns"><button class="ghost" id="ldBtn" type="button" aria-label="Switch light or dark">🌙</button><button class="ghost" data-sheet type="button">🎨 <span class="modeName">Mode</span></button><button class="hot" id="acct" type="button">Sign in</button></div></header>
+<header class="wrap top"><span class="logo">yap report</span><div class="hbtns"><button class="ghost" id="ldBtn" type="button" aria-label="Switch light or dark">🌙</button><button class="ghost" data-sheet type="button">🎨 <span class="modeName">Mode</span></button><button class="ghost" id="histBtn" type="button" hidden aria-label="My recaps" title="My recaps">📚 <span class="modeName2">My recaps</span></button><button class="hot" id="acct" type="button">Sign in</button></div></header>
 <section class="wrap hero" id="home">
   <div class="hcopy">
     <p class="eyebrow">WHATSAPP + INSTAGRAM RECAPS</p>
@@ -267,6 +267,18 @@ button:disabled{opacity:.55;cursor:wait}
 .gcard .btn,.gcard button{width:100%}
 .gcard a.btn{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
 .board{padding-block:10px 60px;max-width:720px}
+.hist{padding-block:10px 60px;max-width:820px}
+.hist .hhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hist h1{font-size:clamp(32px,6vw,52px)}
+.hist .hnote{color:var(--soft);margin:10px 0 24px;max-width:60ch}
+.hist h2{font-size:22px;margin:28px 0 12px;display:flex;gap:10px;align-items:baseline}.hist h2 small{font-size:15px;color:var(--soft);font-weight:700}
+.hlist{display:flex;flex-direction:column;gap:10px;list-style:none;margin:0;padding:0}
+.hitem{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.hitem b{display:block;font-size:18px}.hitem small{color:var(--soft);font-weight:600;font-size:14px}
+.hitem .hb{display:flex;gap:8px}.hitem .hb button{min-height:40px;padding:8px 14px;font-size:15px}
+.hempty{color:var(--soft);font-weight:700;padding:12px 0}
+.hall{margin-top:30px;background:transparent;color:var(--soft);text-decoration:underline;min-height:36px;padding:4px 0}
+@media(max-width:440px){.modeName2{display:none}}
 .board h1{font-size:clamp(32px,6vw,52px)}
 .board>p{color:var(--soft);font-weight:700}
 .lb{list-style:none;padding:0;margin:18px 0;display:flex;flex-direction:column;gap:8px}
@@ -304,6 +316,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p class="amsg" id="giftMsg" role="alert"></p>
 </div></div>
 <section class="gift" id="giftIntro" hidden><div class="gcard"><div class="gbig">🎁</div><p id="gFromTxt"></p><h1 id="gToTxt"></h1><button class="hot" id="gOpen" type="button">Open it ▶</button><a class="btn" href="/">Make your own Yap Report</a></div></section>
+<section class="wrap hist" id="hist" hidden aria-labelledby="histH"><div class="hhead"><h1 id="histH">Your recaps</h1><button class="ghost" id="histBack" type="button">← Back</button></div><p class="hnote">Saved to your account when you open a chat. We keep names, numbers and emojis, never your messages, so cards that quote messages need the chat again.</p><div id="histBody"></div></section>
 <section class="wrap board" id="board" hidden><h1 id="bTitle"></h1><p id="bSub"></p><ol class="lb" id="bList"></ol><div class="lbcats" id="bCats"></div><a class="btn up" href="/">Make your group's recap</a></section>
 <div class="picker" id="picker" hidden><div><h2>Pick a chat</h2><p>Your Instagram file has several chats. Which one should we recap?</p><div class="plist" id="plist"></div><div style="padding:0 12px 14px"><button class="ghost" id="pickCancel" type="button" style="width:100%">Cancel</button></div></div></div>
 
@@ -776,6 +789,7 @@ const dur = s => s == null ? '–' : s < 60 ? `${Math.round(s)} sec` : s < 3600 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const FREE = 3;
 
+let histView = false;
 let msgs = null, chatName = '', source = 'whatsapp', current = null, cards = [], stickers = [];
 // What this person owns comes from the server (/api/me) once they sign in. Nothing about it is kept on the phone.
 let unlocked = false, stickersOwned = false, mmOwned = false, animOwned = false;
@@ -932,6 +946,7 @@ drop.addEventListener('drop', e => handle(e.dataTransfer.files[0]));
 $('sample').addEventListener('click', () => setMedia(null) || load(YapCore.parse(YapCore.sampleChat()), '', 'whatsapp', true, undefined, true));
 
 function load(parsed, name, src, play, year, sample) {
+  histView = false; $('hist').hidden = true; $('sPack').hidden = false;
   $('err').textContent = '';
   if (!parsed || parsed.length < 20) { $('err').textContent = parsed && parsed.length ? `Only ${parsed.length} message${parsed.length === 1 ? '' : 's'} found. Pick a chat with at least 20 messages.` : "We couldn't find any messages in that file. Upload the file WhatsApp made when you tapped Export chat (.txt or .zip), or an Instagram .zip / .json."; return; }
   msgs = parsed; chatName = name || ''; source = src;
@@ -1030,6 +1045,8 @@ const vibeSize = t => Math.max(...t.split(/\s+/).map(w => w.length)) > 10 ? 38 :
 
 const RO = (w, sp, br) => [w, sp, br][prefs.roast] || sp;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// Saved recaps keep no message text, so cards that quote messages say so instead.
+const hiddenCard = (h, extra = '') => `${es('🔒', 'right:34px;bottom:90px;font-size:84px', -8, .3)}<h3 class="pop">${esc(h)}</h3><div class="sub pop" style="--d:.15s">We never keep your messages, so this card needs the chat. Upload it again to see it.</div>${extra}`;
 function makeCards(s) {
   const ppl = s.people, [a, b] = ppl, out = [];
   const A = first(a.name), B = b ? first(b.name) : '';
@@ -1059,9 +1076,11 @@ function makeCards(s) {
   const mo = s.emojiMonths || [];
   if (mo.some(Boolean)) out.push(['year in emoji', `<h3 class="pop">${RO('Your year, one emoji at a time.', 'Your year in emoji.', 'Your year, explained badly.')}</h3><div class="months">${mo.map((e, k) => `<div class="pop" style="--d:${.1 + k * .07}s"><span>${e ? esc(e[0]) : '·'}</span><small>${MONTHS[k]}</small></div>`).join('')}</div>`, 'months']);
   const sigs = ppl.filter(p => p.signature).slice(0, s.isGroup ? 3 : 2);
-  out.push(['words on repeat', s.topWords.length ? `<h3 class="pop">${RO("Words you couldn't stop saying.", "Words you couldn't stop saying.", 'Your vocabulary, sadly.')}</h3><div class="chips">${s.topWords.map((w, i) => `<span class="pop" style="--d:${.1 + i * .06}s">${esc(w[0])}</span>`).join('')}</div>${sigs.map((p, i) => `<div class="stat pop" style="--d:${.6 + i * .1}s"><span>${esc(first(p.name))}'s word</span><b>"${esc(p.signature)}"</b></div>`).join('')}` : `<h3 class="pop">Mostly emojis and vibes.</h3>`, 'words']);
+  if (s.redacted && s.hadWords) out.push(['words on repeat', hiddenCard(RO("Words you couldn't stop saying.", "Words you couldn't stop saying.", 'Your vocabulary, sadly.')), 'words']);
+  else out.push(['words on repeat', s.topWords.length ? `<h3 class="pop">${RO("Words you couldn't stop saying.", "Words you couldn't stop saying.", 'Your vocabulary, sadly.')}</h3><div class="chips">${s.topWords.map((w, i) => `<span class="pop" style="--d:${.1 + i * .06}s">${esc(w[0])}</span>`).join('')}</div>${sigs.map((p, i) => `<div class="stat pop" style="--d:${.6 + i * .1}s"><span>${esc(first(p.name))}'s word</span><b>"${esc(p.signature)}"</b></div>`).join('')}` : `<h3 class="pop">Mostly emojis and vibes.</h3>`, 'words']);
   const f = s.funniest[0];
-  out.push(['funniest moment', f ? `${es('😂', 'right:22px;top:190px;font-size:62px', 12, .5)}<h3 class="pop">${RO('The message that broke the chat.', 'The message that broke the chat.', 'Somehow, this was funny.')}</h3><div class="polaroid pop" style="--d:.25s"><div class="ph" style="font-size:${f.text.length > 70 ? 19 : f.text.length > 40 ? 23 : 28}px">“${esc(f.text)}”</div><div class="cap"><span>— ${esc(first(f.sender))}</span><span class="stamp">${esc(new Date(f.y, f.mo - 1, f.d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }).toUpperCase())}</span></div></div><div class="stat pop" style="--d:.45s"><span>Laughs all year</span><b>${fmt(s.laughs)}</b></div>` : `${es('🤔', 'right:30px;top:100px;font-size:70px', 8, .4)}<h3 class="pop">Nobody laughed at anything.</h3><div class="big pop" style="--d:.25s">${fmt(s.laughs)}</div><div class="sub pop">laughs all year. Suspicious.</div>`, 'funny']);
+  if (s.redacted && s.hadFunny) out.push(['funniest moment', hiddenCard(RO('The message that broke the chat.', 'The message that broke the chat.', 'Somehow, this was funny.'), `<div class="stat pop" style="--d:.45s"><span>Laughs all year</span><b>${fmt(s.laughs)}</b></div>`), 'funny']);
+  else out.push(['funniest moment', f ? `${es('😂', 'right:22px;top:190px;font-size:62px', 12, .5)}<h3 class="pop">${RO('The message that broke the chat.', 'The message that broke the chat.', 'Somehow, this was funny.')}</h3><div class="polaroid pop" style="--d:.25s"><div class="ph" style="font-size:${f.text.length > 70 ? 19 : f.text.length > 40 ? 23 : 28}px">“${esc(f.text)}”</div><div class="cap"><span>— ${esc(first(f.sender))}</span><span class="stamp">${esc(new Date(f.y, f.mo - 1, f.d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }).toUpperCase())}</span></div></div><div class="stat pop" style="--d:.45s"><span>Laughs all year</span><b>${fmt(s.laughs)}</b></div>` : `${es('🤔', 'right:30px;top:100px;font-size:70px', 8, .4)}<h3 class="pop">Nobody laughed at anything.</h3><div class="big pop" style="--d:.25s">${fmt(s.laughs)}</div><div class="sub pop">laughs all year. Suspicious.</div>`, 'funny']);
   mediaCard(s, out);
   if (extrasOn()) extraCards(s, out, A, B);
   if (s.finale && s.finale.length) out.push(['award night 🏆', `${es('🏆', 'right:22px;top:60px;font-size:58px', 10, .2)}<h3 class="pop">The Yappy Awards.</h3><div class="aw">${s.finale.map((w, i) => `<div class="pop" style="--d:${.25 + i * .18}s"><b>${esc(w.title)}</b>${esc(first(w.name))} · ${esc(w.detail)}</div>`).join('')}</div>`, 'awards']);
@@ -1095,7 +1114,8 @@ function extraCards(s, out, A, B) {
     ].filter(x => x[1]).slice(0, 5);
     if (L.length >= 3) out.push(['most likely to…', `${es('👀', 'right:30px;top:170px;font-size:56px', 8, .3)}<h3 class="pop">${RO('Most likely to…', 'Most likely to…', 'Exposing everyone.')}</h3><div class="aw">${L.map(([t, p, d], i) => `<div class="pop" style="--d:${.2 + i * .14}s"><b>${esc(t)}</b>${esc(first(p.name))}${d ? ' · ' + esc(d) : ''}</div>`).join('')}</div>`, 'likely']);
   }
-  if (s.phrases && s.phrases.length) out.push(['inside jokes', `${es('🤫', 'right:40px;top:190px;font-size:64px', -10, .3)}<h3 class="pop">${RO('Only you two get these.', 'Your inside jokes.', 'Nobody else finds these funny.')}</h3><div class="aw">${s.phrases.map(([k, c], i) => `<div class="pop" style="--d:${.25 + i * .15}s"><b>“${esc(k)}”</b>said ${fmt(c)} times</div>`).join('')}</div>`, 'jokes']);
+  if (s.redacted && s.hadJokes) out.push(['inside jokes', hiddenCard(RO('Only you two get these.', 'Your inside jokes.', 'Nobody else finds these funny.')), 'jokes']);
+  else if (s.phrases && s.phrases.length) out.push(['inside jokes', `${es('🤫', 'right:40px;top:190px;font-size:64px', -10, .3)}<h3 class="pop">${RO('Only you two get these.', 'Your inside jokes.', 'Nobody else finds these funny.')}</h3><div class="aw">${s.phrases.map(([k, c], i) => `<div class="pop" style="--d:${.25 + i * .15}s"><b>“${esc(k)}”</b>said ${fmt(c)} times</div>`).join('')}</div>`, 'jokes']);
   if (s.ghost) {
     const g = s.ghost, len = g.days >= 1 ? `${Math.round(g.days)} day${Math.round(g.days) === 1 ? '' : 's'}` : `${Math.round(g.days * 24)} hours`;
     out.push(['ghosting report', `${es('👻', 'right:34px;top:96px;font-size:56px', 10, .4)}<h3 class="pop">${RO('The big quiet.', 'The great silence.', 'Someone got ghosted.')}</h3><div class="big pop" style="--d:.25s;font-size:72px">${esc(len)}</div><div class="sub pop" style="--d:.35s">of silence after ${esc(first(g.before))}'s message. ${esc(first(g.breaker))} finally broke it${g.text ? ' with:' : '.'}</div>${g.text ? `<div class="polaroid pop" style="--d:.5s"><div class="ph" style="font-size:${g.text.length > 40 ? 20 : 26}px">“${esc(g.text)}”</div><div class="cap"><span>— ${esc(first(g.breaker))}</span><span class="stamp">${esc(new Date(g.at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }).toUpperCase())}</span></div></div>` : ''}`, 'ghost']);
@@ -1270,6 +1290,7 @@ function makeStickers(s) {
 function build(year) {
   current = YapCore.stats(msgs, year);
   current.media = mediaStats(current.year);
+  setTimeout(saveRecap, 0);
   cards = makeCards(current);
   stickers = makeStickers(current);
   $('chatTitle').textContent = current.isGroup ? (chatName || 'Your group chat') : `${first(current.people[0].name)} & ${current.people[1] ? first(current.people[1].name) : ''}`;
@@ -1464,7 +1485,7 @@ function openStory(i, sphereFirst) {
   $('bars').innerHTML = cards.map(() => '<i><b></b></i>').join('');
   if (sphereFirst && cards.length > 1) openHub(); else show(i);
 }
-function closeStory() { closeHub(); cancelAnimationFrame(introRaf); $('orbx').hidden = true; if (giftView && $('giftIntro').hidden) { $('giftIntro').hidden = false; $('gOpen').textContent = 'Watch again ▶'; } $('story').hidden = true; $('guess').hidden = true; document.body.style.overflow = ''; $('story').classList.remove('paused'); }
+function closeStory() { if (histView) setTimeout(() => { if ($('story').hidden) { histView = false; applyMe(); showHistory(); } }, 0); closeHub(); cancelAnimationFrame(introRaf); $('orbx').hidden = true; if (giftView && $('giftIntro').hidden) { $('giftIntro').hidden = false; $('gOpen').textContent = 'Watch again ▶'; } $('story').hidden = true; $('guess').hidden = true; document.body.style.overflow = ''; $('story').classList.remove('paused'); }
 function show(i) {
   if (i < 0) i = 0;
   if (i >= cards.length) { closeStory(); if (giftView) { $('giftIntro').hidden = false; $('gOpen').textContent = 'Watch again ▶'; return; } tab(true); $('studio').scrollIntoView({ behavior: 'smooth' }); return; }
@@ -1734,13 +1755,15 @@ const PLAN_DONE = { recap: 'Paid! Unlocking your chat…', modes_all: 'All 5 pre
 const DEMO_ME = { signedIn: true, email: 'demo@yapreport', plan: 'pass', pass: true, passUntil: new Date(Date.now() + 365 * 864e5).toISOString(), modes: ['gaming', 'custom', 'scrap', 'riso', 'zine'], mm: true, anim: true, recaps: null, gifts: null, posters: null, unlocked: [] };
 function applyMe() {
   ownedModes.clear();
-  const all = CONFIG.demo || giftView;
+  const all = CONFIG.demo || giftView || histView;
   if (all) PREMIUM.forEach(m => ownedModes.add(m));
   if (me) me.modes.forEach(m => ownedModes.add(m));
   mmOwned = all || !!(me && me.mm); animOwned = all || !!(me && me.anim);
   unlocked = all || chatFp === 'sample' || !!(me && chatFp && (me.pass || me.unlocked.includes(chatFp)));
   stickersOwned = unlocked;
   renderAcct();
+  $('histBtn').hidden = !(me && !CONFIG.demo) || giftView;
+  if (!me && !$('hist').hidden) { $('hist').hidden = true; $('home').hidden = false; $('how').hidden = false; setView('home'); }
 }
 function rebuild() { if (msgs && current && !giftView) { const keep = $('paneStk').hidden; build(current.year); tab(!keep); } if (!$('sheet').hidden) renderSheet(); }
 async function fingerprint(list) {
@@ -1800,7 +1823,7 @@ function openAcct() {
     <dt>Animated cards</dt><dd>${me.anim ? '✅' : '—'}</dd>
     <dt>Gift links</dt><dd>${me.pass ? 'Unlimited' : me.gifts ? `${me.gifts} left` : `₹${P.gift} each`}</dd>
     <dt>Posters</dt><dd>${me.pass ? 'Unlimited' : me.posters ? `${me.posters} left` : `₹${P.poster} each`}</dd>
-  </dl><div class="btns">${me.pass || CONFIG.demo ? '' : `<button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`}<button class="ghost" id="signOut" type="button">Sign out</button></div>`;
+  </dl><div class="btns">${me.pass || CONFIG.demo ? '' : `<button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`}<button class="ghost" id="acctHist" type="button">📚 My recaps</button><button class="ghost" id="signOut" type="button">Sign out</button></div>`;
   openModal('acctBox');
 }
 let modalFrom = null;
@@ -2045,6 +2068,7 @@ document.addEventListener('click', e => {
   if (b.id === 'giftBtn') return openGiftBox();
   if (b.id === 'posterBtn') return makePoster(b);
   if (b.id === 'lbBtn') return shareBoard(b);
+  if (b.id === 'acctHist') { closeModal('acctBox'); return showHistory(); }
   if (b.id === 'signOut') { closeModal('acctBox'); if (sbc) sbc.auth.signOut(); return; }
 });
 ['auth', 'acctBox', 'giftBox'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) closeModal(id); }));
@@ -2070,6 +2094,7 @@ function refresh() {
   document.querySelectorAll('.modeName').forEach(el => { el.textContent = THEMES[prefs.theme].label; });
   [['m1', 2], ['m2', 0], ['m3', 8]].forEach(([c, i]) => { const el = document.querySelector('.mini.' + c); if (!el) return; const [g, ci] = pal(i); el.style.background = prefs.theme === 'chat' ? (prefs.chat === 'ig' ? 'linear-gradient(135deg,#6a5cff,#a033ff)' : (prefs.mode === 'dark' ? '#005c4b' : '#25a35a')) : g; el.style.color = prefs.theme === 'chat' ? '#fff' : ci; });
   if (msgs && current && !giftView) { const keep = $('paneStk').hidden; build(current.year); tab(!keep); }
+  if (histView && current) $('render').innerHTML = cards.map((c, i) => cardHTML(i, false)).join('');
   if (!$('story').hidden) show(si);
   if (!$('sheet').hidden) renderSheet();
 }
@@ -2115,6 +2140,82 @@ $('roastSeg').addEventListener('click', e => { const b = e.target.closest('butto
 $('chatSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prefs.chat = b.dataset.c; refresh(); });
 $('ldBtn').addEventListener('click', () => { prefs.mode = prefs.mode === 'dark' ? 'light' : 'dark'; refresh(); });
 [['cc1', 'c1'], ['cc2', 'c2'], ['cstyle', 'style'], ['cfont', 'font'], ['ccorner', 'corner'], ['cemo', 'emo']].forEach(([id, key]) => $(id).addEventListener('input', e => { prefs.custom[key] = e.target.value; refresh(); }));
+// ---------- saved recaps (signed in): names, numbers and emojis only, never message text ----------
+const savedKeys = new Set();
+function toSaved(s) {
+  const d = Object.assign({}, s, {
+    hadWords: !!(s.topWords && s.topWords.length), hadFunny: !!(s.funniest && s.funniest.length),
+    hadJokes: !!(s.phrases && s.phrases.length), hadMedia: !!s.media,
+    people: s.people.map(p => { const q = Object.assign({}, p); delete q.signature; delete q.signatureCount; return q; }),
+    ghost: s.ghost ? { days: s.ghost.days, before: s.ghost.before, breaker: s.ghost.breaker, at: s.ghost.at } : null,
+    busiest: s.busiest ? { key: s.busiest.key, count: s.busiest.count, date: s.busiest.date instanceof Date ? s.busiest.date.toISOString() : s.busiest.date } : null
+  });
+  ['first', 'last', 'funniest', 'phrases', 'topWords', 'media'].forEach(k => delete d[k]);
+  return d;
+}
+async function saveRecap() {
+  if (!me || CONFIG.demo || giftView || histView || !msgs || !current || !unlocked || !chatFp || chatFp === 'sample') return;
+  const key = chatFp + '|' + current.year;
+  if (savedKeys.has(key)) return;
+  savedKeys.add(key);
+  const r = await api('/api/recaps', { action: 'save', fp: chatFp, title: chatTitleOf(current), source, data: toSaved(current) });
+  if (!r.httpOk) savedKeys.delete(key);
+}
+let histList = [], histConfirm = null;
+async function showHistory() {
+  if (!me) return openAuth('Sign in to see your saved recaps.', showHistory);
+  ['home', 'how', 'studio', 'board', 'giftIntro'].forEach(id => { $(id).hidden = true; });
+  $('hist').hidden = false; setView('studio'); window.scrollTo({ top: 0 });
+  $('histBody').innerHTML = '<p class="hempty">Loading your recaps…</p>';
+  const r = await api('/api/recaps');
+  if (!r.httpOk) { $('histBody').innerHTML = `<p class="hempty">${r.code === 401 ? 'Your sign-in expired. Sign in again to see your recaps.' : "Couldn't load your recaps. Try again in a minute."}</p>`; return; }
+  histList = r.recaps || []; histConfirm = null; renderHistory();
+}
+function renderHistory() {
+  const when = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const item = x => `<li class="hitem"><div><b>${esc(x.title)}</b><small>${x.year ? x.year : 'All time'} · ${fmt(x.total)} messages · ${x.source === 'instagram' ? 'Instagram' : 'WhatsApp'}<br>Made ${when(x.created_at)}${when(x.updated_at) !== when(x.created_at) ? ` · opened again ${when(x.updated_at)}` : ''}</small></div><div class="hb">${histConfirm === x.id
+    ? `<button class="hot" data-hdel="${x.id}" type="button">Delete for good</button><button class="ghost" data-hcancel type="button">Keep it</button>`
+    : `<button data-hplay="${x.id}" type="button">▶ Watch</button><button class="ghost" data-hask="${x.id}" type="button" aria-label="Delete ${esc(x.title)}">Delete</button>`}</div></li>`;
+  const sec = (title, rows, none) => `<h2>${title} <small>${rows.length}</small></h2>${rows.length ? `<ul class="hlist">${rows.map(item).join('')}</ul>` : `<p class="hempty">${none}</p>`}`;
+  const groups = histList.filter(x => x.kind === 'group'), duos = histList.filter(x => x.kind !== 'group');
+  $('histBody').innerHTML = !histList.length ? '<p class="hempty">No saved recaps yet. Upload a chat while signed in and it will show up here.</p>'
+    : sec('👥 Group chats', groups, 'No group chats yet.') + sec('💬 One-to-one chats', duos, 'No one-to-one chats yet.')
+      + (histConfirm === 'all' ? `<div class="hb" style="margin-top:30px;display:flex;gap:8px;flex-wrap:wrap"><button class="hot" data-hdelall type="button">Delete all ${histList.length} for good</button><button class="ghost" data-hcancel type="button">Keep them</button></div>` : '<button class="hall" data-haskall type="button">Delete all saved recaps</button>');
+}
+async function playSaved(id, btn) {
+  if (btn) btn.disabled = true;
+  const r = await api('/api/recaps?id=' + encodeURIComponent(id));
+  if (btn) btn.disabled = false;
+  if (!r.httpOk || !r.data) return toast("Couldn't open that recap. Try again.");
+  const s = Object.assign({ topWords: [], funniest: [], phrases: [], redacted: true, media: null }, r.data);
+  if (s.busiest && s.busiest.date) s.busiest.date = new Date(s.busiest.date);
+  if (s.year === 0) s.year = 'all';
+  histView = true; msgs = null; chatFp = null; setMedia(null); chatName = r.kind === 'group' ? r.title : ''; source = r.source; roastWho = '';
+  applyMe();
+  current = s; cards = makeCards(s);
+  $('render').innerHTML = cards.map((c, i) => cardHTML(i, false)).join('');
+  $('sPack').hidden = true;
+  openStory(0, true);
+}
+$('histBody').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.hplay) return playSaved(b.dataset.hplay, b);
+  if (b.dataset.hask) { histConfirm = b.dataset.hask; return renderHistory(); }
+  if (b.hasAttribute('data-haskall')) { histConfirm = 'all'; return renderHistory(); }
+  if (b.hasAttribute('data-hcancel')) { histConfirm = null; return renderHistory(); }
+  if (b.dataset.hdel || b.hasAttribute('data-hdelall')) {
+    b.disabled = true;
+    const all = b.hasAttribute('data-hdelall');
+    const r = await api('/api/recaps', all ? { action: 'deleteAll' } : { action: 'delete', id: b.dataset.hdel });
+    if (!r.httpOk) { b.disabled = false; return toast("Couldn't delete. Try again."); }
+    histList = all ? [] : histList.filter(x => x.id !== b.dataset.hdel); histConfirm = null; renderHistory();
+    savedKeys.clear();
+    toast(all ? 'All saved recaps deleted.' : 'Recap deleted.');
+  }
+});
+$('histBtn').addEventListener('click', showHistory);
+$('histBack').addEventListener('click', () => { $('hist').hidden = true; if (msgs) { $('studio').hidden = false; setView('studio'); rebuild(); } else { $('home').hidden = false; $('how').hidden = false; setView('home'); } });
+
 // ---------- landing page (Signal look) ----------
 function heroOrb() {
   const cols = ['#D59BF6', '#FF5F14', '#F4F1EA', '#16130F', '#BCBCBC'], labels = ['WHO YAPS', '2 AM', 'GHOST', 'LOL', 'STREAK', 'JOKES', 'SORRY', 'EMOJI'];
