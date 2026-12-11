@@ -74,7 +74,12 @@ const YapCore = (() => {
       msg.media = MEDIA_RE.test(t);
       msg.voice = VOICE_RE.test(t);
       msg.deleted = DELETED_RE.test(t);
-      if (msg.media) { const f = FILE_RE.exec(t); if (f) msg.file = f[1]; }
+      if (msg.media) {
+        const f = FILE_RE.exec(t); if (f) msg.file = f[1];
+        // stickers and GIFs: named in iPhone exports ("sticker omitted") and in media file names
+        if (/^sticker omitted$/i.test(t) || (f && /(?:^STK-|-STICKER-)/i.test(f[1]))) msg.kind = 'sticker';
+        else if (/^gif omitted$/i.test(t) || (f && /-GIF-|\.gif$/i.test(f[1]))) msg.kind = 'gif';
+      }
     }
     msgs.sort((p, q) => p.t - q.t);
     return msgs;
@@ -114,7 +119,7 @@ const YapCore = (() => {
     const msgs = year === 'all' ? all : all.filter(m => m.y === year);
     const people = new Map();
     const P = name => {
-      if (!people.has(name)) people.set(name, { name, count: 0, starts: 0, late: 0, voice: 0, media: 0, emojis: 0, laughs: 0, sorry: 0, love: 0, doubles: 0, replies: [], words: 0, wordMap: new Map() });
+      if (!people.has(name)) people.set(name, { name, count: 0, starts: 0, late: 0, voice: 0, media: 0, stickers: 0, gifs: 0, emojis: 0, laughs: 0, sorry: 0, love: 0, doubles: 0, replies: [], words: 0, wordMap: new Map() });
       return people.get(name);
     };
     const monthEmoji = Array.from({ length: 12 }, () => new Map());
@@ -140,6 +145,7 @@ const YapCore = (() => {
       if (prev && prev.sender === m.sender && m.t - prev.t >= 60e3 && m.t - prev.t <= 3600e3) p.doubles++;
       prev = m;
       if (m.voice) p.voice++;
+      if (m.kind === 'sticker') p.stickers++; else if (m.kind === 'gif') p.gifs++;
       if (m.media) { p.media++; continue; }
       if (m.deleted) continue;
       const t = m.text;
@@ -195,12 +201,13 @@ const YapCore = (() => {
     const peakHour = hourCount.indexOf(Math.max(...hourCount));
     const late = list.reduce((s, p) => s + p.late, 0);
     const voice = list.reduce((s, p) => s + p.voice, 0);
+    const stickers = list.reduce((s, p) => s + p.stickers, 0), gifs = list.reduce((s, p) => s + p.gifs, 0);
     const allReplies = list.map(p => p.medianReply).filter(v => v != null);
 
     const s = {
       year, total: msgs.length, people: list, isGroup: list.length > 2,
       activeDays: days.length, streak: best, busiest, peakHour,
-      lateShare: msgs.length ? late / msgs.length : 0, late, voice, laughs: totalLaughs,
+      lateShare: msgs.length ? late / msgs.length : 0, late, voice, stickers, gifs, laughs: totalLaughs,
       medianReply: median(allReplies),
       topEmojis: top(emojiCount, 5).map(([k, v]) => [emojiShow.get(k) || k, v]), topWords: top(wordCount, 8),
       first: msgs[0] || null, last: msgs[msgs.length - 1] || null,
@@ -286,6 +293,8 @@ const YapCore = (() => {
           media: hasMedia && !text ? true : (r.share ? true : false), voice: !!r.audio_files, deleted: !!r.is_unsent,
           reactions: (r.reactions || []).map(x => fixIg(x.reaction))
         };
+        if (r.sticker) { m.kind = 'sticker'; m.kref = String(r.sticker.uri || ''); }
+        else if (r.gifs && r.gifs.length) { m.kind = 'gif'; m.kref = String(r.gifs[0].uri || ''); }
         if (!m.media && IG_SYSTEM.test(text)) continue;
         if (!text && !hasMedia) continue;
         if (hasMedia && !text) m.media = true;

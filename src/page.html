@@ -139,7 +139,7 @@ button:disabled{opacity:.55;cursor:wait}
 :root[data-view=home] .orbcore{border-radius:50%}
 :root[data-view=home] .eyebrow{font-family:var(--bfont)}
 </style>
-<header class="wrap top"><span class="logo">yap report</span><div class="hbtns"><button class="ghost" id="ldBtn" type="button" aria-label="Switch light or dark">🌙</button><button class="ghost" data-sheet type="button">🎨 <span class="modeName">Mode</span></button><button class="ghost" id="histBtn" type="button" hidden aria-label="My recaps" title="My recaps">📚 <span class="modeName2">My recaps</span></button><button class="hot" id="acct" type="button">Sign in</button></div></header>
+<header class="wrap top"><span class="logo">yap report</span><div class="hbtns"><button class="ghost" id="ldBtn" type="button" aria-label="Switch light or dark">🌙</button><button class="ghost" data-sheet type="button">🎨 <span class="modeName">Mode</span></button><button class="ghost" id="incBtn" type="button" hidden aria-pressed="false" title="Incognito: stop saving recaps">🕶️</button><button class="ghost" id="histBtn" type="button" hidden aria-label="My recaps" title="My recaps">📚 <span class="modeName2">My recaps</span></button><button class="hot" id="acct" type="button">Sign in</button></div></header>
 <section class="wrap hero" id="home">
   <div class="hcopy">
     <p class="eyebrow">WHATSAPP + INSTAGRAM RECAPS</p>
@@ -277,6 +277,10 @@ button:disabled{opacity:.55;cursor:wait}
 .hitem b{display:block;font-size:18px}.hitem small{color:var(--soft);font-weight:600;font-size:14px}
 .hitem .hb{display:flex;gap:8px}.hitem .hb button{min-height:40px;padding:8px 14px;font-size:15px}
 .hempty{color:var(--soft);font-weight:700;padding:12px 0}
+.incnote{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:15px}
+.incnote.on{background:#1d1724;color:#fff;border-color:#1d1724}
+.incnote button{min-height:36px;padding:6px 14px;font-size:14px}
+#incBtn[aria-pressed=true]{background:#1d1724;color:#fff;outline:2px solid #fff}
 .hall{margin-top:30px;background:transparent;color:var(--soft);text-decoration:underline;min-height:36px;padding:4px 0}
 @media(max-width:440px){.modeName2{display:none}}
 .board h1{font-size:clamp(32px,6vw,52px)}
@@ -316,7 +320,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p class="amsg" id="giftMsg" role="alert"></p>
 </div></div>
 <section class="gift" id="giftIntro" hidden><div class="gcard"><div class="gbig">🎁</div><p id="gFromTxt"></p><h1 id="gToTxt"></h1><button class="hot" id="gOpen" type="button">Open it ▶</button><a class="btn" href="/">Make your own Yap Report</a></div></section>
-<section class="wrap hist" id="hist" hidden aria-labelledby="histH"><div class="hhead"><h1 id="histH">Your recaps</h1><button class="ghost" id="histBack" type="button">← Back</button></div><p class="hnote">Saved to your account when you open a chat. We keep names, numbers and emojis, never your messages, so cards that quote messages need the chat again.</p><div id="histBody"></div></section>
+<section class="wrap hist" id="hist" hidden aria-labelledby="histH"><div class="hhead"><h1 id="histH">Your recaps</h1><button class="ghost" id="histBack" type="button">← Back</button></div><div class="incnote" id="incNote2"></div><p class="hnote">Saved to your account when you open a chat. We keep names, numbers and emojis, never your messages, so cards that quote messages need the chat again.</p><div id="histBody"></div></section>
 <section class="wrap board" id="board" hidden><h1 id="bTitle"></h1><p id="bSub"></p><ol class="lb" id="bList"></ol><div class="lbcats" id="bCats"></div><a class="btn up" href="/">Make your group's recap</a></section>
 <div class="picker" id="picker" hidden><div><h2>Pick a chat</h2><p>Your Instagram file has several chats. Which one should we recap?</p><div class="plist" id="plist"></div><div style="padding:0 12px 14px"><button class="ghost" id="pickCancel" type="button" style="width:100%">Cancel</button></div></div></div>
 
@@ -414,6 +418,7 @@ select{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 1
     <h2 id="chatTitle">Your pack</h2>
     <div class="ctrl"><select id="year" aria-label="Year"></select><button id="replay" type="button">▶ Play story</button><button class="ghost" data-sheet type="button">🎨 Mode</button><button class="ghost" id="shuffle" type="button" title="Or shake your phone">🎲 Shuffle</button><button class="ghost" id="share" type="button">📤 Send to the chat</button><label id="roastWrap" hidden class="sw2" style="padding:4px 6px 4px 14px">🔥 Roast<select id="roastWho" aria-label="Who to roast" style="min-height:36px"></select></label><button class="ghost" id="again" type="button">New chat</button></div>
   </div>
+  <div class="incnote" id="incNote" hidden></div>
   <div class="tabs" role="tablist"><button role="tab" id="tabCards" aria-selected="true" type="button">Cards</button><button role="tab" id="tabStk" aria-selected="false" type="button">Stickers</button></div>
   <div id="paneCards"><div class="grid" id="cgrid"></div></div>
   <div id="paneStk" hidden><p style="color:var(--soft);margin:0 0 10px">Made from your chat's funniest moments and stats. Each one saves as a 512×512 transparent PNG, ready for any sticker maker app.</p><div class="mmbar"><label class="sw2"><input type="checkbox" id="mmToggle"><span></span>✨ Match stickers to my mode</label><span id="mmNote"></span></div><div class="sgrid" id="sgrid"></div></div>
@@ -790,6 +795,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const FREE = 3;
 
 let histView = false;
+const savedIds = new Map();   // chat|year -> saved recap id (this visit)
 let msgs = null, chatName = '', source = 'whatsapp', current = null, cards = [], stickers = [];
 // What this person owns comes from the server (/api/me) once they sign in. Nothing about it is kept on the phone.
 let unlocked = false, stickersOwned = false, mmOwned = false, animOwned = false;
@@ -797,8 +803,8 @@ const ownedModes = new Set();
 let me = null, token = null, sbc = null, chatFp = null, giftView = false, roastWho = '';
 const extrasOn = () => !!(CONFIG.demo || me || giftView);
 const ROOT = document.documentElement;
-const prefs = { theme: ROOT.dataset.theme || 'classic', mode: ROOT.dataset.mode || 'dark', chat: ROOT.dataset.chat || 'wa', roast: 1, sound: false, guess: true, mm: false, season: true, custom: { c1: '#ff4fa3', c2: '#ffd23f', style: 'gradient', font: 'bold', corner: 'round', emo: 'on' } };
-try { const saved = JSON.parse(localStorage.getItem('yap.prefs') || '{}'); if (saved.custom) Object.assign(prefs.custom, saved.custom); ['roast', 'sound', 'guess', 'mm', 'season'].forEach(k => { if (saved[k] != null) prefs[k] = saved[k]; }); } catch (e) {}
+const prefs = { incognito: false, theme: ROOT.dataset.theme || 'classic', mode: ROOT.dataset.mode || 'dark', chat: ROOT.dataset.chat || 'wa', roast: 1, sound: false, guess: true, mm: false, season: true, custom: { c1: '#ff4fa3', c2: '#ffd23f', style: 'gradient', font: 'bold', corner: 'round', emo: 'on' } };
+try { const saved = JSON.parse(localStorage.getItem('yap.prefs') || '{}'); if (saved.custom) Object.assign(prefs.custom, saved.custom); ['roast', 'sound', 'guess', 'mm', 'season', 'incognito'].forEach(k => { if (saved[k] != null) prefs[k] = saved[k]; }); } catch (e) {}
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3400); }
 
@@ -863,7 +869,7 @@ async function zipFiles(file) {
   const zip = await JSZip.loadAsync(file);
   return Object.values(zip.files).filter(f => !f.dir).map(f => Object.assign(f, { size: (f._data && f._data.uncompressedSize) || 0, bytes: () => f.async('arraybuffer') }));
 }
-const STK_RE = /(?:^|\/)(?:STK-[^/]*|\d+-STICKER-[^/]*)\.webp$/i, GIF_RE = /(?:^|\/)(?:\d+-GIF-[^/]*\.mp4|[^/]+\.gif)$/i;
+const STK_RE = /(?:^|\/)(?:STK-[^/]*|\d+-STICKER-[^/]*)\.webp$/i, GIF_RE = /(?:^|\/)(?:\d+-GIF-[^/]*\.mp4|[^/]+\.gif)$/i, VID_RE = /(?:^|\/)VID-[^/]*\.mp4$/i;
 const base = n => n.split('/').pop();
 // Pick the chat out of a WhatsApp zip: the file WhatsApp names, or else whichever .txt reads as the longest chat.
 async function waFromZip(files, zipName) {
@@ -876,7 +882,7 @@ async function waFromZip(files, zipName) {
     if (!best || m.length > best.msgs.length) best = { msgs: m, f };
   }
   const media = new Map();
-  for (const f of files) if (STK_RE.test(f.name) || GIF_RE.test(f.name)) media.set(base(f.name), f);
+  for (const f of files) if (STK_RE.test(f.name) || GIF_RE.test(f.name) || (VID_RE.test(f.name) && f.size <= 3e6)) media.set(base(f.name), f);
   return { kind: 'wa', msgs: best.msgs, name: waName(zipName) || waName(base(best.f.name)), media };
 }
 async function readUpload(file) {
@@ -891,7 +897,7 @@ async function readUpload(file) {
   if (isZip) {
     const files = await zipFiles(file);
     const ig = files.filter(f => IG_RE.test(f.name));
-    if (ig.length) return { kind: 'igzip', threads: groupThreads(ig) };
+    if (ig.length) return { kind: 'igzip', threads: groupThreads(ig), files };
     if (files.some(f => /messages\/.*\.html$/i.test(f.name))) throw new Error('This Instagram download is in HTML format. Download it again and choose JSON.');
     return waFromZip(files, name);
   }
@@ -906,6 +912,17 @@ function groupThreads(entries) {
     const t = map.get(key); t.files.push(f); t.size += (f._data && f._data.uncompressedSize) || 0;
   }
   return [...map.values()].sort((a, b) => b.size - a.size || b.files.length - a.files.length);
+}
+function igMedia(list, files) {
+  const byBase = new Map(); for (const f of files || []) byBase.set(base(f.name), f);
+  const media = new Map(), remote = [];
+  for (const m of list) {
+    if (!m.kref) continue;
+    if (/^https:\/\//i.test(m.kref)) { if (m.kind === 'gif') remote.push(m); continue; }
+    const f = byBase.get(base(m.kref)); if (!f) continue;
+    m.file = base(m.kref); media.set(m.file, f);
+  }
+  return { media, remote };
 }
 async function readThread(t) {
   const jsons = [];
@@ -931,10 +948,13 @@ async function handle(file) {
       const t = r.threads.length === 1 ? r.threads[0] : await pickThread(r.threads);
       if (!t) { $('err').textContent = ''; return; }
       $('err').textContent = 'Reading your chat…';
+      const all = r.files;
       r = Object.assign({ kind: 'ig' }, await readThread(t));
+      r.igMedia = igMedia(r.msgs, all);
     }
     setMedia(null);
     if (r.media && r.media.size && r.msgs.length >= 20 && r.msgs.some(m => m.file && r.media.has(m.file))) await scanMedia(r.msgs, r.media);
+    else if (r.igMedia && r.msgs.length >= 20 && (r.igMedia.media.size || r.igMedia.remote.length)) await scanMedia(r.msgs, r.igMedia.media, r.igMedia.remote);
     load(r.msgs, r.name, r.kind === 'wa' ? 'whatsapp' : 'instagram', true);
   } catch (e) { $('err').textContent = e.message || 'Could not read that file.'; }
 }
@@ -968,33 +988,44 @@ $('replay').addEventListener('click', () => openStory(0, true));
 // ---------- stickers and GIFs from a "with media" export ----------
 // The files are read on this phone only. Identical stickers share the same bytes, so we count them by a hash.
 let mediaLib = new Map();   // key -> { kind: 'stk' | 'gif', blob, url }
-async function scanMedia(list, media) {
+// WhatsApp GIFs are short mp4 files with no sound track. Real videos almost always have one.
+const hasSound = buf => { const u = new Uint8Array(buf); for (let i = 0; i < u.length - 3; i++) if (u[i] === 0x73 && u[i + 1] === 0x6f && u[i + 2] === 0x75 && u[i + 3] === 0x6e) return true; return false; };
+async function scanMedia(list, media, remote) {
   const want = list.filter(m => m.file && media.has(m.file));
   const byFile = new Map();
   for (const m of want) { if (!byFile.has(m.file)) byFile.set(m.file, []); byFile.get(m.file).push(m); }
   const names = [...byFile.keys()].reverse().slice(0, 4000);
-  let gifBytes = 0, done = 0;
+  let vidBytes = 0, done = 0;
   const seen = new Map();
   for (const n of names) {
-    const ent = media.get(n), gif = GIF_RE.test(n);
-    if (gif && (gifBytes > 150e6 || ent.size > 8e6)) continue;
+    const ent = media.get(n), ms = byFile.get(n), vid = VID_RE.test(n);
+    const gif = ms[0].kind === 'gif' || GIF_RE.test(n) || vid;
+    if (gif && (vidBytes > 150e6 || ent.size > 8e6)) continue;
     if (++done % 25 === 0) $('err').textContent = `Finding your stickers and GIFs… ${done} of ${names.length}`;
     try {
       const buf = await ent.bytes();
-      if (gif) gifBytes += buf.byteLength;
+      if (gif) vidBytes += buf.byteLength;
+      if (vid && hasSound(buf)) continue;          // a real video, not a GIF
       const h = new Uint8Array(await crypto.subtle.digest('SHA-256', buf.byteLength > 262144 ? buf.slice(0, 262144) : buf));
       const key = (gif ? 'g' : 's') + buf.byteLength + '-' + [...h.slice(0, 8)].map(x => x.toString(16).padStart(2, '0')).join('');
-      if (!seen.has(key)) seen.set(key, { kind: gif ? 'gif' : 'stk', blob: new Blob([buf], { type: gif ? (/\.gif$/i.test(n) ? 'image/gif' : 'video/mp4') : 'image/webp' }) });
-      for (const m of byFile.get(n)) m.mk = key;
+      const ext = (n.split('.').pop() || '').toLowerCase(), isVideo = ext === 'mp4';
+      if (!seen.has(key)) seen.set(key, { kind: gif ? 'gif' : 'stk', isVideo, blob: new Blob([buf], { type: isVideo ? 'video/mp4' : ext === 'gif' ? 'image/gif' : ext === 'png' ? 'image/png' : ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : 'image/webp' }) });
+      for (const m of ms) { m.mk = key; m.kind = gif ? 'gif' : 'sticker'; }
     } catch (e) {}
+  }
+  // Instagram GIFs are GIPHY links: count them by link and show them from GIPHY
+  for (const m of remote || []) {
+    const key = 'u:' + m.kref;
+    if (!seen.has(key)) seen.set(key, { kind: 'gif', remote: true, url: m.kref });
+    m.mk = key;
   }
   setMedia(seen);
   $('err').textContent = '';
 }
 function setMedia(map) {
-  for (const v of mediaLib.values()) if (v.url) URL.revokeObjectURL(v.url);
+  for (const v of mediaLib.values()) if (v.url && !v.remote) URL.revokeObjectURL(v.url);
   mediaLib = map || new Map();
-  for (const v of mediaLib.values()) v.url = URL.createObjectURL(v.blob);
+  for (const v of mediaLib.values()) if (!v.remote) v.url = URL.createObjectURL(v.blob);
 }
 // The most-sent stickers and GIFs for the chosen year, and each person's favourite sticker.
 function mediaStats(year) {
@@ -1015,17 +1046,27 @@ function mediaStats(year) {
 const mUrl = k => esc(mediaLib.get(k).url);
 function mediaCard(s, out) {
   const M = s.media;
-  if (!M || (M.nStk < 3 && M.nGif < 2)) return;
+  if (!M || (M.nStk < 3 && M.nGif < 2)) return countCard(s, out);
   const [s1, s2, s3] = M.stk;
   const lead = M.people[0], g1 = M.gif[0];
   const head = M.nStk >= 3 ? RO('Your sticker hall of fame.', 'Stickers on repeat.', 'You two talk in stickers now.') : RO('Your GIF of the year.', 'GIFs on repeat.', 'Words? Never heard of them.');
   const img = (k, n, cls, d) => `<div class="mstk ${cls} pop" style="--d:${d}s"><img src="${mUrl(k)}" alt="" decoding="async"><b>×${fmt(n)}</b></div>`;
   const podium = M.nStk >= 3 && s1 ? `<div class="mpod">${s2 ? img(s2[0], s2[1], 'two', .35) : ''}${img(s1[0], s1[1], 'one', .2)}${s3 ? img(s3[0], s3[1], 'three', .5) : ''}</div>` : '';
-  const gifRow = g1 && g1[1] >= 2 ? `<div class="mgif pop" style="--d:.6s"><video src="${mUrl(g1[0])}" autoplay muted loop playsinline></video><span>Most-sent GIF<b>×${fmt(g1[1])}</b></span></div>` : '';
+  const gv = g1 && mediaLib.get(g1[0]).isVideo;
+  const gifRow = g1 && g1[1] >= 2 ? `<div class="mgif pop" style="--d:.6s">${gv ? `<video src="${mUrl(g1[0])}" autoplay muted loop playsinline></video>` : `<img src="${mUrl(g1[0])}" alt="" crossorigin="anonymous">`}<span>Most-sent GIF<b>×${fmt(g1[1])}</b></span></div>` : '';
   const who = lead && M.people.length > 1 && !s.isGroup ? `<div class="stat pop" style="--d:.7s"><span>Sticker sender</span><b>${esc(first(lead.name))} · ${fmt(lead.all)}</b></div>` : lead && s.isGroup ? `<div class="stat pop" style="--d:.7s"><span>Sticker addict</span><b>${esc(first(lead.name))} · ${fmt(lead.all)}</b></div>` : '';
   out.push(['stickers & gifs', `<h3 class="pop">${esc(head)}</h3><div class="sub pop" style="--d:.1s">${fmt(M.nStk)} sticker${M.nStk === 1 ? '' : 's'}${M.nGif ? ` and ${fmt(M.nGif)} GIF${M.nGif === 1 ? '' : 's'}` : ''} sent in ${esc(yl(s))}.</div>${podium}${gifRow}${who}`, 'media']);
 }
 
+// Sticker and GIF counts when the export has no images (iPhone and Instagram name them; Android does not).
+function countCard(s, out) {
+  const n = (s.stickers || 0) + (s.gifs || 0);
+  if (n < 3) return;
+  const ppl = s.people.filter(p => (p.stickers || 0) + (p.gifs || 0) > 0).sort((a, b) => (b.stickers + b.gifs) - (a.stickers + a.gifs)).slice(0, s.isGroup ? 4 : 2);
+  const max = Math.max(1, ...ppl.map(p => p.stickers + p.gifs)), top = ppl[0];
+  const head = RO(`${first(top.name)} speaks fluent sticker.`, `${first(top.name)} sends the most stickers.`, `${first(top.name)} has run out of words.`);
+  out.push(['stickers & gifs', `${es('🎭', 'right:30px;top:170px;font-size:60px', 8, .3)}<h3 class="pop">${esc(head)}</h3><div class="big pop" style="--d:.2s">${fmt(n)}</div><div class="sub pop" style="--d:.3s">${fmt(s.stickers || 0)} sticker${s.stickers === 1 ? '' : 's'} and ${fmt(s.gifs || 0)} GIF${s.gifs === 1 ? '' : 's'} sent in ${esc(yl(s))}.</div><div class="rows">${ppl.map((p, i) => `<div class="row pop" style="--d:${.4 + i * .1}s"><div class="nm"><b>${esc(first(p.name))}</b><span>${[p.stickers ? `${fmt(p.stickers)} sticker${p.stickers === 1 ? '' : 's'}` : '', p.gifs ? `${fmt(p.gifs)} GIF${p.gifs === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ')}</span></div><div class="meter"><i style="width:${Math.max(4, (p.stickers + p.gifs) / max * 100)}%"></i></div></div>`).join('')}</div>${s.redacted ? '' : '<div class="pill pop" style="--d:.8s;margin-top:14px;font-size:13px;align-self:flex-start">Export with media to see your actual top stickers</div>'}`, 'media']);
+}
 // ---------- cards ----------
 const G = [
   ['linear-gradient(160deg,#7b2ff7,#f107a3)', '#fff'],
@@ -1290,7 +1331,7 @@ function makeStickers(s) {
 function build(year) {
   current = YapCore.stats(msgs, year);
   current.media = mediaStats(current.year);
-  setTimeout(saveRecap, 0);
+  setTimeout(() => { saveRecap(); renderInc(); }, 0);
   cards = makeCards(current);
   stickers = makeStickers(current);
   $('chatTitle').textContent = current.isGroup ? (chatName || 'Your group chat') : `${first(current.people[0].name)} & ${current.people[1] ? first(current.people[1].name) : ''}`;
@@ -1483,6 +1524,8 @@ function openStory(i, sphereFirst) {
   guessed = {};
   $('story').hidden = false; document.body.style.overflow = 'hidden';
   $('bars').innerHTML = cards.map(() => '<i><b></b></i>').join('');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  $('sframe').setAttribute('tabindex', '-1'); $('sframe').focus({ preventScroll: true });
   if (sphereFirst && cards.length > 1) openHub(); else show(i);
 }
 function closeStory() { if (histView) setTimeout(() => { if ($('story').hidden) { histView = false; applyMe(); showHistory(); } }, 0); closeHub(); cancelAnimationFrame(introRaf); $('orbx').hidden = true; if (giftView && $('giftIntro').hidden) { $('giftIntro').hidden = false; $('gOpen').textContent = 'Watch again ▶'; } $('story').hidden = true; $('guess').hidden = true; document.body.style.overflow = ''; $('story').classList.remove('paused'); }
@@ -1744,7 +1787,7 @@ function idb(mode, fn) {
   });
 }
 // Keeps the most-used stickers (not the whole export) so they survive the trip to checkout.
-function stashMedia() { const c = new Map(); for (const m of msgs || []) if (m.mk) c.set(m.mk, (c.get(m.mk) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1]).slice(0, 40).filter(([k]) => mediaLib.has(k)).map(([k]) => [k, { kind: mediaLib.get(k).kind, blob: mediaLib.get(k).blob }]); }
+function stashMedia() { const c = new Map(); for (const m of msgs || []) if (m.mk) c.set(m.mk, (c.get(m.mk) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1]).slice(0, 40).filter(([k]) => mediaLib.has(k)).map(([k]) => [k, Object.assign({}, mediaLib.get(k), { url: mediaLib.get(k).remote ? mediaLib.get(k).url : undefined })]); }
 const stash = v => idb('readwrite', st => st.put(v, 'chat'));
 const unstash = () => idb('readonly', st => st.get('chat'));
 const dropStash = () => idb('readwrite', st => st.delete('chat')).catch(() => {});
@@ -1763,6 +1806,7 @@ function applyMe() {
   stickersOwned = unlocked;
   renderAcct();
   $('histBtn').hidden = !(me && !CONFIG.demo) || giftView;
+  renderInc();
   if (!me && !$('hist').hidden) { $('hist').hidden = true; $('home').hidden = false; $('how').hidden = false; setView('home'); }
 }
 function rebuild() { if (msgs && current && !giftView) { const keep = $('paneStk').hidden; build(current.year); tab(!keep); } if (!$('sheet').hidden) renderSheet(); }
@@ -1795,10 +1839,12 @@ async function initAuth() {
   sbc = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const { data } = await sbc.auth.getSession();
   token = data && data.session ? data.session.access_token : null;
+  syncInc(data && data.session);
   await refreshMe();
   window.addEventListener('focus', () => { if (!token) sbc.auth.getSession().then(({ data }) => { if (data && data.session && !token) sbc.auth.refreshSession(); }); });
   sbc.auth.onAuthStateChange((ev, session) => {
     const t = session ? session.access_token : null;
+    syncInc(session);
     if (t === token) return;
     const wasOut = !token; token = t;
     refreshMe().then(() => { if (wasOut && t) { closeModal('auth'); toast(me && me.plan === 'free' && me.recaps === CONFIG.prices.free ? `You're in! ${CONFIG.prices.free} free recaps are yours 🎉` : 'Signed in ✨'); afterSignIn(); } });
@@ -1823,7 +1869,7 @@ function openAcct() {
     <dt>Animated cards</dt><dd>${me.anim ? '✅' : '—'}</dd>
     <dt>Gift links</dt><dd>${me.pass ? 'Unlimited' : me.gifts ? `${me.gifts} left` : `₹${P.gift} each`}</dd>
     <dt>Posters</dt><dd>${me.pass ? 'Unlimited' : me.posters ? `${me.posters} left` : `₹${P.poster} each`}</dd>
-  </dl><div class="btns">${me.pass || CONFIG.demo ? '' : `<button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`}<button class="ghost" id="acctHist" type="button">📚 My recaps</button><button class="ghost" id="signOut" type="button">Sign out</button></div>`;
+  </dl><div class="btns">${me.pass || CONFIG.demo ? '' : `<button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`}<button class="ghost" id="acctHist" type="button">📚 My recaps</button><button class="ghost" id="acctInc" type="button">${prefs.incognito ? '🕶️ Incognito on · turn off' : '🕶️ Go incognito'}</button><button class="ghost" id="signOut" type="button">Sign out</button></div>`;
   openModal('acctBox');
 }
 let modalFrom = null;
@@ -1911,7 +1957,7 @@ async function startCheckout(kind) {
 async function restoreChat(plan) {
   let saved = null;
   try { saved = await unstash(); } catch (e) {}
-  if (saved && saved.msgs) { setMedia(saved.media ? new Map(saved.media.map(([k, v]) => [k, { kind: v.kind, blob: v.blob }])) : null); load(saved.msgs, saved.name, saved.source, false, saved.year, saved.sample); tab(plan === 'mstickers'); return true; }
+  if (saved && saved.msgs) { setMedia(saved.media ? new Map(saved.media) : null); load(saved.msgs, saved.name, saved.source, false, saved.year, saved.sample); tab(plan === 'mstickers'); return true; }
   return false;
 }
 async function resume() {
@@ -2068,6 +2114,7 @@ document.addEventListener('click', e => {
   if (b.id === 'giftBtn') return openGiftBox();
   if (b.id === 'posterBtn') return makePoster(b);
   if (b.id === 'lbBtn') return shareBoard(b);
+  if (b.id === 'acctInc') { setIncognito(!prefs.incognito); return openAcct(); }
   if (b.id === 'acctHist') { closeModal('acctBox'); return showHistory(); }
   if (b.id === 'signOut') { closeModal('acctBox'); if (sbc) sbc.auth.signOut(); return; }
 });
@@ -2154,12 +2201,12 @@ function toSaved(s) {
   return d;
 }
 async function saveRecap() {
-  if (!me || CONFIG.demo || giftView || histView || !msgs || !current || !unlocked || !chatFp || chatFp === 'sample') return;
+  if (prefs.incognito || !me || CONFIG.demo || giftView || histView || !msgs || !current || !unlocked || !chatFp || chatFp === 'sample') return;
   const key = chatFp + '|' + current.year;
   if (savedKeys.has(key)) return;
   savedKeys.add(key);
   const r = await api('/api/recaps', { action: 'save', fp: chatFp, title: chatTitleOf(current), source, data: toSaved(current) });
-  if (!r.httpOk) savedKeys.delete(key);
+  if (!r.httpOk) savedKeys.delete(key); else { savedIds.set(key, r.id); renderInc(); }
 }
 let histList = [], histConfirm = null;
 async function showHistory() {
@@ -2215,6 +2262,45 @@ $('histBody').addEventListener('click', async e => {
 });
 $('histBtn').addEventListener('click', showHistory);
 $('histBack').addEventListener('click', () => { $('hist').hidden = true; if (msgs) { $('studio').hidden = false; setView('studio'); rebuild(); } else { $('home').hidden = false; $('how').hidden = false; setView('home'); } });
+
+// ---------- incognito: while it is on, nothing is saved to My recaps ----------
+function syncInc(session) {
+  const v = session && session.user && session.user.user_metadata ? session.user.user_metadata.incognito : undefined;
+  if (typeof v === 'boolean' && v !== prefs.incognito) { prefs.incognito = v; savePrefs(); renderInc(); }
+}
+function setIncognito(on) {
+  prefs.incognito = !!on; savePrefs(); renderInc();
+  if (sbc && token) sbc.auth.updateUser({ data: { incognito: prefs.incognito } }).catch(() => {});
+  toast(prefs.incognito ? '🕶️ Incognito on. Nothing new is saved until you turn it off.' : 'Incognito off. New chats save to My recaps again.');
+  if (!prefs.incognito) saveRecap();
+}
+function renderInc() {
+  const signed = !!(me && !CONFIG.demo) && !giftView, on = prefs.incognito;
+  const b = $('incBtn'); if (b) { b.hidden = !signed; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '🕶️ Incognito' : '🕶️'; b.title = on ? 'Incognito is on: nothing is saved. Tap to turn off.' : 'Go incognito: stop saving recaps'; }
+  const key = current && chatFp ? chatFp + '|' + current.year : '', was = key && savedIds.get(key);
+  const n = $('incNote');
+  if (n) {
+    n.hidden = !signed || histView || !msgs || chatFp === 'sample';
+    n.className = 'incnote' + (on ? ' on' : '');
+    n.innerHTML = on
+      ? `🕶️ Incognito is on. This chat isn't saved to My recaps.${was ? ` It was saved before you switched. <button class="ghost" data-incdel type="button">Delete that copy</button>` : ''}<button class="ghost" data-incoff type="button">Turn off</button>`
+      : (unlocked ? `📚 ${was ? 'Saved to My recaps' : 'This chat saves to My recaps'} (names, numbers and emojis only).` : '📚 Unlocked chats save to My recaps.') + ' <button class="ghost" data-incon type="button">🕶️ Go incognito</button>';
+  }
+  const n2 = $('incNote2');
+  if (n2) { n2.className = 'incnote' + (on ? ' on' : ''); n2.innerHTML = on ? '🕶️ Incognito is on: new chats are not saved. <button class="ghost" data-incoff type="button">Turn off</button>' : '🕶️ Want a chat to stay off this list? <button class="ghost" data-incon type="button">Go incognito</button>'; }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-incon],[data-incoff],[data-incdel]'); if (!b) return;
+  if (b.hasAttribute('data-incon')) return setIncognito(true);
+  if (b.hasAttribute('data-incoff')) return setIncognito(false);
+  const key = chatFp + '|' + current.year, id = savedIds.get(key);
+  if (!id) return;
+  b.disabled = true;
+  const r = await api('/api/recaps', { action: 'delete', id });
+  if (!r.httpOk) { b.disabled = false; return toast("Couldn't delete. Try again."); }
+  savedIds.delete(key); renderInc(); toast('Deleted from My recaps.');
+});
+$('incBtn').addEventListener('click', () => setIncognito(!prefs.incognito));
 
 // ---------- landing page (Signal look) ----------
 function heroOrb() {
