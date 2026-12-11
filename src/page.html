@@ -16,15 +16,12 @@
 :root[data-mode=light]{color-scheme:light;--bg:#fff8ee;--ink:#1d1724;--lime:#2f8f2f}
 :root[data-theme=funk][data-mode=dark]{--bg:#111}
 :root[data-theme=funk][data-mode=light]{--bg:#fff1dc}
-:root[data-theme=gaming][data-mode=dark]{--bg:#070a12;--ink:#c8ffd0}
-:root[data-theme=gaming][data-mode=light]{--bg:#e3ebc4;--ink:#0f380f}
 :root[data-theme=chat][data-mode=dark]{--bg:#0b141a}
 :root[data-theme=chat][data-mode=light]{--bg:#f0ebe3}
 :root[data-theme=scrap][data-mode=dark]{--bg:#2a241c;--ink:#f3e9d2}
 :root[data-theme=scrap][data-mode=light]{--bg:#f3e9d2;--ink:#3b2f22}
 :root[data-theme=lofi][data-mode=dark]{--bg:#17132e;--ink:#ede9ff}
 :root[data-theme=lofi][data-mode=light]{--bg:#f6e7f0;--ink:#2e2760}
-:root[data-theme=gaming] body{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 :root[data-theme=funk] h1{font-style:italic;text-transform:uppercase}
 :root[data-theme=scrap] :is(h1,h2){font-family:"Bradley Hand","Segoe Print","Chalkboard SE","Comic Sans MS",cursive}
 :root[data-theme=lofi] :is(h1,h2){font-family:Georgia,"Iowan Old Style",serif;font-weight:700}
@@ -42,6 +39,7 @@ button:disabled{opacity:.55;cursor:wait}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Doto:wght@600;900&family=Space+Grotesk:wght@400;500;700&family=Silkscreen:wght@400;700&family=VT323&family=Bagel+Fat+One&family=DM+Sans:wght@400;700&family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -51,67 +49,87 @@ button:disabled{opacity:.55;cursor:wait}
 .hbtns{display:flex;gap:8px}.hbtns button{min-height:40px;padding:8px 14px;font-size:15px;white-space:nowrap}
 @media(max-width:440px){.hbtns .modeName{display:none}.logo{font-size:17px;padding:3px 11px}.hbtns{gap:6px}.hbtns button{padding:8px 11px}}
 .top small{color:var(--soft);font-weight:600}
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(12px,4vw,44px) clamp(24px,4vw,48px)}
-.hero h1{font-size:clamp(38px,6.2vw,62px)}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ff4fa3,#ffd23f,#4cc9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{font-size:18px;max-width:36ch;margin:18px 0 24px;color:var(--soft)}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
-.cta .btn.up{background:linear-gradient(135deg,#ff4fa3,#ff8a3d);color:#fff;font-size:18px;padding:12px 24px}
-.drop{border:2px dashed var(--line);border-radius:20px;padding:16px;margin-top:18px;font-weight:700;text-align:center;color:var(--soft)}
-.drop.over{border-color:var(--sun);color:var(--ink);background:var(--panel)}
-.lock-note{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-weight:700;font-size:15px;max-width:42ch}
-.lock-note b{color:var(--lime)}
-#err{color:#ff8fb0;font-weight:800;margin:12px 0 0;min-height:1.5em}
-.fan{position:relative;height:clamp(320px,44vw,460px)}
-.mini{position:absolute;left:50%;top:50%;width:clamp(150px,18vw,200px);aspect-ratio:9/16;border-radius:22px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;font-weight:900;box-shadow:0 20px 40px rgb(0 0 0/.45);overflow:hidden}
-.mini::before{content:"";position:absolute;left:10px;right:10px;top:8px;height:3px;border-radius:3px;background:rgb(255 255 255/.55)}
-.mini b{font-size:clamp(30px,3.6vw,44px);line-height:1}
-.mini span{font-size:13px;font-weight:800;opacity:.9}
-.mini.m1{background:linear-gradient(160deg,#00c6ff,#0072ff);transform:translate(-118%,-46%) rotate(-10deg)}
-.mini.m2{background:linear-gradient(160deg,#7b2ff7,#f107a3);transform:translate(-50%,-54%) rotate(2deg);z-index:2}
-.mini.m3{background:linear-gradient(160deg,#ffe000,#ff7a00);color:#2a1600;transform:translate(16%,-44%) rotate(11deg);align-items:flex-end;text-align:right}
-.floaty{position:absolute;font-size:44px;z-index:3;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 10px rgb(0 0 0/.4));animation:bob 4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-10px) rotate(6deg)}}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.fan{order:-1;height:300px}.hero p{max-width:none}.mini{width:136px}.mini.m1{transform:translate(-120%,-46%) rotate(-10deg)}.mini.m3{transform:translate(20%,-44%) rotate(11deg)}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,40px);align-items:center;padding-block:clamp(20px,5vw,60px) clamp(24px,4vw,40px)}
+.eyebrow{margin:0 0 18px;font-size:14px;font-weight:700;letter-spacing:.24em}
+.dot{font-family:'Doto',ui-monospace,monospace;font-weight:900;letter-spacing:-.02em}
+.hero h1{font-size:clamp(46px,5.8vw,86px);line-height:.92}
+.hero .lede{font-size:clamp(17px,1.6vw,21px);line-height:1.45;max-width:470px;margin:26px 0 0;color:var(--soft)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.cta .btn.up,.cta #sample{font-size:18px;padding:16px 28px;min-height:56px}
+.cta .btn.up{background:var(--hot2,var(--ink));color:var(--hotInk,var(--bg))}
+.drop{border:2px dashed var(--line);border-radius:20px;padding:14px;margin-top:18px;font-weight:700;text-align:center;color:var(--soft)}
+.drop.over{border-color:#FF5F14;color:var(--ink);background:var(--panel)}
+#err{color:var(--errc,#ff8fb0);font-weight:800;margin:12px 0 0;min-height:1.5em}
+.orbstage{position:relative;height:clamp(340px,42vw,560px);perspective:900px;--R:clamp(140px,16vw,230px)}
+.orb3{position:absolute;left:50%;top:50%;transform-style:preserve-3d;animation:orbspin 26s linear infinite}
+@keyframes orbspin{from{transform:rotateX(-14deg) rotateY(0)}to{transform:rotateX(-14deg) rotateY(360deg)}}
+.orb3 i{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font:normal 900 12px/1 'Doto',ui-monospace,monospace}
+.orbcore{position:absolute;left:50%;top:50%;width:clamp(140px,14vw,200px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--hot2,var(--ink));color:var(--hotInk,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;animation:corepulse 3.2s ease-in-out infinite}
+.orbcore b{font:900 clamp(34px,3.6vw,50px)/1 'Doto',ui-monospace,monospace}
+.orbcore span{font-size:12px;letter-spacing:.2em;margin-top:6px;font-weight:600}
+@keyframes corepulse{50%{transform:translate(-50%,-50%) scale(1.05)}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.orbstage{order:-1;height:270px;--R:108px;margin-bottom:-10px}.orbcore{width:128px}.orbcore b{font-size:30px}.hero .lede{max-width:none;margin-top:18px}.cta{margin-top:22px}}
+@media(pointer:coarse){.drop{display:none}}
+.how{padding-bottom:clamp(40px,6vw,80px);padding-top:clamp(30px,6vw,80px)}
+.howg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.howg>div{background:var(--card,var(--panel));border-radius:28px;padding:26px}
+.howg .num{font:900 64px/1 'Doto',ui-monospace,monospace}
+.howg h3{font-size:22px;margin:14px 0 6px;font-weight:700;letter-spacing:0;font-family:inherit}
+.howg p{margin:0;color:var(--soft);font-size:16px;line-height:1.5}
+.mpills{display:flex;flex-wrap:wrap;gap:14px}
+.mpills button{border-radius:999px;padding:14px 24px;font:900 clamp(18px,2vw,26px)/1 'Doto',ui-monospace,monospace;min-height:52px}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:72px}
+.prices>div{background:var(--card,var(--panel));border-radius:28px;padding:26px;display:flex;flex-direction:column;gap:8px}
+.prices small{font-size:14px;font-weight:700;letter-spacing:.2em}
+.prices b{font-size:clamp(40px,4.6vw,62px);line-height:1}
+.prices span{color:var(--soft)}
+.prices .pass{background:#D59BF6;color:#16130F}.prices .pass span{color:#16130F}
+.ticker{margin-top:72px;border-top:2px solid var(--line2,var(--line));padding-top:18px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:clamp(20px,3vw,34px);line-height:1}
+@media(max-width:820px){.howg,.prices{grid-template-columns:1fr}}
+/* SIGNAL: the landing page look. Grey and signal orange by day, warm black by night, dotted paper, dot-matrix type. */
+:root[data-view=home][data-mode=light]{--bg:#BCBCBC;--ink:#16130F;--soft:#3B352E;--panel:#FFFFFF;--line:rgb(22 19 15/.35);--line2:#16130F;--card:#F4F1EA;--hot2:#16130F;--hotInk:#F4F1EA;--sdot:rgb(22 19 15/.18);--errc:#9b1c1c;color-scheme:light}
+:root[data-view=home][data-mode=dark]{--bg:#16130F;--ink:#F4F1EA;--soft:#C9C2B6;--panel:#2A2520;--line:rgb(244 241 234/.3);--line2:#F4F1EA;--card:#221E1A;--hot2:#FF5F14;--hotInk:#16130F;--sdot:rgb(244 241 234/.14);--errc:#ff9b7a;color-scheme:dark}
+:root[data-view=home] body{font-family:'Space Grotesk',system-ui,sans-serif;background:radial-gradient(var(--sdot) 1.2px,transparent 1.4px) 0 0/22px 22px,linear-gradient(180deg,var(--bg) 0,var(--bg) 640px,#FF5F14 1050px,var(--bg) 1500px,var(--bg) 100%)}
+:root[data-view=home] :is(h1,h2){font-family:'Doto',ui-monospace,monospace;font-style:normal;text-transform:none}
+:root[data-view=home] .logo{font-family:'Doto',ui-monospace,monospace;background:var(--hot2);color:var(--hotInk);box-shadow:none;transform:none;padding:8px 16px}
+:root[data-view=home] .hbtns button.ghost{background:var(--panel);border:0}
+:root[data-view=home] #acct{background:#D59BF6;color:#16130F}
 </style>
 <header class="wrap top"><span class="logo">yap report</span><div class="hbtns"><button class="ghost" id="ldBtn" type="button" aria-label="Switch light or dark">🌙</button><button class="ghost" data-sheet type="button">🎨 <span class="modeName">Mode</span></button><button class="hot" id="acct" type="button">Sign in</button></div></header>
 <section class="wrap hero" id="home">
-  <div>
-    <h1>Your chat's year, as <em>stories and stickers.</em></h1>
-    <p>Tap through your recap: who yaps more, your emoji language, 2am talks, streaks, and the funniest thing anyone said. Then turn it into stickers.</p>
+  <div class="hcopy">
+    <p class="eyebrow">WHATSAPP + INSTAGRAM RECAPS</p>
+    <h1 class="dot">YOUR CHAT,<br>DECODED.</h1>
+    <p class="lede">Drop a chat export. Get a story of who yaps, who ghosts and who texts at 2 am, plus stickers of your funniest moments. Your chat never leaves your phone.</p>
     <div class="cta">
       <label class="btn up" for="file">Upload a chat</label>
       <input id="file" type="file" accept=".txt,.zip,.json,text/plain,application/zip,application/json" hidden>
-      <button class="ghost" id="sample" type="button">Try a sample chat</button>
+      <button class="ghost" id="sample" type="button">Try a sample</button>
     </div>
     <div class="drop" id="drop">or drop a WhatsApp .txt / .zip, or an Instagram .zip / .json here</div>
-    <div class="lock-note"><span>🔒</span><span><b>Your chat never leaves your phone.</b> Everything is counted right here on this page. Nothing is uploaded.</span></div>
     <p id="err" role="alert"></p>
   </div>
-  <div class="fan" aria-hidden="true">
-    <div class="mini m1"><span>emoji language</span><b>😂 ❤️</b><span>1,369 × 😂</span></div>
-    <div class="mini m2"><span>2026 in yaps</span><b>14,815</b><span>messages · 341 days</span></div>
-    <div class="mini m3"><span>funniest moment</span><b style="font-size:clamp(18px,2.2vw,24px)">"i set off the fire alarm making maggi"</b><span>sample</span></div>
-    <span class="floaty" style="left:4%;top:8%">✨</span><span class="floaty" style="right:2%;top:14%;animation-delay:-1.3s">💬</span><span class="floaty" style="left:12%;bottom:4%;animation-delay:-2.4s">🔥</span><span class="floaty" style="right:10%;bottom:8%;animation-delay:-.7s">😂</span>
+  <div class="orbstage" aria-hidden="true">
+    <div class="orb3" id="heroOrb"></div>
+    <div class="orbcore"><b>14,815</b><span>TEXTS · SAMPLE</span></div>
   </div>
 </section>
 
-<style>
-.how{padding-bottom:clamp(28px,5vw,56px)}
-.how h2{font-size:24px;margin-bottom:14px}
-.howg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.howg div{border:1px solid var(--line);border-radius:20px;padding:16px 18px;background:var(--panel)}
-.howg h3{font-size:18px;margin-bottom:6px}
-.howg ol{margin:0;padding-left:20px;color:var(--soft)}
-@media(max-width:820px){.howg{grid-template-columns:1fr}}
-</style>
-<section class="wrap how" id="how" aria-label="How to export a chat">
-  <h2>How to get your chat file</h2>
+<section class="wrap how" id="how" aria-label="How it works">
+  <p class="eyebrow">HOW IT WORKS</p>
   <div class="howg">
-    <div><h3>WhatsApp · Android</h3><ol><li>Open the chat, tap ⋮</li><li>More → Export chat</li><li>Choose Without media</li><li>Upload the .txt here</li></ol></div>
-    <div><h3>WhatsApp · iPhone</h3><ol><li>Open the chat, tap the name</li><li>Export Chat → Without Media</li><li>Save to Files</li><li>Upload the .zip here</li></ol></div>
-    <div><h3>Instagram</h3><ol><li>Settings → Accounts Centre → Your information and permissions</li><li>Download your information → Messages</li><li>Format: <b>JSON</b></li><li>Upload the .zip, then pick a chat</li></ol></div>
+    <div><div class="num">01</div><h3>Export your chat</h3><p><b>WhatsApp:</b> open the chat → ⋮ (or tap the name) → Export chat. Pick <b>Include media</b> to get your top stickers and GIFs too.<br><b>Instagram:</b> Accounts Centre → Download your information → Messages, format <b>JSON</b>.</p></div>
+    <div><div class="num">02</div><h3>Drop it here</h3><p>The .txt, .zip or .json. It's read on your phone. Nothing is uploaded, ever.</p></div>
+    <div><div class="num">03</div><h3>Watch, save, send</h3><p>Story cards, a sticker pack made from your chat and a link to send straight to the group.</p></div>
   </div>
+  <p class="eyebrow" style="margin-top:72px">PICK A MODE</p>
+  <div class="mpills" id="mpills"></div>
+  <div class="prices" id="pricing">
+    <div><small>FREE</small><b class="dot" id="pFree">3 CHATS</b><span>when you sign up. Every card + stickers.</span></div>
+    <div><small>ONE MORE</small><b class="dot" id="pOne">₹29</b><span id="pOneS">a chat. Modes from ₹29, yours forever.</span></div>
+    <div class="pass"><small>YAP PASS</small><b class="dot" id="pPass">₹299/YR</b><span>Unlimited chats, all modes, gifts and posters.</span></div>
+  </div>
+  <div class="ticker dot"><span>STORIES</span><span>·</span><span>STICKERS</span><span>·</span><span>9 MODES</span><span>·</span><span>GIFT LINKS</span></div>
 </section>
 
 <style>
@@ -265,6 +283,16 @@ button:disabled{opacity:.55;cursor:wait}
 .sbar .ic{width:44px;padding:0;font-size:20px}
 .sbar .ic[aria-pressed=false]{opacity:.45}
 .confetti{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.orbx{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;border-radius:24px}
+.hub{position:absolute;inset:0;z-index:5;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.hub canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.hub .htop{position:relative;margin:34px 0 0;font:700 calc(12px * var(--ss,1))/1 'Space Grotesk',system-ui,sans-serif;letter-spacing:.2em;pointer-events:none}
+.hub .hlab{position:absolute;left:0;right:0;bottom:calc(60px * var(--ss,1));text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 20px;pointer-events:none}
+.hub .hlab span{font:900 calc(15px * var(--ss,1))/1 'Doto',ui-monospace,monospace}
+.hub .hlab b{font:900 calc(34px * var(--ss,1))/1 'Doto',ui-monospace,monospace;letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance}
+.hub .hlab small{font-size:calc(13px * var(--ss,1));opacity:.7;max-width:26ch}
+.hub .htip{position:absolute;left:50%;top:60%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:calc(15px * var(--ss,1));min-height:40px;white-space:nowrap;animation:tipbob 1s ease-in-out infinite;z-index:2}
+@keyframes tipbob{50%{transform:translate(-50%,-8px)}}
 .guess{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:linear-gradient(160deg,#ff4fa3,#7b2ff7);color:#fff;border-radius:24px}
 .guess h3{font-size:30px}
 .guess p{margin:0;font-weight:700;opacity:.9}
@@ -279,9 +307,11 @@ button:disabled{opacity:.55;cursor:wait}
     <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
     <div class="tap l" id="tapL"></div><div class="tap r" id="tapR"></div>
     <div class="guess" id="guess" hidden></div>
+    <canvas class="orbx" id="orbx" hidden aria-hidden="true"></canvas>
+    <div class="hub" id="hub" hidden><canvas id="hubCv" aria-label="Pick a card"></canvas><p class="htop" id="hubTop"></p><div class="hlab"><span id="hubNum"></span><b id="hubName"></b><small>Tap the big sphere to open it, or any small one to jump there.</small></div><button class="htip" id="hubTip" type="button" hidden>👆 Tap to open this card</button></div>
     <button class="sx" id="sClose" type="button" aria-label="Close story">×</button>
   </div>
-  <div class="sbar"><button class="ghost ic" data-sheet type="button" aria-label="Change mode" title="Change mode">🎨</button><button class="ghost ic" id="sShuffle" type="button" aria-label="Shuffle mode" title="Shuffle mode (or shake your phone)">🎲</button><button class="ghost ic" id="sGuess" type="button" aria-label="Guess before you see" title="Guess before you see">🎯</button><button class="ghost ic" id="sSound" type="button" aria-label="Sound" title="Sound">🔇</button><button class="ghost ic" id="sShare" type="button" aria-label="Send to the chat" title="Send to the chat">📤</button><button class="ghost ic" id="sVid" type="button" aria-label="Save as video" title="Save as video">🎬</button><button class="ghost" id="sSave" type="button">Save this card</button><button id="sPack" type="button">Stickers →</button></div>
+  <div class="sbar"><button class="ghost ic" id="sHub" type="button" aria-label="All cards" title="All cards">🔮</button><button class="ghost ic" data-sheet type="button" aria-label="Change mode" title="Change mode">🎨</button><button class="ghost ic" id="sShuffle" type="button" aria-label="Shuffle mode" title="Shuffle mode (or shake your phone)">🎲</button><button class="ghost ic" id="sGuess" type="button" aria-label="Guess before you see" title="Guess before you see">🎯</button><button class="ghost ic" id="sSound" type="button" aria-label="Sound" title="Sound">🔇</button><button class="ghost ic" id="sShare" type="button" aria-label="Send to the chat" title="Send to the chat">📤</button><button class="ghost ic" id="sVid" type="button" aria-label="Save as video" title="Save as video">🎬</button><button class="ghost" id="sSave" type="button">Save this card</button><button id="sPack" type="button">Stickers →</button></div>
 </div>
 
 <style>
@@ -381,9 +411,19 @@ select{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 1
 .locked{align-items:center;justify-content:center;text-align:center;gap:14px}
 .locked h3{margin:0}
 .locked p{margin:0;font-weight:800;font-size:17px;max-width:22ch}
+.mpod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:auto}
+.mstk{position:relative;display:flex;flex-direction:column;align-items:center}
+.mstk img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 8px 10px rgb(0 0 0/.3))}
+.mstk.one img{width:150px;height:150px}.mstk.one{transform:rotate(-4deg)}.mstk.three{transform:rotate(5deg)}
+.mstk b{margin-top:6px;background:#16121c;color:#fff;border-radius:999px;padding:2px 10px;font-size:15px;font-weight:900}
+.mstk.one b{font-size:22px;background:#fff;color:#16121c}
+.mgif{display:flex;gap:12px;align-items:center;margin-top:14px;background:rgb(255 255 255/.92);color:#16121c;border-radius:18px;padding:8px;font-weight:800;font-size:14px}
+.mgif video{width:86px;height:86px;object-fit:cover;border-radius:12px;background:#000;flex:none}
+.mgif b{display:block;font-size:26px;font-weight:900}
+.stk .rstk{width:340px;height:340px;object-fit:contain;display:block}
 /* pop-in animation only while playing in the story */
-.play .pop{animation:pop .55s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--d,0s)}
-.play .es{animation:pop .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--d,.3s)}
+.play .pop{animation:pop .55s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--d,0s) + var(--intro,0s))}
+.play .es{animation:pop .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--d,.3s) + var(--intro,0s))}
 @keyframes pop{from{opacity:0;transform:translateY(18px) scale(.85) rotate(var(--r,0deg))}}
 /* Stickers: 512×512 transparent */
 .stk{width:512px;height:512px;position:relative;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -456,25 +496,119 @@ select{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 1
 .play .burst{animation:spin .7s cubic-bezier(.2,1.6,.4,1) both .2s}
 @keyframes spin{from{transform:rotate(-180deg) scale(0)}}
 
-/* GAMING: pixel HUD. Meters become HP bars, every card is a level, footer counts XP */
-:root[data-theme=gaming] .card{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;border-radius:8px;box-shadow:inset 0 0 0 4px var(--ci),inset 0 0 0 8px var(--gb);text-transform:uppercase;--mi:var(--ci);--mt:transparent}
-:root[data-theme=gaming] .card h3{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
-:root[data-theme=gaming] .card .big{font-size:72px;letter-spacing:-.07em;text-shadow:4px 4px 0 rgb(0 0 0/.3)}
-:root[data-theme=gaming] .card .sub{font-size:15px}
-:root[data-theme=gaming] .card .kick{background:var(--ci);color:var(--gb);border-radius:0;transform:none;font-size:12px}
-:root[data-theme=gaming] .card :is(.emo div,.chips span,.aw div,.months div,.pill){background:transparent;color:inherit;border:2px solid currentColor;border-radius:0;box-shadow:3px 3px 0 currentColor;transform:none}
-:root[data-theme=gaming] .card .chips span:nth-child(1){background:var(--ci);color:var(--gb)}
-:root[data-theme=gaming] .card .meter{border:2px solid currentColor;border-radius:0;padding:2px;height:30px}
-:root[data-theme=gaming] .card .meter i{border-radius:0;background:repeating-linear-gradient(90deg,currentColor 0 10px,transparent 10px 14px)}
-:root[data-theme=gaming] .card .stat{border-top:2px dashed currentColor}
-:root[data-theme=gaming] .card .polaroid{background:transparent;color:inherit;border:3px solid currentColor;border-radius:0;box-shadow:6px 6px 0 rgb(0 0 0/.3);transform:none}
-:root[data-theme=gaming] .card .polaroid .ph{background:var(--ci)!important;color:var(--gb)!important;border-radius:0}
-:root[data-theme=gaming] .card .stamp{color:inherit}
+/* ARCADE (the gaming mode): cream cabinet by day, purple CRT by night. Pixel type, HP bars, a scrolling neon floor */
+:root[data-theme=gaming][data-mode=light]{--bg:#FFF6E5;--ink:#241A4A}
+:root[data-theme=gaming][data-mode=dark]{--bg:#0A0618;--ink:#E9E4FF}
+:root[data-theme=gaming] body{font-family:'VT323',ui-monospace,monospace;font-size:19px}
+:root[data-theme=gaming] :is(h1,h2){font-family:'Silkscreen',ui-monospace,monospace;font-weight:700;letter-spacing:0}
+:root[data-theme=gaming][data-mode=light] .card{--ap:#FF2E97;--ac:#00A9C7;--ag:#FFB800;--acc:#FF2E97;--floor:rgb(255 46 151/.45);--apanel:#FFFFFF}
+:root[data-theme=gaming][data-mode=dark] .card{--ap:#FF2E97;--ac:#00F0FF;--ag:#FFE600;--acc:#FFE600;--floor:rgb(255 46 151/.6);--apanel:#140D2E}
+:root[data-theme=gaming] .card{font-family:'VT323',ui-monospace,monospace;text-transform:uppercase;--mi:var(--ac);--mt:transparent}
+:root[data-theme=gaming] .card::after{content:"";position:absolute;left:-40px;right:-40px;bottom:0;height:200px;z-index:0;pointer-events:none;background-image:linear-gradient(var(--floor) 2px,transparent 2px),linear-gradient(90deg,var(--floor) 2px,transparent 2px);background-size:48px 40px;transform:perspective(300px) rotateX(55deg);transform-origin:bottom;opacity:.55}
+:root[data-theme=gaming] .card.play::after{animation:arcfloor 1.2s linear infinite}
+@keyframes arcfloor{to{background-position:0 40px}}
+:root[data-theme=gaming] .card h3{font-family:'Silkscreen',ui-monospace,monospace;font-size:23px;font-weight:700;line-height:1.15;letter-spacing:0;text-shadow:2px 2px 0 var(--ap)}
+:root[data-theme=gaming] .card .big{font-family:'Silkscreen',ui-monospace,monospace;font-weight:700;font-size:64px;letter-spacing:-.04em;color:var(--ag);text-shadow:4px 4px 0 var(--ap),8px 8px 0 var(--ci)}
+:root[data-theme=gaming] .card .sub{font-size:24px;font-weight:400;line-height:1.05}
+:root[data-theme=gaming] .card .kick{font-family:'Silkscreen',ui-monospace,monospace;background:var(--ap);color:#fff;border-radius:0;transform:none;font-size:11px;font-weight:400}
+:root[data-theme=gaming] .card .row{font-size:28px;font-weight:400}
+:root[data-theme=gaming] .card .meter{border:3px solid currentColor;border-radius:0;padding:2px;height:22px;background:transparent}
+:root[data-theme=gaming] .card .meter i{border-radius:0}
+:root[data-theme=gaming] .card .row:nth-child(2n) .meter i{background:var(--ap)}
+:root[data-theme=gaming] .card :is(.emo div,.chips span,.aw div,.months div,.pill,.mgif){background:var(--apanel);color:inherit;border:3px solid currentColor;border-radius:0;box-shadow:4px 4px 0 var(--ap);transform:none;font-weight:400}
+:root[data-theme=gaming] .card .aw div b{font-family:'Silkscreen',ui-monospace,monospace;font-size:14px}
+:root[data-theme=gaming] .card .aw div{font-size:20px}
+:root[data-theme=gaming] .card .chips span{font-size:22px}
+:root[data-theme=gaming] .card .chips span:nth-child(1){background:var(--ap);color:#fff}
+:root[data-theme=gaming] .card .stat{border-top:3px dashed currentColor;font-size:22px;font-weight:400}
+:root[data-theme=gaming] .card .stat b{font-family:'Silkscreen',ui-monospace,monospace;font-size:20px;color:var(--acc)}
+:root[data-theme=gaming] .card .polaroid{background:var(--apanel);color:inherit;border:3px solid currentColor;border-radius:0;box-shadow:6px 6px 0 var(--ap);transform:none}
+:root[data-theme=gaming] .card .polaroid .ph{background:var(--ac)!important;color:#0A0618!important;border-radius:0;font-family:'VT323',monospace;font-weight:400;font-size:26px!important}
+:root[data-theme=gaming] .card .stamp{color:var(--ap);font-family:inherit}
 :root[data-theme=gaming] .card .es{filter:none}
-:root[data-theme=gaming] .card .foot span:first-child{background:var(--ci);color:var(--gb);border-radius:0}
-:root[data-theme=gaming] .card .hud{top:16px;left:26px;right:96px;display:flex;justify-content:space-between;font-size:11px;font-weight:800;z-index:2}
-:root[data-theme=gaming] .card .ach{bottom:52px;right:22px;font-size:11px;font-weight:800;padding:4px 8px;border:2px solid currentColor;background:var(--gb);z-index:2}
+:root[data-theme=gaming] .card .foot{font-size:18px;font-weight:400;white-space:nowrap;text-transform:none}
+:root[data-theme=gaming] .card .foot span:first-child{background:var(--ap);color:#fff;border-radius:0}
+:root[data-theme=gaming] .card .hud{top:14px;left:26px;right:26px;display:flex;justify-content:space-between;font-size:20px;white-space:nowrap;z-index:2}
+:root[data-theme=gaming] .card .hud span:first-child{color:var(--ap)}:root[data-theme=gaming] .card .hud span:last-child{color:var(--acc)}
+:root[data-theme=gaming] .card .ach{bottom:54px;right:22px;font-family:'Silkscreen',monospace;font-size:11px;padding:4px 8px;border:3px solid currentColor;background:var(--apanel);z-index:2}
+:root[data-theme=gaming] .card .press{left:0;right:0;bottom:56px;text-align:center;font-family:'Silkscreen',monospace;font-size:15px;color:var(--ac);z-index:2}
+.play .press{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 .play .ach{animation:pop .5s steps(4) both 1s}
+:root[data-theme=gaming] .card .mstk b{border-radius:0;font-family:'Silkscreen',monospace;font-weight:400}
+
+/* RISO: two-ink print. Headlines printed twice, slightly off register; halftone blobs; yellow highlight stickers */
+:root[data-theme=riso][data-mode=light]{--bg:#FFF4E8;--ink:#1C2B6B}
+:root[data-theme=riso][data-mode=dark]{--bg:#151A3F;--ink:#FFF4E8}
+:root[data-theme=riso] body{font-family:'DM Sans',system-ui,sans-serif}
+:root[data-theme=riso] :is(h1,h2){font-family:'Bagel Fat One',system-ui,sans-serif;font-weight:400;letter-spacing:0;color:#0078BF;text-shadow:4px 4px 0 #FF48B0}
+:root[data-theme=riso][data-mode=light] .card{--rp:#FF48B0;--rb:#0078BF;--ry:#FFE800;--rn:#FFFFFF;--blend:multiply}
+:root[data-theme=riso][data-mode=dark] .card{--rp:#FF5FC1;--rb:#5CC8FF;--ry:#FFE800;--rn:#232A5C;--blend:screen}
+:root[data-theme=riso] .card{font-family:'DM Sans',system-ui,sans-serif;--mi:var(--rb);--mt:transparent}
+:root[data-theme=riso] .card::before,:root[data-theme=riso] .card::after{content:"";position:absolute;border-radius:50%;z-index:0;pointer-events:none}
+:root[data-theme=riso] .card::before{right:-90px;top:-70px;width:300px;height:300px;opacity:.75;background:radial-gradient(var(--rp) 2px,transparent 2.4px) 0 0/10px 10px}
+:root[data-theme=riso] .card::after{left:-90px;bottom:-90px;width:280px;height:280px;opacity:.55;background:radial-gradient(var(--rb) 2px,transparent 2.4px) 0 0/11px 11px}
+:root[data-theme=riso] .card h3{font-family:'Bagel Fat One',system-ui,sans-serif;font-weight:400;font-size:40px;line-height:.95;letter-spacing:0;color:var(--rb);text-shadow:5px 5px 0 var(--rp)}
+:root[data-theme=riso] .card .big{font-family:'Bagel Fat One',system-ui,sans-serif;font-weight:400;font-size:84px;letter-spacing:0;color:var(--rb);text-shadow:6px 6px 0 var(--rp)}
+:root[data-theme=riso] .card.play :is(h3,.big){animation:pop .55s cubic-bezier(.2,1.4,.4,1) both,wob 2.4s ease-in-out .6s infinite}
+@keyframes wob{50%{text-shadow:8px 3px 0 var(--rp)}}
+:root[data-theme=riso] .card .kick{background:transparent;color:inherit;padding:0;transform:none;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+:root[data-theme=riso] .card .sub{font-weight:700}
+:root[data-theme=riso] .card .meter{border:3px solid currentColor;padding:2px;height:26px;background:transparent}
+:root[data-theme=riso] .card .row:nth-child(2n) .meter i{background:var(--rp)}
+:root[data-theme=riso] .card :is(.emo div,.chips span,.aw div,.months div,.mgif){background:var(--rn);color:inherit;border:3px solid currentColor;border-radius:18px}
+:root[data-theme=riso] .card :is(.chips span:nth-child(1),.pill,.foot span:first-child){background:var(--ry);color:#1C2B6B;border:0;transform:rotate(-2deg)}
+:root[data-theme=riso] .card .aw div:nth-child(odd),:root[data-theme=riso] .card .emo div:nth-child(odd){transform:rotate(1.5deg)}
+:root[data-theme=riso] .card .aw div:nth-child(even){transform:rotate(-1.5deg)}
+:root[data-theme=riso] .card .stat{border-top:3px dotted currentColor}
+:root[data-theme=riso] .card .stat b{color:var(--rp)}
+:root[data-theme=riso] .card .polaroid{background:var(--rn);color:inherit;border:3px solid currentColor;border-radius:18px;box-shadow:none;transform:rotate(2deg)}
+:root[data-theme=riso] .card .polaroid .ph{background:var(--rp)!important;color:#fff!important;border-radius:12px}
+:root[data-theme=riso] .card .stamp{color:var(--rb)}
+:root[data-theme=riso] .card .mstk b{background:var(--ry);color:#1C2B6B}
+
+/* STUDIO ZINE: graph paper, giant cropped YAP lettering, the main stat as a selected object with handles, a spinning badge */
+:root[data-theme=zine][data-mode=light]{--bg:#E9E6E0;--ink:#0B0B0B}
+:root[data-theme=zine][data-mode=dark]{--bg:#0F0F10;--ink:#F3F1EC}
+:root[data-theme=zine] body{font-family:'JetBrains Mono',ui-monospace,monospace}
+:root[data-theme=zine] :is(h1,h2){font-family:'Anton',Impact,sans-serif;font-weight:400;letter-spacing:.01em;text-transform:uppercase}
+:root[data-theme=zine][data-mode=light] .card{--zc:#2D6BFF;--zci:#F3F1EC;--zh:#FF4D00;--zchip:#FFFFFF;--zbig:rgb(11 11 11/.13)}
+:root[data-theme=zine][data-mode=dark] .card{--zc:#FF4D00;--zci:#0B0B0B;--zh:#FF4D00;--zchip:#1C1C1F;--zbig:rgb(243 241 236/.12)}
+:root[data-theme=zine] .card{font-family:'JetBrains Mono',ui-monospace,monospace;--mi:var(--zh);--mt:transparent}
+:root[data-theme=zine] .card::before{content:"YAP\A YAP";white-space:pre;position:absolute;left:-26px;top:120px;font:400 240px/.82 'Anton',Impact,sans-serif;color:var(--zbig);z-index:0;pointer-events:none;letter-spacing:-.02em}
+:root[data-theme=zine] .card h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;font-size:42px;line-height:.98;letter-spacing:-.01em}
+:root[data-theme=zine] .card .big{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:84px;letter-spacing:0;line-height:1;align-self:flex-start;background:var(--zc);color:var(--zci);padding:10px 18px 6px;transform:rotate(-3deg);outline:1.5px solid var(--zh);outline-offset:6px;position:relative;margin-left:8px}
+:root[data-theme=zine] .card .big::before,:root[data-theme=zine] .card .big::after{content:"";position:absolute;width:9px;height:9px;border:1.5px solid var(--zh);background:var(--bg);border-radius:50%}
+:root[data-theme=zine] .card .big::before{left:-12px;top:-12px}:root[data-theme=zine] .card .big::after{right:-12px;bottom:-12px}
+:root[data-theme=zine] .card .kick{background:var(--zchip);color:inherit;border-radius:0;transform:none;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+:root[data-theme=zine] .card .sub{font-size:15px;font-weight:700}
+:root[data-theme=zine] .card .row{font-size:15px}
+:root[data-theme=zine] .card .meter{border:1.5px solid currentColor;border-radius:0;height:22px;padding:2px;background:var(--zchip)}
+:root[data-theme=zine] .card .meter i{border-radius:0}
+:root[data-theme=zine] .card .row:nth-child(2n) .meter i{background:#2D6BFF}
+:root[data-theme=zine] .card :is(.emo div,.chips span,.aw div,.months div,.pill,.mgif){background:var(--zchip);color:inherit;border:1.5px solid currentColor;border-radius:0;font-weight:700}
+:root[data-theme=zine] .card .chips span:nth-child(1){background:var(--zc);color:var(--zci);font-family:'Anton',Impact,sans-serif;font-weight:400}
+:root[data-theme=zine] .card .aw div b{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:21px}
+:root[data-theme=zine] .card .stat{border-top:1.5px solid currentColor;font-size:14px}
+:root[data-theme=zine] .card .stat b{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:26px}
+:root[data-theme=zine] .card .polaroid{background:var(--zchip);color:inherit;border-radius:0;box-shadow:none;outline:1.5px solid var(--zh);outline-offset:6px}
+:root[data-theme=zine] .card .polaroid .ph{background:var(--zc)!important;color:var(--zci)!important;border-radius:0;font-family:'Instrument Serif',Georgia,serif;font-weight:400}
+:root[data-theme=zine] .card .stamp{color:var(--zh)}
+:root[data-theme=zine] .card .foot{font-size:11px;font-weight:700}
+:root[data-theme=zine] .card .foot span:first-child{background:var(--zchip);color:inherit;border-radius:0}
+:root[data-theme=zine] .card .zbadge{right:14px;top:12px;width:74px;height:74px;border-radius:50%;background:#39FF14;color:#0B0B0B;display:flex;align-items:center;justify-content:center;text-align:center;font:400 12px/1 'Anton',Impact,sans-serif;z-index:2}
+.play .zbadge{animation:zrot 12s linear infinite}
+@keyframes zrot{to{transform:rotate(360deg)}}
+:root[data-theme=zine] .card .mstk b{border-radius:0;background:var(--zc);color:var(--zci)}
+/* mode-matched stickers for the new looks */
+:root[data-theme=riso] .stk.mm{font-family:'DM Sans',sans-serif}
+:root[data-theme=riso] .stk.mm :is(.bub,.badge){background:#FFF4E8!important;color:#0078BF;border:8px solid #1C2B6B;text-shadow:3px 3px 0 #FF48B0}
+:root[data-theme=riso] .stk.mm .bub{--bc:#1C2B6B!important}
+:root[data-theme=riso] .stk.mm :is(.who,.cnt){background:#FFE800;color:#1C2B6B}
+:root[data-theme=zine] .stk.mm{font-family:'JetBrains Mono',monospace}
+:root[data-theme=zine] .stk.mm :is(.bub,.badge){background:#2D6BFF!important;color:#F3F1EC;border-radius:0;outline:3px solid #FF4D00;outline-offset:10px}
+:root[data-theme=zine] .stk.mm .bub{--bc:#2D6BFF!important}
+:root[data-theme=zine] .stk.mm :is(.who,.cnt){background:#39FF14;color:#0B0B0B;border-radius:0}
 
 /* CHAT: the recap told as a conversation. data-chat picks the green chat or the gradient DM look */
 :root[data-theme=chat][data-chat=wa][data-mode=light] .card{--wall:radial-gradient(rgb(0 0 0/.06) 1px,transparent 1.5px) 0 0/14px 14px,#efe7dd;--hd:#008069;--hd-ink:#fff;--in:#fff;--in-ink:#111b21;--out:#d9fdd3;--out-ink:#111b21;--acc:#1fa855;--bar:#fff}
@@ -612,25 +746,98 @@ function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false
 
 // ---------- reading files ----------
 const IG_RE = /(?:^|\/)messages\/(?:inbox|message_requests|archived_threads|e2ee_cutover)\/([^/]+)\/message_\d+\.json$/i;
+// Text files can be UTF-8 or (from some phones) UTF-16. Look at the first bytes to tell.
+function decodeText(buf) {
+  const u = new Uint8Array(buf);
+  if (u[0] === 0xFF && u[1] === 0xFE) return new TextDecoder('utf-16le').decode(u);
+  if (u[0] === 0xFE && u[1] === 0xFF) return new TextDecoder('utf-16be').decode(u);
+  if (u.length > 3 && u[1] === 0 && u[3] === 0 && u[0] !== 0) return new TextDecoder('utf-16le').decode(u);
+  return new TextDecoder('utf-8').decode(u);
+}
+// A small zip reader that only reads the parts it needs (the file list, the chat, the stickers),
+// so a big "with media" export does not have to fit in the phone's memory.
+async function openZip(file) {
+  const rd = async (o, n) => new DataView(await file.slice(o, o + n).arrayBuffer());
+  const tailLen = Math.min(file.size, 65557 + 22), tail = await rd(file.size - tailLen, tailLen);
+  let e = -1;
+  for (let i = tailLen - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error("That zip looks damaged. Export the chat again and upload the new file.");
+  let count = tail.getUint16(e + 10, true), cdSize = tail.getUint32(e + 12, true), cdOff = tail.getUint32(e + 16, true);
+  if (cdOff === 0xFFFFFFFF || count === 0xFFFF || cdSize === 0xFFFFFFFF) {
+    const loc = e - 20;
+    if (loc >= 0 && tail.getUint32(loc, true) === 0x07064b50) {
+      const z = await rd(Number(tail.getBigUint64(loc + 8, true)), 56);
+      count = Number(z.getBigUint64(32, true)); cdSize = Number(z.getBigUint64(40, true)); cdOff = Number(z.getBigUint64(48, true));
+    }
+  }
+  const cd = await rd(cdOff, cdSize), dec = new TextDecoder('utf-8'), files = [];
+  for (let p = 0, k = 0; k < count && p + 46 <= cdSize; k++) {
+    if (cd.getUint32(p, true) !== 0x02014b50) break;
+    const flags = cd.getUint16(p + 8, true), method = cd.getUint16(p + 10, true);
+    let comp = cd.getUint32(p + 20, true), size = cd.getUint32(p + 24, true), off = cd.getUint32(p + 42, true);
+    const nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true);
+    const name = dec.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nl));
+    for (let x = p + 46 + nl; x + 4 <= p + 46 + nl + xl;) {
+      const id = cd.getUint16(x, true), len = cd.getUint16(x + 2, true);
+      if (id === 1) { let q = x + 4; if (size === 0xFFFFFFFF) { size = Number(cd.getBigUint64(q, true)); q += 8; } if (comp === 0xFFFFFFFF) { comp = Number(cd.getBigUint64(q, true)); q += 8; } if (off === 0xFFFFFFFF) off = Number(cd.getBigUint64(q, true)); }
+      x += 4 + len;
+    }
+    p += 46 + nl + xl + cl;
+    if (name.endsWith('/')) continue;
+    const ent = { name, size, dir: false, _data: { uncompressedSize: size } };
+    ent.bytes = async () => {
+      if (flags & 1) throw new Error('That zip is password protected.');
+      const h = await rd(off, 30), start = off + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+      const blob = file.slice(start, start + comp);
+      if (method === 0) return blob.arrayBuffer();
+      if (method !== 8) throw new Error('Unsupported zip.');
+      return new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+    };
+    ent.async = async type => { const buf = await ent.bytes(); return type === 'string' ? decodeText(buf) : buf; };
+    files.push(ent);
+  }
+  return files;
+}
+async function zipFiles(file) {
+  if (window.DecompressionStream) { try { return await openZip(file); } catch (e) { if (/password|damaged/.test(e.message)) throw e; } }
+  if (!window.JSZip) throw new Error('Zip support did not load. Refresh and try again.');
+  if (file.size > 400e6) throw new Error('This zip is too big for this browser. Update your browser, or export the chat "Without media".');
+  const zip = await JSZip.loadAsync(file);
+  return Object.values(zip.files).filter(f => !f.dir).map(f => Object.assign(f, { size: (f._data && f._data.uncompressedSize) || 0, bytes: () => f.async('arraybuffer') }));
+}
+const STK_RE = /(?:^|\/)(?:STK-[^/]*|\d+-STICKER-[^/]*)\.webp$/i, GIF_RE = /(?:^|\/)(?:\d+-GIF-[^/]*\.mp4|[^/]+\.gif)$/i;
+const base = n => n.split('/').pop();
+// Pick the chat out of a WhatsApp zip: the file WhatsApp names, or else whichever .txt reads as the longest chat.
+async function waFromZip(files, zipName) {
+  const txt = files.filter(f => /\.txt$/i.test(f.name) && !/__MACOSX\//.test(f.name));
+  if (!txt.length) throw new Error('No chat found inside that zip. Upload the zip WhatsApp made when you tapped Export chat.');
+  const named = txt.filter(f => /(?:^|\/)(?:_chat\.txt|WhatsApp Chat[^/]*\.txt)$/i.test(f.name));
+  let best = null;
+  for (const f of (named.length ? named : txt.sort((a, b) => b.size - a.size)).slice(0, 6)) {
+    const m = YapCore.parse(await f.async('string'));
+    if (!best || m.length > best.msgs.length) best = { msgs: m, f };
+  }
+  const media = new Map();
+  for (const f of files) if (STK_RE.test(f.name) || GIF_RE.test(f.name)) media.set(base(f.name), f);
+  return { kind: 'wa', msgs: best.msgs, name: waName(zipName) || waName(base(best.f.name)), media };
+}
 async function readUpload(file) {
   const name = file.name || '';
-  if (/\.json$/i.test(name)) {
-    const j = JSON.parse(await file.text());
+  const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+  const isZip = head[0] === 0x50 && head[1] === 0x4B;
+  if (!isZip && /\.json$/i.test(name)) {
+    const j = JSON.parse(decodeText(await file.arrayBuffer()));
     if (!j || !Array.isArray(j.messages)) throw new Error("That JSON isn't an Instagram chat. Upload the message_1.json file or the whole .zip.");
     return { kind: 'ig', msgs: YapCore.parseInstagram([j]), name: YapCore.igTitle(j) };
   }
-  if (/\.zip$/i.test(name) || (file.type || '').includes('zip')) {
-    if (!window.JSZip) throw new Error('Zip support did not load. Refresh and try again.');
-    const zip = await JSZip.loadAsync(file);
-    const files = Object.values(zip.files).filter(f => !f.dir);
+  if (isZip) {
+    const files = await zipFiles(file);
     const ig = files.filter(f => IG_RE.test(f.name));
-    if (ig.length) return { kind: 'igzip', zip, threads: groupThreads(ig) };
+    if (ig.length) return { kind: 'igzip', threads: groupThreads(ig) };
     if (files.some(f => /messages\/.*\.html$/i.test(f.name))) throw new Error('This Instagram download is in HTML format. Download it again and choose JSON.');
-    const entry = files.filter(f => /\.txt$/i.test(f.name)).sort((a, b) => (/_chat\.txt$/i.test(b.name) ? 1 : 0) - (/_chat\.txt$/i.test(a.name) ? 1 : 0))[0];
-    if (!entry) throw new Error('No chat found inside that zip.');
-    return { kind: 'wa', msgs: YapCore.parse(await entry.async('string')), name: waName(name) };
+    return waFromZip(files, name);
   }
-  return { kind: 'wa', msgs: YapCore.parse(await file.text()), name: waName(name) };
+  return { kind: 'wa', msgs: YapCore.parse(decodeText(await file.arrayBuffer())), name: waName(name) };
 }
 function waName(fileName) { const m = /WhatsApp Chat (?:with|-)\s*(.+?)\.(?:txt|zip)$/i.exec(fileName || ''); return m ? m[1].trim() : ''; }
 function groupThreads(entries) {
@@ -668,6 +875,8 @@ async function handle(file) {
       $('err').textContent = 'Reading your chat…';
       r = Object.assign({ kind: 'ig' }, await readThread(t));
     }
+    setMedia(null);
+    if (r.media && r.media.size && r.msgs.length >= 20 && r.msgs.some(m => m.file && r.media.has(m.file))) await scanMedia(r.msgs, r.media);
     load(r.msgs, r.name, r.kind === 'wa' ? 'whatsapp' : 'instagram', true);
   } catch (e) { $('err').textContent = e.message || 'Could not read that file.'; }
 }
@@ -676,11 +885,11 @@ const drop = $('drop');
 ['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => handle(e.dataTransfer.files[0]));
-$('sample').addEventListener('click', () => load(YapCore.parse(YapCore.sampleChat()), '', 'whatsapp', true, undefined, true));
+$('sample').addEventListener('click', () => setMedia(null) || load(YapCore.parse(YapCore.sampleChat()), '', 'whatsapp', true, undefined, true));
 
 function load(parsed, name, src, play, year, sample) {
   $('err').textContent = '';
-  if (!parsed || parsed.length < 20) { $('err').textContent = "That doesn't look like a chat export (or it's tiny). Check the steps below and try again."; return; }
+  if (!parsed || parsed.length < 20) { $('err').textContent = parsed && parsed.length ? `Only ${parsed.length} message${parsed.length === 1 ? '' : 's'} found. Pick a chat with at least 20 messages.` : "We couldn't find any messages in that file. Upload the file WhatsApp made when you tapped Export chat (.txt or .zip), or an Instagram .zip / .json."; return; }
   msgs = parsed; chatName = name || ''; source = src;
   chatFp = sample ? 'sample' : null; applyMe();
   if (!sample) fingerprint(parsed).then(fp => { if (msgs === parsed) { chatFp = fp; applyMe(); rebuild(); } }).catch(() => {});
@@ -689,13 +898,74 @@ function load(parsed, name, src, play, year, sample) {
   $('year').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('') + '<option value="all">All time</option>';
   const y = year != null ? year : years[0];
   $('year').value = String(y);
-  $('home').hidden = true; $('how').hidden = true; $('studio').hidden = false;
+  $('home').hidden = true; $('how').hidden = true; $('studio').hidden = false; setView('studio');
   build(y);
-  if (play) openStory(0);
+  if (play) openStory(0, true);
 }
 $('year').addEventListener('change', e => build(e.target.value === 'all' ? 'all' : +e.target.value));
-$('again').addEventListener('click', () => { msgs = null; chatFp = null; current = null; $('studio').hidden = true; $('home').hidden = false; $('how').hidden = false; $('file').value = ''; window.scrollTo({ top: 0, behavior: 'smooth' }); });
-$('replay').addEventListener('click', () => openStory(0));
+$('again').addEventListener('click', () => { setMedia(null); setView('home'); msgs = null; chatFp = null; current = null; $('studio').hidden = true; $('home').hidden = false; $('how').hidden = false; $('file').value = ''; window.scrollTo({ top: 0, behavior: 'smooth' }); });
+$('replay').addEventListener('click', () => openStory(0, true));
+
+// ---------- stickers and GIFs from a "with media" export ----------
+// The files are read on this phone only. Identical stickers share the same bytes, so we count them by a hash.
+let mediaLib = new Map();   // key -> { kind: 'stk' | 'gif', blob, url }
+async function scanMedia(list, media) {
+  const want = list.filter(m => m.file && media.has(m.file));
+  const byFile = new Map();
+  for (const m of want) { if (!byFile.has(m.file)) byFile.set(m.file, []); byFile.get(m.file).push(m); }
+  const names = [...byFile.keys()].reverse().slice(0, 4000);
+  let gifBytes = 0, done = 0;
+  const seen = new Map();
+  for (const n of names) {
+    const ent = media.get(n), gif = GIF_RE.test(n);
+    if (gif && (gifBytes > 150e6 || ent.size > 8e6)) continue;
+    if (++done % 25 === 0) $('err').textContent = `Finding your stickers and GIFs… ${done} of ${names.length}`;
+    try {
+      const buf = await ent.bytes();
+      if (gif) gifBytes += buf.byteLength;
+      const h = new Uint8Array(await crypto.subtle.digest('SHA-256', buf.byteLength > 262144 ? buf.slice(0, 262144) : buf));
+      const key = (gif ? 'g' : 's') + buf.byteLength + '-' + [...h.slice(0, 8)].map(x => x.toString(16).padStart(2, '0')).join('');
+      if (!seen.has(key)) seen.set(key, { kind: gif ? 'gif' : 'stk', blob: new Blob([buf], { type: gif ? (/\.gif$/i.test(n) ? 'image/gif' : 'video/mp4') : 'image/webp' }) });
+      for (const m of byFile.get(n)) m.mk = key;
+    } catch (e) {}
+  }
+  setMedia(seen);
+  $('err').textContent = '';
+}
+function setMedia(map) {
+  for (const v of mediaLib.values()) if (v.url) URL.revokeObjectURL(v.url);
+  mediaLib = map || new Map();
+  for (const v of mediaLib.values()) v.url = URL.createObjectURL(v.blob);
+}
+// The most-sent stickers and GIFs for the chosen year, and each person's favourite sticker.
+function mediaStats(year) {
+  if (!mediaLib.size || !msgs) return null;
+  const cnt = new Map(), per = new Map();
+  for (const m of msgs) {
+    if (!m.mk || !mediaLib.has(m.mk) || (year !== 'all' && m.y !== year)) continue;
+    cnt.set(m.mk, (cnt.get(m.mk) || 0) + 1);
+    if (!per.has(m.sender)) per.set(m.sender, new Map());
+    const p = per.get(m.sender); p.set(m.mk, (p.get(m.mk) || 0) + 1);
+  }
+  const rank = (map, kind) => [...map].filter(([k]) => mediaLib.get(k).kind === kind).sort((a, b) => b[1] - a[1]);
+  const stk = rank(cnt, 'stk'), gif = rank(cnt, 'gif');
+  const total = k => [...cnt].filter(([x]) => mediaLib.get(x).kind === k).reduce((t, x) => t + x[1], 0);
+  const people = [...per].map(([name, map]) => { const top = rank(map, 'stk')[0]; return top ? { name, key: top[0], n: top[1], all: [...map].filter(([x]) => mediaLib.get(x).kind === 'stk').reduce((t, x) => t + x[1], 0) } : null; }).filter(Boolean).sort((a, b) => b.all - a.all);
+  return { stk, gif, nStk: total('stk'), nGif: total('gif'), people };
+}
+const mUrl = k => esc(mediaLib.get(k).url);
+function mediaCard(s, out) {
+  const M = s.media;
+  if (!M || (M.nStk < 3 && M.nGif < 2)) return;
+  const [s1, s2, s3] = M.stk;
+  const lead = M.people[0], g1 = M.gif[0];
+  const head = M.nStk >= 3 ? RO('Your sticker hall of fame.', 'Stickers on repeat.', 'You two talk in stickers now.') : RO('Your GIF of the year.', 'GIFs on repeat.', 'Words? Never heard of them.');
+  const img = (k, n, cls, d) => `<div class="mstk ${cls} pop" style="--d:${d}s"><img src="${mUrl(k)}" alt="" decoding="async"><b>×${fmt(n)}</b></div>`;
+  const podium = M.nStk >= 3 && s1 ? `<div class="mpod">${s2 ? img(s2[0], s2[1], 'two', .35) : ''}${img(s1[0], s1[1], 'one', .2)}${s3 ? img(s3[0], s3[1], 'three', .5) : ''}</div>` : '';
+  const gifRow = g1 && g1[1] >= 2 ? `<div class="mgif pop" style="--d:.6s"><video src="${mUrl(g1[0])}" autoplay muted loop playsinline></video><span>Most-sent GIF<b>×${fmt(g1[1])}</b></span></div>` : '';
+  const who = lead && M.people.length > 1 && !s.isGroup ? `<div class="stat pop" style="--d:.7s"><span>Sticker sender</span><b>${esc(first(lead.name))} · ${fmt(lead.all)}</b></div>` : lead && s.isGroup ? `<div class="stat pop" style="--d:.7s"><span>Sticker addict</span><b>${esc(first(lead.name))} · ${fmt(lead.all)}</b></div>` : '';
+  out.push(['stickers & gifs', `<h3 class="pop">${esc(head)}</h3><div class="sub pop" style="--d:.1s">${fmt(M.nStk)} sticker${M.nStk === 1 ? '' : 's'}${M.nGif ? ` and ${fmt(M.nGif)} GIF${M.nGif === 1 ? '' : 's'}` : ''} sent in ${esc(yl(s))}.</div>${podium}${gifRow}${who}`, 'media']);
+}
 
 // ---------- cards ----------
 const G = [
@@ -748,6 +1018,7 @@ function makeCards(s) {
   out.push(['words on repeat', s.topWords.length ? `<h3 class="pop">${RO("Words you couldn't stop saying.", "Words you couldn't stop saying.", 'Your vocabulary, sadly.')}</h3><div class="chips">${s.topWords.map((w, i) => `<span class="pop" style="--d:${.1 + i * .06}s">${esc(w[0])}</span>`).join('')}</div>${sigs.map((p, i) => `<div class="stat pop" style="--d:${.6 + i * .1}s"><span>${esc(first(p.name))}'s word</span><b>"${esc(p.signature)}"</b></div>`).join('')}` : `<h3 class="pop">Mostly emojis and vibes.</h3>`, 'words']);
   const f = s.funniest[0];
   out.push(['funniest moment', f ? `${es('😂', 'right:22px;top:190px;font-size:62px', 12, .5)}<h3 class="pop">${RO('The message that broke the chat.', 'The message that broke the chat.', 'Somehow, this was funny.')}</h3><div class="polaroid pop" style="--d:.25s"><div class="ph" style="font-size:${f.text.length > 70 ? 19 : f.text.length > 40 ? 23 : 28}px">“${esc(f.text)}”</div><div class="cap"><span>— ${esc(first(f.sender))}</span><span class="stamp">${esc(new Date(f.y, f.mo - 1, f.d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }).toUpperCase())}</span></div></div><div class="stat pop" style="--d:.45s"><span>Laughs all year</span><b>${fmt(s.laughs)}</b></div>` : `${es('🤔', 'right:30px;top:100px;font-size:70px', 8, .4)}<h3 class="pop">Nobody laughed at anything.</h3><div class="big pop" style="--d:.25s">${fmt(s.laughs)}</div><div class="sub pop">laughs all year. Suspicious.</div>`, 'funny']);
+  mediaCard(s, out);
   if (extrasOn()) extraCards(s, out, A, B);
   if (s.finale && s.finale.length) out.push(['award night 🏆', `${es('🏆', 'right:22px;top:60px;font-size:58px', 10, .2)}<h3 class="pop">The Yappy Awards.</h3><div class="aw">${s.finale.map((w, i) => `<div class="pop" style="--d:${.25 + i * .18}s"><b>${esc(w.title)}</b>${esc(first(w.name))} · ${esc(w.detail)}</div>`).join('')}</div>`, 'awards']);
   out.push([s.isGroup ? 'your group type' : 'your duo type', `${es('💫', 'right:24px;top:84px;font-size:64px', -8, .3)}${es('🫶', 'right:120px;top:150px;font-size:52px', 10, .7)}<h3 class="pop" style="font-size:${vibeSize(s.vibe.title)}px;margin-top:auto;overflow-wrap:anywhere">${esc(s.vibe.title)}</h3><div class="sub pop" style="--d:.2s;font-size:20px">${esc(s.vibe.line)}</div><div class="chips traits">${(s.traits || []).map((t, i) => `<span class="pop" style="--d:${.35 + i * .1}s">${esc(t)}</span>`).join('')}</div><div class="pill pop" style="--d:.7s;margin-top:18px;align-self:flex-start">Make yours at ${esc(CONFIG.siteLabel)}</div>`, 'vibe']);
@@ -822,12 +1093,15 @@ const seaDeco = () => seasonOn() ? `<span class="sea a">${SEASON.e[2]}</span><sp
 const THEMES = {
   classic: { label: 'Classic', blurb: 'Glossy gradients' },
   funk: { label: 'Funk', blurb: 'Loud, tilted, chunky' },
-  gaming: { label: 'Gaming', blurb: 'HP bars and XP', paid: true },
+  gaming: { label: 'Arcade', blurb: 'Pixel HP bars, neon floor', paid: true },
   chat: { label: 'Chat', blurb: 'Your recap as a chat' },
   custom: { label: 'Custom', blurb: 'Your colours, your font', paid: true },
   scrap: { label: 'Scrapbook', blurb: 'Tape and polaroids', paid: true },
-  lofi: { label: 'Lo-fi', blurb: 'Soft late-night vibes' }
+  lofi: { label: 'Lo-fi', blurb: 'Soft late-night vibes' },
+  riso: { label: 'Riso', blurb: 'Two-ink print, off register', paid: true },
+  zine: { label: 'Studio Zine', blurb: 'Grid paper, handles, badges', paid: true }
 };
+const PREMIUM = Object.keys(THEMES).filter(k => THEMES[k].paid);
 const dots = (c, bg) => `radial-gradient(${c} 1.6px,transparent 2px) 0 0/16px 16px,${bg}`;
 const lines = (c, bg) => `repeating-linear-gradient(180deg,transparent 0 27px,${c} 27px 28px),${bg}`;
 const scan = (c, bg) => `repeating-linear-gradient(0deg,${c} 0 2px,transparent 2px 4px),${bg}`;
@@ -842,8 +1116,13 @@ const PAL = {
     dark: ['#c6ff00', '#ff2e93', '#00d1ff', '#ffe600', '#ff5e1a', '#b69cff', '#2ee6a8', '#ff7ac6', '#ffb800', '#c6ff00'].map(c => [dots(c + '40', '#111'), c, '#111'])
   },
   gaming: {
-    dark: ['#39ff14', '#00e5ff', '#ffd400', '#ff3bd4', '#39ff14', '#00e5ff', '#ffd400', '#ff3bd4', '#39ff14', '#00e5ff'].map(c => [scan('rgb(255 255 255/.04)', '#0b0f1a'), c, '#0b0f1a']),
-    light: ['#9bbc0f', '#8bac0f', '#a7c53a', '#9bbc0f', '#8bac0f', '#a7c53a', '#9bbc0f', '#8bac0f', '#a7c53a', '#9bbc0f'].map(c => [scan('rgb(15 56 15/.07)', c), '#0f380f', c])
+    light: [[scan('rgb(36 26 74/.05)', '#FFF6E5'), '#241A4A']],
+    dark: [[scan('rgb(255 255 255/.05)', '#0A0618'), '#E9E4FF']]
+  },
+  riso: { light: [['#FFF4E8', '#1C2B6B']], dark: [['#151A3F', '#FFF4E8']] },
+  zine: {
+    light: [['linear-gradient(rgb(255 77 0/.28) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,rgb(255 77 0/.28) 1px,transparent 1px) 0 0/26px 26px,#E9E6E0', '#0B0B0B']],
+    dark: [['linear-gradient(rgb(45 107 255/.35) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,rgb(45 107 255/.35) 1px,transparent 1px) 0 0/26px 26px,#0F0F10', '#F3F1EC']]
   },
   chat: { dark: [['#0b141a', '#e9edef']], light: [['#efe7dd', '#111b21']] },
   scrap: {
@@ -876,7 +1155,8 @@ const DOODLES = ['♡ best year', '★ lol', '~ iconic ~', 'xoxo', 'remember thi
 function deco(i) {
   const t = prefs.theme;
   if (t === 'funk') return `<span class="deco burst">${BURSTS[i % BURSTS.length]}</span>`;
-  if (t === 'gaming') return `<span class="deco hud"><span>P1 ♥♥♥</span><span>STAGE ${i + 1}-1</span></span>${i > 0 ? `<span class="deco ach">★ ACHIEVEMENT</span>` : ''}`;
+  if (t === 'gaming') return `<span class="deco hud"><span>STAGE ${String(i + 1).padStart(2, '0')}</span><span>1UP ${current ? fmt(current.total) : '14,815'}</span></span>${i === 0 || i === cards.length - 1 ? '<span class="deco press">PRESS START ▶</span>' : i % 3 === 1 ? '<span class="deco ach">★ ACHIEVEMENT</span>' : ''}`;
+  if (t === 'zine') return i % 4 === 0 ? `<span class="deco zbadge">CERTIFIED<br>YAPPER<br>${current && current.year !== 'all' ? current.year : 'FOREVER'}</span>` : '';
   if (t === 'scrap') return `<span class="deco tape t1"></span>${i % 2 ? '<span class="deco tape t2"></span>' : ''}<span class="deco doodle">${DOODLES[i % DOODLES.length]}</span>`;
   if (t === 'lofi') return `<span class="deco moon"></span>`;
   return '';
@@ -906,7 +1186,7 @@ function cardHTML(i, play, list = cards, ctx = current) {
     return `<div class="${cls}" data-i="${i}" style="${style}">${wm}<div class="chead"><span class="av">${esc(title.charAt(0).toUpperCase())}</span><div class="cn"><b>${esc(title)}</b><small>${prefs.chat === 'wa' ? 'online' : 'Active now'}</small></div><span class="ic">${prefs.chat === 'wa' ? '📞⋮' : '📞ⓘ'}</span></div><div class="cbody"><div class="kick pop">${esc(kick)}</div>${body}<div class="typing pop" style="--d:.9s"><i></i><i></i><i></i></div></div><div class="cfoot"><span>Message · ${esc(CONFIG.siteLabel)}</span><b>${prefs.chat === 'wa' ? '🎤' : '➤'}</b></div></div>`;
   }
   if (!open) return `<div class="${cls} locked" style="${style}">${es('🔒', 'left:50%;top:150px;margin-left:-40px;font-size:80px', -6, .1)}<div style="height:160px"></div><h3 class="pop">${esc(kick0.charAt(0).toUpperCase() + kick0.slice(1))}</h3><p class="pop" style="--d:.15s">${me ? 'Unlock this chat to see this card.' : 'Sign in free to see this card.'}</p></div>`;
-  const left = th === 'gaming' ? `+${fmt((i + 1) * 150)} xp` : th === 'lofi' ? '♪ yap report' : 'yap report';
+  const left = th === 'gaming' ? `+${fmt((i + 1) * 150)} xp` : th === 'lofi' ? '♪ yap report' : th === 'zine' ? `issue 01 · p.${String(i + 1).padStart(2, '0')}` : 'yap report';
   return `<div class="${cls}" data-i="${i}" style="${style}">${wm}${deco(i)}${seaDeco()}<span class="kick">${esc(kick)}</span>${inner}<div class="foot"><span>${esc(left)}</span><span>${esc(CONFIG.siteLabel)}</span></div></div>`;
 }
 
@@ -919,6 +1199,14 @@ function makeStickers(s) {
     const size = f.text.length > 90 ? 30 : f.text.length > 55 ? 36 : f.text.length > 28 ? 44 : 56;
     out.push({ name: `quote-${i + 1}`, html: `<div class="stk"><div class="o"><div class="bub" style="background:${SC[i % SC.length]};--bc:${SC[i % SC.length]};font-size:${size}px">${esc(f.text)}</div></div><span class="who o">— ${esc(first(f.sender))}</span>${tag}</div>` });
   });
+  const M = s.media;
+  if (M) {
+    const names = new Map(M.people.map(p => [p.key, p.name]));
+    M.stk.slice(0, 6).forEach(([k, n], i) => {
+      const fav = names.get(k);
+      out.push({ name: `top-sticker-${i + 1}`, html: `<div class="stk"><div class="o"><img class="rstk" src="${mUrl(k)}" alt=""></div><span class="cnt o">×${fmt(n)}</span>${fav && !s.isGroup ? `<span class="who o" style="left:46px;right:auto;bottom:auto;top:52px;transform:rotate(-6deg)">${esc(first(fav))}'s fave</span>` : i === 0 ? `<span class="who o" style="left:46px;right:auto;bottom:auto;top:52px;transform:rotate(-6deg)">#1 sticker</span>` : ''}${tag}</div>` });
+    });
+  }
   if (s.topEmojis[0]) out.push({ name: 'top-emoji', html: `<div class="stk"><span class="bigemo o">${esc(s.topEmojis[0][0])}</span><span class="cnt o">×${fmt(s.topEmojis[0][1])}</span>${tag}</div>` });
   const badge = (name, e, t, sub, c) => out.push({ name, html: `<div class="stk"><div class="o"><div class="badge" style="background:${c}"><span class="e">${e}</span><span class="t">${esc(t)}</span><span class="s">${esc(sub)}</span></div></div>${tag}</div>` });
   badge('vibe', '💫', s.vibe.title, s.isGroup ? 'our group type' : 'our duo type', '#c9b6ff');
@@ -937,6 +1225,7 @@ function makeStickers(s) {
 // ---------- building the studio ----------
 function build(year) {
   current = YapCore.stats(msgs, year);
+  current.media = mediaStats(current.year);
   cards = makeCards(current);
   stickers = makeStickers(current);
   $('chatTitle').textContent = current.isGroup ? (chatName || 'Your group chat') : `${first(current.people[0].name)} & ${current.people[1] ? first(current.people[1].name) : ''}`;
@@ -965,7 +1254,7 @@ function renderPay() {
   else if (!me) parts.push(row(`See all ${cards.length} cards 🔓<small>Sign in free: your first ${P.free} chats get every card and the sticker pack, on us.</small>`, `<button class="hot go" data-plan="cards" type="button">Sign in free</button>`));
   else if (chatFp && me.recaps > 0) parts.push(row(`Unlock this chat 🔓<small>All cards and the sticker pack. You have ${me.recaps} free recap${me.recaps === 1 ? '' : 's'} left.</small>`, `<button class="hot go" data-plan="cards" type="button">Unlock (1 free recap)</button>`));
   else if (chatFp) parts.push(row(`Out of free recaps 😭<small>Unlock this chat for ₹${P.recap}, or get unlimited chats, all modes, gift links and posters for a year.</small>`, `<button class="ghost go" data-plan="recap" type="button">This chat ₹${P.recap}</button><button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`));
-  if (premiumLocked()) parts.push(row(`${esc(THEMES[prefs.theme].label)} is a premium mode 💎<small>Try it free. Unlock just this mode for ₹${P.mode}, or Gaming, Custom and Scrapbook together for ₹${P.modesAll}. Yours forever.</small>`, `<button class="ghost go" data-plan="${modePlan()}" type="button">${esc(THEMES[prefs.theme].label)} ₹${P.mode}</button><button class="hot go" data-plan="modes_all" type="button">All 3 modes ₹${P.modesAll}</button>`));
+  if (premiumLocked()) parts.push(row(`${esc(THEMES[prefs.theme].label)} is a premium mode 💎<small>Try it free. Unlock just this mode for ₹${P.mode}, or all ${PREMIUM.length} premium modes together for ₹${P.modesAll}. Yours forever.</small>`, `<button class="ghost go" data-plan="${modePlan()}" type="button">${esc(THEMES[prefs.theme].label)} ₹${P.mode}</button><button class="hot go" data-plan="modes_all" type="button">All ${PREMIUM.length} modes ₹${P.modesAll}</button>`));
   if (!mmOwned || !animOwned) {
     const btns = [];
     if (!mmOwned) btns.push(`<button class="ghost go" data-plan="mstickers" type="button">Mode stickers ₹${P.mstickers}</button>`);
@@ -994,21 +1283,151 @@ $('tabCards').addEventListener('click', () => tab(false));
 $('tabStk').addEventListener('click', () => tab(true));
 function tab(stk) { $('tabCards').setAttribute('aria-selected', String(!stk)); $('tabStk').setAttribute('aria-selected', String(stk)); $('paneCards').hidden = stk; $('paneStk').hidden = !stk; }
 
+// ---------- sphere intro: a big pulsing sphere for one card, small spheres for the rest ----------
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const ACCENTS = {
+  gaming: ['#FF2E97', '#00C2E0', '#FFB800'], riso: ['#FF48B0', '#0078BF', '#FFD400'], zine: ['#FF4D00', '#2D6BFF', '#39FF14'],
+  chat: ['#25D366', '#53BDEB', '#A033FF'], scrap: ['#E8A55A', '#D98B8B', '#7FA37A', '#6E8FB5'], lofi: ['#AFA9EC', '#FAC775', '#F2A7C3']
+};
+function accentOf(i) {
+  const t = prefs.theme;
+  if (t === 'custom') return i % 2 ? prefs.custom.c2 : prefs.custom.c1;
+  if (ACCENTS[t]) return ACCENTS[t][i % ACCENTS[t].length];
+  const [g, ci] = t === 'classic' ? G[i % G.length] : pal(i);
+  if (t === 'funk' && prefs.mode === 'dark') return ci;
+  const m = /#[0-9a-f]{6}/i.exec(g);
+  return m ? m[0] : '#FF5F14';
+}
+function spherePts(n) {
+  const out = [];
+  for (let k = 0; k < n; k++) { const y = 1 - (k / (n - 1)) * 2, r = Math.sqrt(1 - y * y), a = k * 2.39996; out.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
+  return out;
+}
+const BIG_PTS = spherePts(110), SMALL_PTS = spherePts(30);
+// Draws one dotted sphere. spin: rotation angle; burst: 0..1 flies the dots outwards.
+function drawSphere(c, cx, cy, R, col, spin, dot, alpha = 1, pts = SMALL_PTS, burst = 0) {
+  const cs = Math.cos(spin), sn = Math.sin(spin), tilt = -0.26, ct = Math.cos(tilt), st = Math.sin(tilt);
+  c.fillStyle = col;
+  for (const [x0, y0, z0] of pts) {
+    const x = x0 * cs + z0 * sn, z1 = -x0 * sn + z0 * cs, y = y0 * ct - z1 * st, z = y0 * st + z1 * ct;
+    const d = (z + 1) / 2, rr = R * (1 + burst * (2.2 + d * 1.5));
+    c.globalAlpha = alpha * (0.28 + 0.72 * d) * (1 - burst);
+    c.beginPath(); c.arc(cx + x * rr, cy + y * rr, dot * (0.55 + 0.6 * d) * (1 + burst), 0, 6.283); c.fill();
+  }
+  c.globalAlpha = 1;
+}
+const hub = { on: false, ctx: null, feat: 0, t0: 0, last: 0, idle: 0, raf: 0, fly: null, leaving: 0, hits: [] };
+function openHub() {
+  const el = $('hub'), cv = $('hubCv');
+  hub.on = true; hub.feat = 0; hub.t0 = hub.last = hub.idle = performance.now(); hub.fly = null; hub.leaving = 0;
+  el.hidden = false; $('hubTip').hidden = true;
+  $('story').classList.add('paused'); $('stage').innerHTML = '';
+  [...$('bars').children].forEach(b => { b.className = ''; });
+  const r = el.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  hub.ctx = cv.getContext('2d'); hub.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); hub.w = r.width; hub.h = r.height;
+  const s = getComputedStyle(ROOT); el.style.background = s.getPropertyValue('--bg'); el.style.color = s.getPropertyValue('--ink');
+  $('hubTop').textContent = `${current ? yl(current) : ''} in yaps · ${cards.length} cards`.toUpperCase();
+  hubLabel(); cancelAnimationFrame(hub.raf); hub.raf = requestAnimationFrame(hubFrame);
+}
+function closeHub() { hub.on = false; cancelAnimationFrame(hub.raf); $('hub').hidden = true; $('story').classList.remove('paused'); }
+function hubLabel() {
+  const k = hub.feat, open = unlocked || k < FREE;
+  $('hubNum').textContent = `${String(k + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
+  $('hubName').textContent = (open ? '' : '🔒 ') + cards[k][0];
+}
+function hubFrame(now) {
+  if (!hub.on) return;
+  const c = hub.ctx, w = hub.w, h = hub.h, still = RM.matches, n = cards.length;
+  const t = (now - hub.t0) / 1000;
+  // rotate the featured card every 3.4 s until someone taps
+  if (!hub.fly && !hub.leaving && now - hub.last > 3400) { hub.feat = (hub.feat + 1) % n; hub.last = now; hubLabel(); }
+  if (!hub.leaving && now - hub.idle > 6500) $('hubTip').hidden = false;
+  c.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h * 0.43, R = w * 0.25, rx = w * 0.43, ry = w * 0.2;
+  const spin = still ? 0.6 : t * 0.7, orbit = still ? 0 : t * 0.22;
+  const pulse = still ? 1 : 1 + (now - hub.idle > 6500 ? 0.07 : 0.035) * Math.sin(t * 3.4);
+  hub.hits = [];
+  const smalls = [];
+  for (let k = 0; k < n; k++) {
+    if (k === hub.feat) continue;
+    const a = orbit + (k / n) * 6.283, z = Math.sin(a);
+    smalls.push({ k, x: cx + Math.cos(a) * rx, y: cy + z * ry, z, r: w * (0.045 + 0.02 * (z + 1) / 2) });
+  }
+  smalls.sort((p, q) => p.z - q.z);
+  const lv = hub.leaving ? Math.min(1, (now - hub.leaving) / 420) : 0;
+  for (const s of smalls) if (s.z < 0) { drawSphere(c, s.x, s.y, s.r, accentOf(s.k), spin + s.k, 1.6, 0.55 * (1 - lv)); hub.hits.push(s); }
+  // the big one (or the small one flying in to take its place)
+  let bx = cx, by = cy, br = R * pulse;
+  if (hub.fly) {
+    const p = Math.min(1, (now - hub.fly.t) / 450), e = 1 - Math.pow(1 - p, 3);
+    bx = hub.fly.x + (cx - hub.fly.x) * e; by = hub.fly.y + (cy - hub.fly.y) * e; br = hub.fly.r + (R - hub.fly.r) * e;
+    if (p >= 1 && !hub.leaving) hub.leaving = now + 350;
+  }
+  const col = accentOf(hub.feat);
+  c.globalAlpha = 0.16 * (1 - lv); c.fillStyle = col; c.beginPath(); c.arc(bx, by, br * 1.08, 0, 6.283); c.fill(); c.globalAlpha = 1;
+  drawSphere(c, bx, by, br, col, spin, 3.2, 1, BIG_PTS, now > hub.leaving && hub.leaving ? lv : 0);
+  for (const s of smalls) if (s.z >= 0) { drawSphere(c, s.x, s.y, s.r, accentOf(s.k), spin + s.k, 1.6, 1 - lv); hub.hits.push(s); }
+  if (hub.leaving && now > hub.leaving && lv >= 1) { const k = hub.feat; closeHub(); show(k); return; }
+  hub.big = { x: bx, y: by, r: br };
+  hub.raf = requestAnimationFrame(hubFrame);
+}
+function hubTap(e) {
+  if (!hub.on || hub.leaving || hub.fly) return;
+  const r = $('hubCv').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  hub.idle = performance.now(); $('hubTip').hidden = true;
+  const front = [...hub.hits].reverse().find(s => Math.hypot(s.x - x, s.y - y) < s.r + 12);
+  const b = hub.big;
+  if (front && !(b && Math.hypot(b.x - x, b.y - y) < b.r * 0.8 && front.z < 0)) {
+    hub.feat = front.k; hubLabel(); hub.fly = { t: performance.now(), x: front.x, y: front.y, r: front.r };
+    return;
+  }
+  if (b && Math.hypot(b.x - x, b.y - y) < b.r * 1.15) hub.leaving = performance.now();
+}
+// A quick intro on every card: dots snap into a sphere, spin, then burst open.
+let introRaf = 0;
+function cardIntro(i) {
+  const cv = $('orbx'); cancelAnimationFrame(introRaf);
+  if (RM.matches) { cv.hidden = true; $('stage').style.removeProperty('--intro'); return; }
+  $('stage').style.setProperty('--intro', '.42s');
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.hidden = false; cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = r.width, h = r.height, col = accentOf(i), t0 = performance.now(), bg = getComputedStyle(ROOT).getPropertyValue('--bg');
+  const seeds = BIG_PTS.map(() => [(Math.random() - .5) * w * 1.4, (Math.random() - .5) * h * 1.2]);
+  const step = now => {
+    const p = (now - t0) / 700;
+    if (p >= 1) { cv.hidden = true; return; }
+    c.clearRect(0, 0, w, h);
+    const fade = p < .55 ? 1 : 1 - (p - .55) / .45;
+    c.globalAlpha = 0.85 * fade; c.fillStyle = bg; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
+    const R = w * 0.2, cx = w / 2, cy = h / 2, spin = p * 5;
+    if (p < .3) {
+      const e = 1 - Math.pow(1 - p / .3, 3), cs = Math.cos(spin), sn = Math.sin(spin);
+      c.fillStyle = col;
+      BIG_PTS.forEach(([x0, y0, z0], k) => { const x = x0 * cs + z0 * sn; c.beginPath(); c.arc(cx + seeds[k][0] * (1 - e) + x * R * e, cy + seeds[k][1] * (1 - e) + y0 * R * e, 3, 0, 6.283); c.fill(); });
+    } else { drawSphere(c, cx, cy, R, col, spin, 3.2, 1, BIG_PTS, p < .55 ? 0 : (p - .55) / .45); }
+    introRaf = requestAnimationFrame(step);
+  };
+  introRaf = requestAnimationFrame(step);
+}
 // ---------- story player ----------
 let si = 0;
 let guessed = {};
-function openStory(i) {
+function openStory(i, sphereFirst) {
   guessed = {};
   $('story').hidden = false; document.body.style.overflow = 'hidden';
   $('bars').innerHTML = cards.map(() => '<i><b></b></i>').join('');
-  show(i);
+  if (sphereFirst && cards.length > 1) openHub(); else show(i);
 }
-function closeStory() { if (giftView && $('giftIntro').hidden) { $('giftIntro').hidden = false; $('gOpen').textContent = 'Watch again ▶'; } $('story').hidden = true; $('guess').hidden = true; document.body.style.overflow = ''; $('story').classList.remove('paused'); }
+function closeStory() { closeHub(); cancelAnimationFrame(introRaf); $('orbx').hidden = true; if (giftView && $('giftIntro').hidden) { $('giftIntro').hidden = false; $('gOpen').textContent = 'Watch again ▶'; } $('story').hidden = true; $('guess').hidden = true; document.body.style.overflow = ''; $('story').classList.remove('paused'); }
 function show(i) {
   if (i < 0) i = 0;
   if (i >= cards.length) { closeStory(); if (giftView) { $('giftIntro').hidden = false; $('gOpen').textContent = 'Watch again ▶'; return; } tab(true); $('studio').scrollIntoView({ behavior: 'smooth' }); return; }
   si = i;
+  if (hub.on) closeHub();
   $('stage').innerHTML = cardHTML(i, true);
+  cardIntro(i);
   [...$('bars').children].forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'on' : ''; const bb = b.firstChild; bb.style.animation = 'none'; void bb.offsetWidth; bb.style.animation = ''; });
   const open = unlocked || i < FREE;
   $('sSave').textContent = !open ? (me ? 'Unlock this chat' : 'Sign in free') : premiumLocked() ? `Unlock mode ₹${CONFIG.prices.mode}` : 'Save this card';
@@ -1136,12 +1555,15 @@ $('sVid').addEventListener('click', e => cardVideo(si, e.currentTarget));
 function onBarEnd(e) { if (e.target.parentNode.classList.contains('on')) show(si + 1); }
 $('bars').addEventListener('animationend', onBarEnd);
 $('tapR').addEventListener('click', () => show(si + 1));
+$('hubCv').addEventListener('click', hubTap);
+$('hubTip').addEventListener('click', () => { if (hub.on && !hub.leaving) hub.leaving = performance.now(); });
+$('sHub').addEventListener('click', () => { if (!hub.on) openHub(); });
 $('tapL').addEventListener('click', () => show(si - 1));
 $('sClose').addEventListener('click', closeStory);
 $('sPack').addEventListener('click', () => { closeStory(); tab(true); $('studio').scrollIntoView({ behavior: 'smooth' }); });
 const holdOn = () => $('story').classList.add('paused'), holdOff = () => { if (!$('story').classList.contains('guessing')) $('story').classList.remove('paused'); };
 $('sframe').addEventListener('pointerdown', holdOn); $('sframe').addEventListener('pointerup', holdOff); $('sframe').addEventListener('pointerleave', holdOff);
-document.addEventListener('keydown', e => { if ($('story').hidden) return; if (e.key === 'ArrowRight') show(si + 1); if (e.key === 'ArrowLeft') show(si - 1); if (e.key === 'Escape') closeStory(); });
+document.addEventListener('keydown', e => { if ($('story').hidden) return; if (hub.on) { if (e.key === 'ArrowRight' || e.key === 'Enter') { if (!hub.leaving) hub.leaving = performance.now(); } else if (e.key === 'ArrowLeft') { hub.feat = (hub.feat + cards.length - 1) % cards.length; hub.last = performance.now(); hubLabel(); } else if (e.key === 'Escape') closeStory(); return; } if (e.key === 'ArrowRight') show(si + 1); if (e.key === 'ArrowLeft') show(si - 1); if (e.key === 'Escape') closeStory(); });
 $('sSave').addEventListener('click', () => { if (!(unlocked || si < FREE)) startCheckout('cards'); else if (premiumLocked()) startCheckout(modePlan()); else saveCard(si, $('sSave')); });
 
 // ---------- saving images ----------
@@ -1152,8 +1574,29 @@ async function saveFile(name, blob) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-const cardPng = (i, pr) => htmlToImage.toBlob($('render').querySelector(`.card[data-i="${i}"]`), { pixelRatio: pr || (unlocked ? 3 : 2), cacheBust: true, skipFonts: true });
-const stickerPng = i => htmlToImage.toBlob($('render').querySelector(`.stk[data-s="${i}"]`), { pixelRatio: 1, width: 512, height: 512, cacheBust: true, skipFonts: true });
+// Saved images carry the mode's own fonts (latin only, fetched once), so a PNG looks like the screen.
+const THEME_FONTS = { gaming: ['Silkscreen:wght@400;700', 'VT323'], riso: ['Bagel Fat One', 'DM Sans:wght@400;700'], zine: ['Anton', 'Instrument Serif:ital@0;1', 'JetBrains Mono:wght@400;700'] };
+const fontCache = {};
+function fontCSS(theme = prefs.theme) {
+  const fams = THEME_FONTS[theme];
+  if (!fams) return Promise.resolve(null);
+  return fontCache[theme] || (fontCache[theme] = (async () => {
+    const css = await (await fetch('https://fonts.googleapis.com/css2?' + fams.map(f => 'family=' + f.replace(/ /g, '+')).join('&') + '&display=swap')).text();
+    const blocks = [...css.matchAll(/\/\*\s*([\w-]+)\s*\*\/\s*(@font-face\s*{[^}]*})/g)];
+    const keep = blocks.length ? blocks.filter(m => m[1] === 'latin').map(m => m[2]) : (css.match(/@font-face\s*{[^}]*}/g) || []);
+    const out = await Promise.all(keep.map(async b => {
+      const u = /url\((https?:[^)]+)\)/.exec(b);
+      if (!u) return b;
+      const blob = await (await fetch(u[1])).blob();
+      const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+      return b.replace(u[1], data);
+    }));
+    return out.join('\n');
+  })().catch(() => { delete fontCache[theme]; return null; }));
+}
+async function imgOpts(o) { const f = await fontCSS(); return Object.assign({ cacheBust: false }, o, f ? { fontEmbedCSS: f } : { skipFonts: true }); }
+const cardPng = async (i, pr) => htmlToImage.toBlob($('render').querySelector(`.card[data-i="${i}"]`), await imgOpts({ pixelRatio: pr || (unlocked ? 3 : 2) }));
+const stickerPng = async i => htmlToImage.toBlob($('render').querySelector(`.stk[data-s="${i}"]`), await imgOpts({ pixelRatio: 1, width: 512, height: 512 }));
 async function guard(btn, fn) {
   if (!window.htmlToImage) return toast('Image saving did not load. Refresh and try again.');
   const t = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Making…'; }
@@ -1198,7 +1641,7 @@ async function cardVideo(i, btn) {
           const tf = it.kind === 'spin' ? `rotate(${-180 * (1 - e)}deg) scale(${Math.max(0, e)})` : it.kind === 'rise' ? `translateY(${30 * (1 - p)}px)` : `translateY(${18 * (1 - e)}px) scale(${.85 + .15 * e})`;
           it.n.style.transform = `${tf} ${it.base}`; it.n.style.opacity = String(Math.min(1, p * 1.8));
         }
-        frames.push(await createImageBitmap(await htmlToImage.toBlob(el, { pixelRatio: 2, skipFonts: true })));
+        frames.push(await createImageBitmap(await htmlToImage.toBlob(el, await imgOpts({ pixelRatio: 2 }))));
         if (btn) btn.textContent = `${Math.round(f / n * 90)}%`;
       }
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -1235,18 +1678,20 @@ function idb(mode, fn) {
     rq.onsuccess = () => { const tx = rq.result.transaction('pending', mode); const r = fn(tx.objectStore('pending')); tx.oncomplete = () => { ok(r && r.result); rq.result.close(); }; tx.onerror = () => no(tx.error); };
   });
 }
+// Keeps the most-used stickers (not the whole export) so they survive the trip to checkout.
+function stashMedia() { const c = new Map(); for (const m of msgs || []) if (m.mk) c.set(m.mk, (c.get(m.mk) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1]).slice(0, 40).filter(([k]) => mediaLib.has(k)).map(([k]) => [k, { kind: mediaLib.get(k).kind, blob: mediaLib.get(k).blob }]); }
 const stash = v => idb('readwrite', st => st.put(v, 'chat'));
 const unstash = () => idb('readonly', st => st.get('chat'));
 const dropStash = () => idb('readwrite', st => st.delete('chat')).catch(() => {});
 const PLANS = Object.keys(CONFIG.plans);
-const PLAN_DONE = { recap: 'Paid! Unlocking your chat…', modes_all: 'Gaming, Custom and Scrapbook are yours!', mode_gaming: 'Gaming mode unlocked!', mode_custom: 'Custom mode unlocked!', mode_scrap: 'Scrapbook mode unlocked!', mstickers: 'Mode-matched stickers unlocked!', anim: 'Animated cards unlocked! Tap 🎬 on any card.', addons: 'Mode stickers and animated cards unlocked!', gift: 'Gift link ready to make 🎁', poster: 'Poster unlocked. Tap Poster to download it.', pass: 'Yap Pass active for a year 💎 Unlimited chats, all modes, gifts and posters.' };
+const PLAN_DONE = { recap: 'Paid! Unlocking your chat…', modes_all: 'All 5 premium modes are yours!', mode_gaming: 'Arcade mode unlocked!', mode_riso: 'Riso mode unlocked!', mode_zine: 'Studio Zine mode unlocked!', mode_custom: 'Custom mode unlocked!', mode_scrap: 'Scrapbook mode unlocked!', mstickers: 'Mode-matched stickers unlocked!', anim: 'Animated cards unlocked! Tap 🎬 on any card.', addons: 'Mode stickers and animated cards unlocked!', gift: 'Gift link ready to make 🎁', poster: 'Poster unlocked. Tap Poster to download it.', pass: 'Yap Pass active for a year 💎 Unlimited chats, all modes, gifts and posters.' };
 
 // ---------- accounts ----------
-const DEMO_ME = { signedIn: true, email: 'demo@yapreport', plan: 'pass', pass: true, passUntil: new Date(Date.now() + 365 * 864e5).toISOString(), modes: ['gaming', 'custom', 'scrap'], mm: true, anim: true, recaps: null, gifts: null, posters: null, unlocked: [] };
+const DEMO_ME = { signedIn: true, email: 'demo@yapreport', plan: 'pass', pass: true, passUntil: new Date(Date.now() + 365 * 864e5).toISOString(), modes: ['gaming', 'custom', 'scrap', 'riso', 'zine'], mm: true, anim: true, recaps: null, gifts: null, posters: null, unlocked: [] };
 function applyMe() {
   ownedModes.clear();
   const all = CONFIG.demo || giftView;
-  if (all) ['gaming', 'custom', 'scrap'].forEach(m => ownedModes.add(m));
+  if (all) PREMIUM.forEach(m => ownedModes.add(m));
   if (me) me.modes.forEach(m => ownedModes.add(m));
   mmOwned = all || !!(me && me.mm); animOwned = all || !!(me && me.anim);
   unlocked = all || chatFp === 'sample' || !!(me && chatFp && (me.pass || me.unlocked.includes(chatFp)));
@@ -1328,7 +1773,7 @@ function openAuth(why, then, intent) {
 }
 async function keepChatForRedirect() {
   try { localStorage.setItem('yap.restore', authIntent || 'chat'); } catch (e) {}
-  if (msgs) { try { await stash({ msgs, name: chatName, source, year: current ? current.year : null, sample: chatFp === 'sample' }); } catch (e) {} }
+  if (msgs) { try { await stash({ msgs, name: chatName, source, year: current ? current.year : null, sample: chatFp === 'sample', media: stashMedia() }); } catch (e) {} }
 }
 $('gSign').addEventListener('click', async () => {
   await keepChatForRedirect();
@@ -1392,14 +1837,14 @@ async function startCheckout(kind) {
     if (s.code === 401) return openAuth('Your sign-in expired. Sign in again to continue.', () => startCheckout(plan));
     return toast('Payments are not available right now. Try again in a minute.');
   }
-  if (msgs) { try { await stash({ msgs, name: chatName, source, year: current.year, sample: chatFp === 'sample' }); } catch (e) {} }
+  if (msgs) { try { await stash({ msgs, name: chatName, source, year: current.year, sample: chatFp === 'sample', media: stashMedia() }); } catch (e) {} }
   try { localStorage.setItem('yap.session', s.sessionId); localStorage.setItem('yap.plan', plan); } catch (e) {}
   location.href = s.url;
 }
 async function restoreChat(plan) {
   let saved = null;
   try { saved = await unstash(); } catch (e) {}
-  if (saved && saved.msgs) { load(saved.msgs, saved.name, saved.source, false, saved.year, saved.sample); tab(plan === 'mstickers'); return true; }
+  if (saved && saved.msgs) { setMedia(saved.media ? new Map(saved.media.map(([k, v]) => [k, { kind: v.kind, blob: v.blob }])) : null); load(saved.msgs, saved.name, saved.source, false, saved.year, saved.sample); tab(plan === 'mstickers'); return true; }
   return false;
 }
 async function resume() {
@@ -1481,11 +1926,11 @@ async function openGift(str) {
   const note = d.note ? `<div class="polaroid pop" style="--d:.25s"><div class="ph" style="font-size:${d.note.length > 120 ? 18 : d.note.length > 60 ? 22 : 28}px">“${esc(d.note)}”</div><div class="cap"><span>${d.from ? '— ' + esc(d.from) : ''}</span><span class="stamp">🎁</span></div></div>` : '';
   cards = [['a gift for you 🎁', `${es('🎁', 'right:34px;bottom:70px;font-size:64px', -8, .3)}<h3 class="pop">${esc(d.to ? `For ${d.to}` : 'For you')}</h3><div class="sub pop" style="--d:.15s">Your ${esc(yl(s))} in yaps. Tap to start →</div>${note}`, 'note'], ...makeCards(s)];
   $('render').innerHTML = cards.map((c, i) => cardHTML(i, false)).join('');
-  $('home').hidden = true; $('how').hidden = true; $('studio').hidden = true;
+  $('home').hidden = true; $('how').hidden = true; $('studio').hidden = true; setView('studio');
   $('gToTxt').textContent = d.to ? `For ${d.to}` : 'A Yap Report for you';
   $('gFromTxt').textContent = d.from ? `${d.from} made you something 💌` : 'Someone made you something 💌';
   $('giftIntro').hidden = false;
-  $('gOpen').onclick = () => { $('giftIntro').hidden = true; openStory(0); };
+  $('gOpen').onclick = () => { $('giftIntro').hidden = true; openStory(0, true); };
   document.querySelectorAll('[data-sheet],#ldBtn,#acct,#sShuffle,#sPack').forEach(el => { el.hidden = true; });
   return true;
 }
@@ -1510,7 +1955,7 @@ async function openBoard(str) {
   const fast = ppl.filter(p => p.reply >= 0 && p.count >= 10).sort((a, b) => a.reply - b.reply)[0];
   const cats = [['🦉 Night owl', top(p => p.late), p => `${fmt(p.late)} late-night texts`], ['📲 Starts the chat', top(p => p.starts), p => `started ${fmt(p.starts)} chat${p.starts === 1 ? '' : 's'}`], ['😂 Laughs the most', top(p => p.laughs), p => `${fmt(p.laughs)} laughs`], ['✨ Emoji machine', top(p => p.emojis), p => `${fmt(p.emojis)} emojis`], ['⚡ Fastest reply', fast, p => `in ${dur(p.reply)}`], ['🙏 Sorry machine', top(p => p.sorry, v => v >= 3), p => `${fmt(p.sorry)} sorrys`], ['🎤 Voice note fan', top(p => p.voice, v => v >= 3), p => `${fmt(p.voice)} voice notes`]].filter(c => c[1]);
   $('bCats').innerHTML = cats.map(([t, p, f]) => `<div>${t}<b>${esc(first(p.name))}</b><small>${esc(f(p))}</small></div>`).join('');
-  $('home').hidden = true; $('how').hidden = true; $('board').hidden = false;
+  $('home').hidden = true; $('how').hidden = true; $('board').hidden = false; setView('studio');
   return true;
 }
 
@@ -1587,7 +2032,7 @@ function renderSheet() {
   [...$('chatSeg').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === prefs.chat)));
   $('tiles').innerHTML = Object.entries(THEMES).map(([k, t]) => {
     const [g, ci] = k === 'chat' ? (prefs.chat === 'ig' ? ['linear-gradient(135deg,#6a5cff,#a033ff)', '#fff'] : [prefs.mode === 'dark' ? '#005c4b' : '#d9fdd3', prefs.mode === 'dark' ? '#e9edef' : '#111b21']) : pal(k === 'classic' ? 0 : 1, k);
-    const font = k === 'gaming' ? 'font-family:ui-monospace,Menlo,monospace' : k === 'scrap' ? `font-family:${FONTS.hand}` : k === 'lofi' ? `font-family:${FONTS.serif};font-weight:400` : k === 'funk' ? 'font-style:italic' : k === 'custom' ? `font-family:${FONTS[prefs.custom.font]}` : '';
+    const font = k === 'gaming' ? "font-family:'Silkscreen',monospace" : k === 'riso' ? "font-family:'Bagel Fat One',sans-serif;font-weight:400" : k === 'zine' ? "font-family:'Anton',sans-serif;font-weight:400" : k === 'scrap' ? `font-family:${FONTS.hand}` : k === 'lofi' ? `font-family:${FONTS.serif};font-weight:400` : k === 'funk' ? 'font-style:italic' : k === 'custom' ? `font-family:${FONTS[prefs.custom.font]}` : '';
     const lock = t.paid && !ownedModes.has(k) ? `<span class="tag49">₹${CONFIG.prices.mode}</span>` : '';
     return `<button class="tile" type="button" data-t="${k}" aria-pressed="${k === prefs.theme}">${lock}<span class="sw" style="background:${g};color:${ci};${font}">Aa<i>${k === 'gaming' ? 'LVL 99' : k === 'chat' ? 'hey!! 👋' : '2026'}</i></span><b>${t.label}</b><small>${t.blurb}</small></button>`;
   }).join('');
@@ -1599,9 +2044,9 @@ function renderSheet() {
   $('pscaler').innerHTML = cardHTML(1, false, list, ctx).replace('<div class="wm">PREVIEW</div>', '');
   const paid = THEMES[prefs.theme].paid;
   const locked = premiumLocked();
-  $('pnote').textContent = locked ? `Free to try. ₹${CONFIG.prices.mode} to save cards in ${THEMES[prefs.theme].label}, or ₹${CONFIG.prices.modesAll} for all three premium modes.` : paid ? 'Premium mode unlocked on your account.' : `${THEMES[prefs.theme].label}, ${prefs.mode} version. Free.`;
+  $('pnote').textContent = locked ? `Free to try. ₹${CONFIG.prices.mode} to save cards in ${THEMES[prefs.theme].label}, or ₹${CONFIG.prices.modesAll} for all ${PREMIUM.length} premium modes.` : paid ? 'Premium mode unlocked on your account.' : `${THEMES[prefs.theme].label}, ${prefs.mode} version. Free.`;
   $('sheetBuy').hidden = !locked;
-  $('sheetBuy').innerHTML = locked ? `<button class="ghost go" data-plan="${modePlan()}" type="button">${esc(THEMES[prefs.theme].label)} ₹${CONFIG.prices.mode}</button> <button class="hot go" data-plan="modes_all" type="button">All 3 modes ₹${CONFIG.prices.modesAll}</button>` : '';
+  $('sheetBuy').innerHTML = locked ? `<button class="ghost go" data-plan="${modePlan()}" type="button">${esc(THEMES[prefs.theme].label)} ₹${CONFIG.prices.mode}</button> <button class="hot go" data-plan="modes_all" type="button">All ${PREMIUM.length} modes ₹${CONFIG.prices.modesAll}</button>` : '';
   [...$('roastSeg').children].forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.r === prefs.roast)));
 }
 function openSheet() {
@@ -1624,6 +2069,25 @@ $('roastSeg').addEventListener('click', e => { const b = e.target.closest('butto
 $('chatSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prefs.chat = b.dataset.c; refresh(); });
 $('ldBtn').addEventListener('click', () => { prefs.mode = prefs.mode === 'dark' ? 'light' : 'dark'; refresh(); });
 [['cc1', 'c1'], ['cc2', 'c2'], ['cstyle', 'style'], ['cfont', 'font'], ['ccorner', 'corner'], ['cemo', 'emo']].forEach(([id, key]) => $(id).addEventListener('input', e => { prefs.custom[key] = e.target.value; refresh(); }));
+// ---------- landing page (Signal look) ----------
+function heroOrb() {
+  const cols = ['#D59BF6', '#FF5F14', '#F4F1EA', '#16130F', '#BCBCBC'], labels = ['WHO YAPS', '2 AM', 'GHOST', 'LOL', 'STREAK', 'JOKES', 'SORRY', 'EMOJI'];
+  const n = 44; let h = '';
+  for (let i = 0; i < n; i++) {
+    const lat = Math.asin(1 - (i / (n - 1)) * 2) * 180 / Math.PI, lon = (i * 137.508) % 360;
+    const big = i % 6 === 0, sz = big ? 74 : 16 + (i % 4) * 8, c = cols[i % cols.length];
+    h += `<i style="width:${sz}px;height:${sz}px;margin:${-sz / 2}px 0 0 ${-sz / 2}px;background:${c};color:${c === '#16130F' ? '#F4F1EA' : '#16130F'};transform:rotateY(${lon.toFixed(1)}deg) rotateX(${lat.toFixed(1)}deg) translateZ(var(--R))">${big ? labels[(i / 6) % labels.length] : ''}</i>`;
+  }
+  $('heroOrb').innerHTML = h;
+  const MP = [['classic', '#F4F1EA', '#16130F'], ['funk', '#FFC93C', '#6B2E1F'], ['gaming', '#0A0618', '#FFE600'], ['chat', '#D3F5C0', '#0F5E4F'], ['custom', '#FFFFFF', '#16130F'], ['scrap', '#E3CFAE', '#2F4858'], ['lofi', '#5B4A7A', '#FBEFE8'], ['riso', '#FF48B0', '#FFF4E8'], ['zine', '#39FF14', '#0B0B0B']];
+  $('mpills').innerHTML = MP.filter(([k]) => THEMES[k]).map(([k, bg, ink], i) => `<button type="button" data-pickmode="${k}" style="background:${bg};color:${ink};transform:rotate(${(i % 3 - 1) * 3}deg)">${esc(THEMES[k].label)}</button>`).join('');
+  const P = CONFIG.prices;
+  $('pFree').textContent = `${P.free} CHATS`; $('pOne').textContent = `₹${P.recap}`; $('pOneS').textContent = `a chat. Modes from ₹${P.mode}, yours forever.`; $('pPass').textContent = `₹${P.pass}/YR`;
+}
+heroOrb();
+$('mpills').addEventListener('click', e => { const b = e.target.closest('[data-pickmode]'); if (!b) return; prefs.theme = b.dataset.pickmode; refresh(); openSheet(); });
+const setView = v => { ROOT.dataset.view = v; };
+setView('home');
 refresh();
 (async () => {
   const h = location.hash;

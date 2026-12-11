@@ -2,15 +2,20 @@
 // Everything runs on the user's device; nothing here touches the network.
 
 const YapCore = (() => {
-  const HEAD_RE = /^\[?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*([ap]\.?\s?m\.?)?\]?\s*(?:[-–]\s+)?(.*)$/i;
+  const HEAD_RE = /^\[?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4}),?\s+(?:(?:à|at|um|om|alle|kl\.?|a las|às)\s+)?(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*([ap]\.?\s?m\.?)?\]?\s*(?:[-–]\s+)?(.*)$/i;
 
   const MEDIA_RE = /^(?:<media omitted>|(?:image|video|audio|sticker|gif|document|contact card) omitted|<attached: .*>|.*\(file attached\))$/i;
   const VOICE_RE = /(?:^audio omitted$|<attached: .*(?:\.opus|\.m4a|ptt-).*>|ptt-.*\.opus)/i;
   const DELETED_RE = /^(?:this message was deleted|you deleted this message)\.?$/i;
+  const FILE_RE = /(?:<attached:\s*)?([^\s<>:\/]+\.(?:webp|gif|mp4))\s*(?:>|\(file attached\))/i;
   const EDITED_RE = /\s*<this message was edited>\s*$/i;
 
+  // Arabic-Indic, Persian and Devanagari digits -> 0-9 (some phones export dates in local digits)
+  const LOCAL_DIGITS = /[\u0660-\u0669\u06F0-\u06F9\u0966-\u096F]/g;
+  const toAscii = c => { const n = c.charCodeAt(0); return String(n - (n >= 0x0966 ? 0x0966 : n >= 0x06F0 ? 0x06F0 : 0x0660)); };
   function clean(line) {
     return line
+      .replace(LOCAL_DIGITS, toAscii)
       .replace(/[‎‏‪-‮﻿]/g, '')
       .replace(/[  ]/g, ' ')
       .replace(/\r$/, '');
@@ -31,7 +36,7 @@ const YapCore = (() => {
   }
 
   function parse(text) {
-    const lines = text.split('\n').map(clean);
+    const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/).map(clean);
     const matches = lines.map(l => HEAD_RE.exec(l));
     const order = inferOrder(matches.filter(Boolean));
     const msgs = [];
@@ -69,6 +74,7 @@ const YapCore = (() => {
       msg.media = MEDIA_RE.test(t);
       msg.voice = VOICE_RE.test(t);
       msg.deleted = DELETED_RE.test(t);
+      if (msg.media) { const f = FILE_RE.exec(t); if (f) msg.file = f[1]; }
     }
     msgs.sort((p, q) => p.t - q.t);
     return msgs;
