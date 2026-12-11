@@ -43,3 +43,25 @@ from auth.users u
 left join public.purchases p on p.user_id = u.id
 group by u.id, u.email, u.created_at;
 revoke all on public.customers from anon, authenticated;
+
+-- Saved recaps (added Dec 2026): what a signed-in person's story cards were made from.
+-- Names, numbers and emojis only. Message text is never stored: the server keeps an
+-- allowed list of fields and drops everything else. One row per chat and year.
+create table if not exists public.recaps (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  fp text not null,                               -- hash of the chat, never the chat
+  year int not null,                              -- 0 = all time
+  kind text not null,                             -- group | duo
+  title text not null,
+  source text not null default 'whatsapp',
+  total int not null default 0,
+  data jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, fp, year)
+);
+create index if not exists recaps_user on public.recaps(user_id, updated_at desc);
+alter table public.recaps enable row level security;
+revoke all on public.recaps from anon, authenticated;
+grant all on public.recaps to service_role;
