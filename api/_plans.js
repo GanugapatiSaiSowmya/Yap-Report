@@ -6,10 +6,12 @@ const PASS_DAYS = 365;      // how long the Yap Pass lasts
 
 const PLANS = {
   recap:       { price: 29,  product: 'recap',     label: 'One more recap (all cards + sticker pack)' },
-  mode_gaming: { price: 29,  product: 'mode',      label: 'Gaming mode' },
+  mode_gaming: { price: 29,  product: 'mode',      label: 'Arcade mode' },
   mode_custom: { price: 29,  product: 'mode',      label: 'Custom mode' },
   mode_scrap:  { price: 29,  product: 'mode',      label: 'Scrapbook mode' },
-  modes_all:   { price: 69,  product: 'modes_all', label: 'All 3 premium modes' },
+  mode_riso:   { price: 29,  product: 'mode',      label: 'Riso mode' },
+  mode_zine:   { price: 29,  product: 'mode',      label: 'Studio Zine mode' },
+  modes_all:   { price: 69,  product: 'modes_all', label: 'All 5 premium modes' },
   mstickers:   { price: 39,  product: 'mstickers', label: 'Mode-matched stickers' },
   anim:        { price: 39,  product: 'anim',      label: 'Animated card videos' },
   addons:      { price: 69,  product: 'addons',    label: 'Mode stickers + animated cards' },

@@ -49,7 +49,7 @@ function entitlements({ purchases, uses }, user) {
   const count = pl => paid.filter(p => p.plan === pl).length;
   const used = k => uses.filter(u => u.kind === k).length;
   const modes = new Set();
-  if (pass || has('modes_all')) ['gaming', 'custom', 'scrap'].forEach(m => modes.add(m));
+  if (pass || has('modes_all')) ['gaming', 'custom', 'scrap', 'riso', 'zine'].forEach(m => modes.add(m));
   paid.forEach(p => { if (p.plan.startsWith('mode_')) modes.add(p.plan.slice(5)); });
   return {
     signedIn: true,
