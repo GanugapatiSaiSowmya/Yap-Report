@@ -19,7 +19,7 @@ function clean(d) {
   const person = p => ({
     name: str(p && p.name, 60), count: num(p.count), starts: num(p.starts), late: num(p.late), voice: num(p.voice),
     media: num(p.media), emojis: num(p.emojis), laughs: num(p.laughs), sorry: num(p.sorry), love: num(p.love),
-    doubles: num(p.doubles), words: num(p.words), medianReply: numOrNull(p.medianReply), share: num(p.share)
+    doubles: num(p.doubles), words: num(p.words), stickers: num(p.stickers), gifs: num(p.gifs), medianReply: numOrNull(p.medianReply), share: num(p.share)
   });
   const period = x => x && typeof x === 'object' ? { y: num(x.y), mo: num(x.mo), n: num(x.n), perDay: num(x.perDay), emoji: num(x.emoji), laughs: num(x.laughs), reply: numOrNull(x.reply) } : null;
   const award = a => ({ title: str(a && a.title, 80), name: str(a && a.name, 60), detail: str(a && a.detail, 80) });
@@ -29,7 +29,7 @@ function clean(d) {
   return {
     year: d.year === 'all' ? 'all' : num(d.year), total: num(d.total), isGroup: !!d.isGroup, activeDays: num(d.activeDays),
     streak: num(d.streak), peakHour: num(d.peakHour), lateShare: num(d.lateShare), late: num(d.late), voice: num(d.voice),
-    laughs: num(d.laughs), medianReply: numOrNull(d.medianReply),
+    laughs: num(d.laughs), medianReply: numOrNull(d.medianReply), stickers: num(d.stickers), gifs: num(d.gifs),
     people: list(d.people, 80).filter(p => p && typeof p === 'object').map(person),
     busiest: b, ghost: g, thenNow: tn && tn.then && tn.now ? tn : null,
     topEmojis: list(d.topEmojis, 12).map(e => [emo(e && e[0]), num(e && e[1])]).filter(e => e[0]),
