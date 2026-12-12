@@ -1,4 +1,5 @@
 {
   "buildCommand": "node build.js",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "crons": [{ "path": "/api/cleanup", "schedule": "17 21 * * *" }]
 }
