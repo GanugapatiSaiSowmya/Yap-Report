@@ -10,6 +10,7 @@ module.exports = async function handler(req, res) {
   const kind = req.body && req.body.kind, fp = String((req.body && req.body.fp) || '');
   if (!['recap', 'gift', 'poster'].includes(kind) || !/^[a-f0-9]{16,64}$/.test(fp)) return res.status(400).json({ error: 'bad_request' });
   try {
+    if (await L.countSince('uses', user.id, 'created_at', 60e3, 30) >= 30) return res.status(429).json({ error: 'slow_down' });
     let me = L.entitlements(await L.load(user.id), user);
     if (kind === 'recap' && me.unlocked.includes(fp)) return res.status(200).json({ ok: true, me });
     const left = kind === 'recap' ? me.recaps : kind === 'gift' ? me.gifts : me.posters;

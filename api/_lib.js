@@ -100,4 +100,24 @@ async function readRaw(req) {
   return b ? JSON.stringify(b) : '';
 }
 
-module.exports = { db, userOf, load, entitlements, markPaid, productFor, readRaw, configured, DODO, PLANS, FREE_RECAPS };
+// ---- limits: stop one account from flooding the database ----
+const ago = ms => new Date(Date.now() - ms).toISOString();
+// How many rows of `table` this user made after `since` (stops counting at `max`).
+async function countSince(table, uid, col, sinceMs, max, extra = '') {
+  const rows = await db(`${table}?select=${table === 'uses' ? 'id' : 'id'}&user_id=eq.${uid}&${col}=gt.${encodeURIComponent(ago(sinceMs))}${extra}&limit=${max}`);
+  return rows.length;
+}
+const KEEP_DAYS = 365;         // saved recaps nobody opens for a year are deleted
+const PENDING_HOURS = 24;      // unpaid checkouts are cleared after a day
+// Deletes every account's expired rows. Cheap: two indexed deletes.
+async function sweep() {
+  await db(`recaps?updated_at=lt.${encodeURIComponent(ago(KEEP_DAYS * 864e5))}`, { method: 'DELETE' });
+  await db(`purchases?status=eq.pending&created_at=lt.${encodeURIComponent(ago(PENDING_HOURS * 36e5))}`, { method: 'DELETE' });
+}
+// Removes the sign-in account; saved recaps, uses and purchases go with it (on delete cascade).
+async function deleteUser(uid) {
+  const r = await fetch(`${SB}/auth/v1/admin/users/${uid}`, { method: 'DELETE', headers: sbHeaders() });
+  if (!r.ok) throw new Error('auth delete ' + r.status);
+}
+
+module.exports = { db, userOf, countSince, sweep, deleteUser, ago, KEEP_DAYS, PENDING_HOURS, load, entitlements, markPaid, productFor, readRaw, configured, DODO, PLANS, FREE_RECAPS };

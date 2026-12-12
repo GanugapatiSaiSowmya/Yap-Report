@@ -53,8 +53,10 @@ module.exports = async function handler(req, res) {
       if (id) {
         if (!/^[0-9a-f-]{36}$/.test(id)) return res.status(400).json({ error: 'bad_id' });
         const rows = await L.db(`recaps?select=id,year,kind,title,source,created_at,updated_at,data&user_id=eq.${uid}&id=eq.${id}`);
+        if (rows && rows[0]) await L.db(`recaps?user_id=eq.${uid}&id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ updated_at: new Date().toISOString() }) });   // opened: keeps it another year
         return rows && rows[0] ? res.status(200).json(rows[0]) : res.status(404).json({ error: 'not_found' });
       }
+      await L.db(`recaps?user_id=eq.${uid}&updated_at=lt.${encodeURIComponent(L.ago(L.KEEP_DAYS * 864e5))}`, { method: 'DELETE' });
       const rows = await L.db(`recaps?select=id,year,kind,title,source,total,created_at,updated_at&user_id=eq.${uid}&order=updated_at.desc&limit=${MAX_RECAPS}`);
       return res.status(200).json({ recaps: rows || [] });
     }
@@ -70,6 +72,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
     if (b.action === 'save') {
+      if (await L.countSince('recaps', uid, 'updated_at', 60e3, 30) >= 30) return res.status(429).json({ error: 'slow_down' });
       const fp = String(b.fp || ''), data = clean(b.data);
       if (!/^[0-9a-f]{32}$/.test(fp) || !data || !data.people.length) return res.status(400).json({ error: 'bad_recap' });
       const year = data.year === 'all' ? 0 : data.year;

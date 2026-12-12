@@ -11,6 +11,8 @@ module.exports = async function handler(req, res) {
   const key = process.env.DODO_PAYMENTS_API_KEY, productId = L.productFor(plan);
   if (!key || !productId) return res.status(500).json({ error: 'payments_not_configured' });
   try {
+    await L.db(`purchases?user_id=eq.${user.id}&status=eq.pending&created_at=lt.${encodeURIComponent(L.ago(L.PENDING_HOURS * 36e5))}`, { method: 'DELETE' });
+    if (await L.countSince('purchases', user.id, 'created_at', L.PENDING_HOURS * 36e5, 10, '&status=eq.pending') >= 10) return res.status(429).json({ error: 'too_many_checkouts' });
     const [row] = await L.db('purchases', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ user_id: user.id, plan, status: 'pending' }) });
     const origin = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
     const r = await fetch(`${L.DODO}/checkouts`, {
