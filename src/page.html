@@ -280,6 +280,10 @@ button:disabled{opacity:.55;cursor:wait}
 .incnote{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:15px}
 .incnote.on{background:#1d1724;color:#fff;border-color:#1d1724}
 .incnote button{min-height:36px;padding:6px 14px;font-size:14px}
+.delacct{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.delacct p{margin:0 0 10px}
+.delacct .btns{display:flex;gap:8px;flex-wrap:wrap}
+.linkish{background:transparent;color:inherit;opacity:.75;text-decoration:underline;min-height:36px;padding:4px 0}
 #incBtn[aria-pressed=true]{background:#1d1724;color:#fff;outline:2px solid #fff}
 .hall{margin-top:30px;background:transparent;color:var(--soft);text-decoration:underline;min-height:36px;padding:4px 0}
 @media(max-width:440px){.modeName2{display:none}}
@@ -320,7 +324,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p class="amsg" id="giftMsg" role="alert"></p>
 </div></div>
 <section class="gift" id="giftIntro" hidden><div class="gcard"><div class="gbig">🎁</div><p id="gFromTxt"></p><h1 id="gToTxt"></h1><button class="hot" id="gOpen" type="button">Open it ▶</button><a class="btn" href="/">Make your own Yap Report</a></div></section>
-<section class="wrap hist" id="hist" hidden aria-labelledby="histH"><div class="hhead"><h1 id="histH">Your recaps</h1><button class="ghost" id="histBack" type="button">← Back</button></div><div class="incnote" id="incNote2"></div><p class="hnote">Saved to your account when you open a chat. We keep names, numbers and emojis, never your messages, so cards that quote messages need the chat again.</p><div id="histBody"></div></section>
+<section class="wrap hist" id="hist" hidden aria-labelledby="histH"><div class="hhead"><h1 id="histH">Your recaps</h1><button class="ghost" id="histBack" type="button">← Back</button></div><div class="incnote" id="incNote2"></div><p class="hnote">Saved to your account when you open a chat. We keep names, numbers and emojis, never your messages, so cards that quote messages need the chat again. A recap nobody opens for 12 months is deleted automatically.</p><div id="histBody"></div></section>
 <section class="wrap board" id="board" hidden><h1 id="bTitle"></h1><p id="bSub"></p><ol class="lb" id="bList"></ol><div class="lbcats" id="bCats"></div><a class="btn up" href="/">Make your group's recap</a></section>
 <div class="picker" id="picker" hidden><div><h2>Pick a chat</h2><p>Your Instagram file has several chats. Which one should we recap?</p><div class="plist" id="plist"></div><div style="padding:0 12px 14px"><button class="ghost" id="pickCancel" type="button" style="width:100%">Cancel</button></div></div></div>
 
@@ -818,6 +822,24 @@ function decodeText(buf) {
   if (u.length > 3 && u[1] === 0 && u[3] === 0 && u[0] !== 0) return new TextDecoder('utf-16le').decode(u);
   return new TextDecoder('utf-8').decode(u);
 }
+// Hard limits, counted on the real bytes as they come out (a zip can lie about its sizes),
+// so a crafted "zip bomb" stops with a message instead of freezing the phone.
+const LIMIT = { chat: 150e6, json: 100e6, media: 8e6, mediaTotal: 300e6, entries: 200000, igParts: 60, link: 1e6 };
+class TooBig extends Error {}
+async function readCapped(stream, max) {
+  const rd = stream.getReader(), parts = []; let n = 0;
+  for (;;) {
+    const { done, value } = await rd.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > max) { try { await rd.cancel(); } catch (e) {} throw new TooBig('too big'); }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n); let o = 0;
+  for (const v of parts) { out.set(v, o); o += v.byteLength; }
+  return out.buffer;
+}
+const capFor = name => /\.txt$/i.test(name) ? LIMIT.chat : /\.json$/i.test(name) ? LIMIT.json : LIMIT.media;
 // A small zip reader that only reads the parts it needs (the file list, the chat, the stickers),
 // so a big "with media" export does not have to fit in the phone's memory.
 async function openZip(file) {
@@ -835,6 +857,7 @@ async function openZip(file) {
     }
   }
   const cd = await rd(cdOff, cdSize), dec = new TextDecoder('utf-8'), files = [];
+  if (count > LIMIT.entries) throw new TooBig('too many files');
   for (let p = 0, k = 0; k < count && p + 46 <= cdSize; k++) {
     if (cd.getUint32(p, true) !== 0x02014b50) break;
     const flags = cd.getUint16(p + 8, true), method = cd.getUint16(p + 10, true);
@@ -851,11 +874,13 @@ async function openZip(file) {
     const ent = { name, size, dir: false, _data: { uncompressedSize: size } };
     ent.bytes = async () => {
       if (flags & 1) throw new Error('That zip is password protected.');
+      const cap = capFor(name);
+      if (size > cap) throw new TooBig('too big');
       const h = await rd(off, 30), start = off + 30 + h.getUint16(26, true) + h.getUint16(28, true);
       const blob = file.slice(start, start + comp);
-      if (method === 0) return blob.arrayBuffer();
+      if (method === 0) { if (comp > cap) throw new TooBig('too big'); return blob.arrayBuffer(); }
       if (method !== 8) throw new Error('Unsupported zip.');
-      return new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      return readCapped(blob.stream().pipeThrough(new DecompressionStream('deflate-raw')), cap);
     };
     ent.async = async type => { const buf = await ent.bytes(); return type === 'string' ? decodeText(buf) : buf; };
     files.push(ent);
@@ -863,11 +888,13 @@ async function openZip(file) {
   return files;
 }
 async function zipFiles(file) {
-  if (window.DecompressionStream) { try { return await openZip(file); } catch (e) { if (/password|damaged/.test(e.message)) throw e; } }
+  if (window.DecompressionStream) { try { return await openZip(file); } catch (e) { if (e instanceof TooBig || /password|damaged/.test(e.message)) throw e; } }
   if (!window.JSZip) throw new Error('Zip support did not load. Refresh and try again.');
   if (file.size > 400e6) throw new Error('This zip is too big for this browser. Update your browser, or export the chat "Without media".');
   const zip = await JSZip.loadAsync(file);
-  return Object.values(zip.files).filter(f => !f.dir).map(f => Object.assign(f, { size: (f._data && f._data.uncompressedSize) || 0, bytes: () => f.async('arraybuffer') }));
+  const list = Object.values(zip.files).filter(f => !f.dir);
+  if (list.length > LIMIT.entries) throw new TooBig('too many files');
+  return list.map(f => { const size = (f._data && f._data.uncompressedSize) || 0; return Object.assign(f, { size, bytes: async () => { if (size > capFor(f.name)) throw new TooBig('too big'); const b = await f.async('arraybuffer'); if (b.byteLength > capFor(f.name)) throw new TooBig('too big'); return b; } }); });
 }
 const STK_RE = /(?:^|\/)(?:STK-[^/]*|\d+-STICKER-[^/]*)\.webp$/i, GIF_RE = /(?:^|\/)(?:\d+-GIF-[^/]*\.mp4|[^/]+\.gif)$/i, VID_RE = /(?:^|\/)VID-[^/]*\.mp4$/i;
 const base = n => n.split('/').pop();
@@ -877,7 +904,7 @@ async function waFromZip(files, zipName) {
   if (!txt.length) throw new Error('No chat found inside that zip. Upload the zip WhatsApp made when you tapped Export chat.');
   const named = txt.filter(f => /(?:^|\/)(?:_chat\.txt|WhatsApp Chat[^/]*\.txt)$/i.test(f.name));
   let best = null;
-  for (const f of (named.length ? named : txt.sort((a, b) => b.size - a.size)).slice(0, 6)) {
+  for (const f of (named.length ? named : txt.filter(f => f.size <= LIMIT.chat).sort((a, b) => b.size - a.size)).slice(0, 3)) {
     const m = YapCore.parse(await f.async('string'));
     if (!best || m.length > best.msgs.length) best = { msgs: m, f };
   }
@@ -889,6 +916,7 @@ async function readUpload(file) {
   const name = file.name || '';
   const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
   const isZip = head[0] === 0x50 && head[1] === 0x4B;
+  if (!isZip && file.size > (/\.json$/i.test(name) ? LIMIT.json : LIMIT.chat)) throw new TooBig('too big');
   if (!isZip && /\.json$/i.test(name)) {
     const j = JSON.parse(decodeText(await file.arrayBuffer()));
     if (!j || !Array.isArray(j.messages)) throw new Error("That JSON isn't an Instagram chat. Upload the message_1.json file or the whole .zip.");
@@ -926,7 +954,7 @@ function igMedia(list, files) {
 }
 async function readThread(t) {
   const jsons = [];
-  for (const f of t.files) jsons.push(JSON.parse(await f.async('string')));
+  for (const f of t.files.slice(0, LIMIT.igParts)) jsons.push(JSON.parse(await f.async('string')));
   return { msgs: YapCore.parseInstagram(jsons), name: YapCore.igTitle(jsons[0]) };
 }
 async function pickThread(threads) {
@@ -956,7 +984,7 @@ async function handle(file) {
     if (r.media && r.media.size && r.msgs.length >= 20 && r.msgs.some(m => m.file && r.media.has(m.file))) await scanMedia(r.msgs, r.media);
     else if (r.igMedia && r.msgs.length >= 20 && (r.igMedia.media.size || r.igMedia.remote.length)) await scanMedia(r.msgs, r.igMedia.media, r.igMedia.remote);
     load(r.msgs, r.name, r.kind === 'wa' ? 'whatsapp' : 'instagram', true);
-  } catch (e) { $('err').textContent = e.message || 'Could not read that file.'; }
+  } catch (e) { $('err').textContent = e instanceof TooBig ? 'This file is too large or looks damaged, so we stopped reading it. Export the chat again (Without media makes a much smaller file) and try once more.' : e.message || 'Could not read that file.'; }
 }
 $('file').addEventListener('change', e => handle(e.target.files[0]));
 const drop = $('drop');
@@ -995,16 +1023,17 @@ async function scanMedia(list, media, remote) {
   const byFile = new Map();
   for (const m of want) { if (!byFile.has(m.file)) byFile.set(m.file, []); byFile.get(m.file).push(m); }
   const names = [...byFile.keys()].reverse().slice(0, 4000);
-  let vidBytes = 0, done = 0;
+  let vidBytes = 0, stkBytes = 0, done = 0;
   const seen = new Map();
   for (const n of names) {
     const ent = media.get(n), ms = byFile.get(n), vid = VID_RE.test(n);
     const gif = ms[0].kind === 'gif' || GIF_RE.test(n) || vid;
-    if (gif && (vidBytes > 150e6 || ent.size > 8e6)) continue;
+    if (gif && (vidBytes > 150e6 || ent.size > LIMIT.media)) continue;
+    if (stkBytes > LIMIT.mediaTotal) break;
     if (++done % 25 === 0) $('err').textContent = `Finding your stickers and GIFs… ${done} of ${names.length}`;
     try {
       const buf = await ent.bytes();
-      if (gif) vidBytes += buf.byteLength;
+      if (gif) vidBytes += buf.byteLength; else stkBytes += buf.byteLength;
       if (vid && hasSound(buf)) continue;          // a real video, not a GIF
       const h = new Uint8Array(await crypto.subtle.digest('SHA-256', buf.byteLength > 262144 ? buf.slice(0, 262144) : buf));
       const key = (gif ? 'g' : 's') + buf.byteLength + '-' + [...h.slice(0, 8)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -1869,7 +1898,7 @@ function openAcct() {
     <dt>Animated cards</dt><dd>${me.anim ? '✅' : '—'}</dd>
     <dt>Gift links</dt><dd>${me.pass ? 'Unlimited' : me.gifts ? `${me.gifts} left` : `₹${P.gift} each`}</dd>
     <dt>Posters</dt><dd>${me.pass ? 'Unlimited' : me.posters ? `${me.posters} left` : `₹${P.poster} each`}</dd>
-  </dl><div class="btns">${me.pass || CONFIG.demo ? '' : `<button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`}<button class="ghost" id="acctHist" type="button">📚 My recaps</button><button class="ghost" id="acctInc" type="button">${prefs.incognito ? '🕶️ Incognito on · turn off' : '🕶️ Go incognito'}</button><button class="ghost" id="signOut" type="button">Sign out</button></div>`;
+  </dl><div class="btns">${me.pass || CONFIG.demo ? '' : `<button class="hot go" data-plan="pass" type="button">Yap Pass ₹${P.pass}/yr</button>`}<button class="ghost" id="acctHist" type="button">📚 My recaps</button><button class="ghost" id="acctInc" type="button">${prefs.incognito ? '🕶️ Incognito on · turn off' : '🕶️ Go incognito'}</button><button class="ghost" id="signOut" type="button">Sign out</button></div><div class="delacct" id="delAcct"><button class="linkish" data-delask type="button">Delete my account</button></div>`;
   openModal('acctBox');
 }
 let modalFrom = null;
@@ -1934,7 +1963,7 @@ async function spendCredit(kind) {
   const r = await api('/api/use', { kind, fp: randHex() });
   if (r.me) { me = r.me; applyMe(); }
   if (r.ok) { rebuild(); return true; }
-  if (r.need) startCheckout(kind); else toast('Something went wrong. Try again.');
+  if (r.need) startCheckout(kind); else toast(r.code === 429 ? 'Slow down a little and try again in a minute.' : 'Something went wrong. Try again.');
   return false;
 }
 async function startCheckout(kind) {
@@ -1948,6 +1977,7 @@ async function startCheckout(kind) {
   if (!s.httpOk || !s.url) {
     btns.forEach(b => { b.disabled = false; });
     if (s.code === 401) return openAuth('Your sign-in expired. Sign in again to continue.', () => startCheckout(plan));
+    if (s.code === 429) return toast('You have a few unfinished checkouts. Finish one, or try again tomorrow.');
     return toast('Payments are not available right now. Try again in a minute.');
   }
   if (msgs) { try { await stash({ msgs, name: chatName, source, year: current.year, sample: chatFp === 'sample', media: stashMedia() }); } catch (e) {} }
@@ -2000,7 +2030,9 @@ async function packLink(obj) {
 async function unpackLink(str) {
   const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
   const u = Uint8Array.from(bin, c => c.charCodeAt(0));
-  return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+  if (u.byteLength > 64e3) throw new TooBig('link too long');
+  const buf = await readCapped(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')), LIMIT.link);
+  return JSON.parse(new TextDecoder().decode(buf));
 }
 function openGiftBox() {
   if (!unlocked) return unlockChat();
@@ -2220,7 +2252,7 @@ async function showHistory() {
 }
 function renderHistory() {
   const when = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-  const item = x => `<li class="hitem"><div><b>${esc(x.title)}</b><small>${x.year ? x.year : 'All time'} · ${fmt(x.total)} messages · ${x.source === 'instagram' ? 'Instagram' : 'WhatsApp'}<br>Made ${when(x.created_at)}${when(x.updated_at) !== when(x.created_at) ? ` · opened again ${when(x.updated_at)}` : ''}</small></div><div class="hb">${histConfirm === x.id
+  const item = x => `<li class="hitem"><div><b>${esc(x.title)}</b><small>${x.year ? x.year : 'All time'} · ${fmt(x.total)} messages · ${x.source === 'instagram' ? 'Instagram' : 'WhatsApp'}<br>Made ${when(x.created_at)}${when(x.updated_at) !== when(x.created_at) ? ` · last opened ${when(x.updated_at)}` : ''}</small></div><div class="hb">${histConfirm === x.id
     ? `<button class="hot" data-hdel="${x.id}" type="button">Delete for good</button><button class="ghost" data-hcancel type="button">Keep it</button>`
     : `<button data-hplay="${x.id}" type="button">▶ Watch</button><button class="ghost" data-hask="${x.id}" type="button" aria-label="Delete ${esc(x.title)}">Delete</button>`}</div></li>`;
   const sec = (title, rows, none) => `<h2>${title} <small>${rows.length}</small></h2>${rows.length ? `<ul class="hlist">${rows.map(item).join('')}</ul>` : `<p class="hempty">${none}</p>`}`;
@@ -2262,6 +2294,24 @@ $('histBody').addEventListener('click', async e => {
 });
 $('histBtn').addEventListener('click', showHistory);
 $('histBack').addEventListener('click', () => { $('hist').hidden = true; if (msgs) { $('studio').hidden = false; setView('studio'); rebuild(); } else { $('home').hidden = false; $('how').hidden = false; setView('home'); } });
+
+// ---------- delete my account (asks once more, then removes everything) ----------
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-delask],[data-delno],[data-delyes]'); if (!b) return;
+  const box = $('delAcct'); if (!box) return;
+  if (b.hasAttribute('data-delno')) { box.innerHTML = '<button class="linkish" data-delask type="button">Delete my account</button>'; return; }
+  if (b.hasAttribute('data-delask')) {
+    box.innerHTML = `<p><b>Delete your account for good?</b> This removes your saved recaps, your free recaps left and everything you bought${me && me.pass ? ', including your Yap Pass' : ''}. It can't be undone.</p><div class="btns"><button class="hot" data-delyes type="button">Yes, delete everything</button><button class="ghost" data-delno type="button">Keep my account</button></div>`;
+    return;
+  }
+  b.disabled = true;
+  const r = await api('/api/account', { action: 'delete', confirm: 'DELETE' });
+  if (!r.httpOk) { b.disabled = false; return toast("Couldn't delete your account. Try again in a minute."); }
+  closeModal('acctBox'); savedIds.clear();
+  try { if (sbc) await sbc.auth.signOut(); } catch (e) {}
+  token = null; me = null; applyMe(); rebuild();
+  toast('Your account and everything in it has been deleted.');
+});
 
 // ---------- incognito: while it is on, nothing is saved to My recaps ----------
 function syncInc(session) {
